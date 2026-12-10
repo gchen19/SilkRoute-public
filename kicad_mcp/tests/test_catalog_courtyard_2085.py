@@ -30,8 +30,8 @@ from kicad_mcp.authoring.pcb import footprint_geom as geom
 from kicad_mcp.authoring.pcb.board_emit import build_pcb
 from kicad_mcp.authoring.pcb.spec_parse import parse_spec
 from kicad_mcp.footprints.parse import parse_kicad_mod
-from tests._pads_only_footprint import pads_only_library_0603
 from tests import _vendor_cad
+from tests._pads_only_footprint import pads_only_library_0603
 from tests.conftest import seeded_footprints
 
 _REPO = Path(__file__).resolve().parents[2]

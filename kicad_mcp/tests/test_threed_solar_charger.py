@@ -13,13 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from tests import _vendor_cad
 from kicad_mcp.threed import (
     build_index,
     detect_kicad_3dmodel_dir,
     discover_ul_roots,
 )
-
+from tests import _vendor_cad
 
 SOLAR_CHARGER = Path(__file__).parent.parent.parent / "solar_charger"
 
