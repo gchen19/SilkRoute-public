@@ -36,4 +36,4 @@ self-skip cleanly otherwise.
 ## Docs
 
 Full documentation, roadmap, and known limitations live in the SilkRoute
-repository: https://github.com/gchen19/SilkRoute
+repository: https://github.com/gchen19/SilkRoute-public

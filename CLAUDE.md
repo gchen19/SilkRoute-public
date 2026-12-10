@@ -13,6 +13,10 @@ Solar_charger (`solar_charger/`) is the integration testbed. Most IPC tests
 require its PCB to be open in KiCad's PCB Editor; the test harness
 (`_require_ipc`) skips cleanly when the board isn't loaded.
 
+Issue and PR numbers (`#1234`) throughout the code and docs refer to the
+project's original development tracker, which is not public. Treat them as
+stable labels for a decision, not as links.
+
 ## Core workflow loops
 
 Every mutation tool returns a **structured delta against its verification
@@ -138,144 +142,6 @@ state instead of dumping whole-board listings.
 
 ## Rules of engagement
 
-- **Every change starts as a GitHub issue, and work happens on a branch named
-  for that issue.** File (or find) the issue first, then branch off `main` as
-  `<type>/<issue-number>-<short-slug>` — e.g. `feat/385-mcu-pin-roles`,
-  `fix/177-rebaseline-refine-test`. `<type>` is `feat` | `fix` | `chore` |
-  `docs` etc.; the issue number is mandatory so two developers picking up the
-  same problem land on the same branch instead of clashing. No issue number,
-  no branch: if there's no issue yet, open one before you start. Reference the
-  issue in the commit subject (`feat(sch_gd): #385 — …`) and in the PR so the
-  trail closes cleanly.
-- **Claim the issue before you start — `python .github/claim.py claim <n>`.**
-  Several agents run at once across this box, the Windows/WSL2 box, and cloud
-  sessions, and they all authenticate as the same GitHub user, so nothing else
-  tells them apart. The claim takes a **server-side lock ref** first —
-  `refs/silkroute-claims/<n>`, created with `POST /git/refs`, which returns 422
-  when the ref already exists and is therefore the only genuine test-and-set
-  GitHub offers — and then creates the branch, which is what makes the work
-  visible to the other machines. A local branch is invisible, and a `git push`
-  of the base sha onto an existing branch succeeds as "Everything up-to-date",
-  so **push is not a lock**. Exit 3 means somebody already holds it — pick
-  another issue rather than opening a second branch for the same number
-  (`fix/440-bjt-golden-verdict` + `fix/440-golden-regen`, and two each on #128
-  and #467, are what this prevents).
-
-      python .github/claim.py claim 385              # exit 3 if held
-      python .github/claim.py claim 385 --ttl 720    # long job (gate train)
-      python .github/claim.py heartbeat 385          # optional (see below)
-      python .github/claim.py release 385            # PR opened / done
-      python .github/claim.py status                 # who holds what
-      python .github/claim.py whoami                 # who *you* are
-
-  **Your identity is your SESSION, not your box (#1140).** It used to default
-  to the hostname, so `status` showed nine concurrent claims all held by
-  `linux-box/linux-box` — nine different agents, one name. The
-  agent name now resolves in this order, first hit wins:
-
-  1. `--agent NAME` on the command line;
-  2. `$SILKROUTE_AGENT_ID` (or the older `$SILKROUTE_AGENT`);
-  3. a session anchor inherited from the environment — under Claude Code that
-     is `$CLAUDE_CODE_SESSION_ID`, hashed to a stable `agent-xxxxxxxx`, so
-     **nothing to do: it just works**;
-  4. the hostname, as before.
-
-  `claim.py whoami` prints which layer you landed on. **If it warns that you
-  have the box identity, export `SILKROUTE_AGENT_ID=<something-unique>`** for
-  that session — otherwise you are indistinguishable from every other agent on
-  the machine, and your claims are governed by the conservative rules below
-  instead of the fast ones. Claim records written before #1140 carry only a
-  hostname, and stay valid: they are still recognised on their own box, they
-  are just never assumed to belong to one agent.
-
-  Liveness is the heartbeat, **not** commit activity — a gate train commits
-  nothing for 35-80 min (registry tier ~11 h), so claim with a `--ttl` that
-  covers the run. **Since #1131 the heartbeat is automatic, and since #1140 it
-  is unconditional**: every `claim.py` subcommand refreshes every claim *your
-  session* holds, expired or not — running the script at all is the proof of
-  life. It does not touch another agent's claims, so theirs still expire on
-  schedule. Two exceptions keep the old, careful rule, because there the holder
-  is genuinely unknowable: a hostname-identity record (pre-#1140, or a session
-  with no anchor) past its TTL is revived only when a local worktree is holding
-  unpushed work on its branch. Either way, do not rely on the auto-heartbeat
-  for a job that makes no `claim.py` calls at all — still claim with a `--ttl`
-  that covers the run.
-
-  **Exit 4 means you LOST a claim you were holding, and work on this box is at
-  risk.** `claim.py` writes a local breadcrumb under `.git/silkroute-claims/`;
-  if the server-side claim is gone or now held by somebody else **while a
-  worktree here holds uncommitted or unpushed work on that branch**, the next
-  invocation prints a `CLAIM LOST` banner naming the at-risk worktree and exits
-  4. Push that work before doing anything else — that is the #920 failure (six
-  finished files, uncommitted, ref deleted). When nothing local is at risk —
-  the usual case, because the breadcrumb is written by the process that claims
-  and deleted by the process that releases, and those are often different
-  checkouts — the stale breadcrumb is reconciled with one note and exit 0
-  (#1175). A branch with an open PR is likewise never reported as lost: the
-  reaper never touches one, so a missing record there is the release you were
-  told to make when the PR went up.
-
-  **`gh` has ONE active account per user, box-wide (#1316).** If another
-  session on this machine runs `gh auth switch`, your `gh` calls start failing
-  against this private repo — and they fail by saying the REPOSITORY does not
-  exist (`Could not resolve to a Repository with the name …`), which reads
-  exactly like "the record is not there". `claim.py` now RAISES on that class
-  of failure instead of letting it reach the lost-claim logic, and the error
-  names the account that is active plus the `gh auth switch --user …` that
-  fixes it. So if you see it: nothing has been concluded about your claim —
-  switch the account back and re-run. Don't `--adopt` your way past it.
-
-  A claim that stops heartbeating past its TTL is released by the reaper, which
-  runs automatically at the start of every `claim`. **The reaper deletes a ref
-  only when it can prove nothing is lost.** It never touches a branch with an
-  open PR; it **keeps** a branch with commits (flagging `stale-claim`); it keeps
-  a branch a local worktree on this box is holding uncommitted or unpushed work
-  on (that is proof of life — the claim is left entirely alone); and it keeps an
-  empty branch whose claim was made on **another machine**, because `git
-  worktree list` only sees one box and "no local work over there" is not
-  something this box can check. To take over a branch that has no claim record —
-  one that predates this protocol, or one the reaper handed off — use
-  `claim <n> --adopt`, which itself refuses (without `--force`) while a local
-  worktree is still holding work on that branch.
-
-  **`--adopt` is a test-and-set too, since #1141.** It used to be the one path
-  that was not: it exists for a branch whose ref already exists, so there was
-  no create-or-fail step in it and two agents adopting the same handed-off
-  branch at the same moment both believed they held it. Both paths now take the
-  same `refs/silkroute-claims/<n>` lock, so of two concurrent adopters exactly
-  one gets 0 and the other gets 3 — and the refusal names the winning agent,
-  when it was taken, and from which worktree. Three consequences worth knowing:
-
-  * the namespace is invisible to `git ls-remote --heads`, a default `git
-    fetch`, and GitHub's branch list, so a lock never looks like a stray branch;
-  * `--force` on `--adopt` breaks the lock as well as overriding the local-work
-    refusal — it is the one deliberate override, so treat the "re-run with
-    `--force`" advice as "after you have talked to the other agent";
-  * a lock left behind by a process killed mid-acquisition expires with its TTL
-    and the opportunistic reap breaks it. For one whose record cannot be read
-    (no TTL to expire), `claim.py reap --issue <n> --break-lock` is the escape
-    hatch.
-- **Every worktree lives under `~/SilkRoute-worktrees/` — nowhere else
-  (#1616).** Before this rule there were 170 worktrees across six conventions
-  (`~/SilkRoute-<n>`, `~/wt<n>`, `~/SilkRoute/wt<n>`, `~/silkroute-work/sess-*/`,
-  `~/tmp/…`), ~89 GB, most of them clean leftovers nobody could find. Name it
-  for the claimed issue:
-
-      git worktree add ~/SilkRoute-worktrees/<issue>-<short-slug> <branch>
-      git worktree add --detach ~/SilkRoute-worktrees/ctl-<issue>-<what> origin/main   # A/B control
-
-  * **Never nest a worktree inside the main checkout** (`~/SilkRoute/wt…`): it
-    shows up as `??` in `git status` and every `rglob` scan walks it.
-  * The one tolerated exception is `.claude/worktrees/`, which Claude Code's
-    `--worktree` / `isolation: "worktree"` creates on its own; don't hand-make
-    worktrees there.
-  * **Remove it when its PR merges** — `git worktree remove <path>` (refuses on
-    uncommitted work, which is the check you want), then `git worktree prune`.
-    `git worktree list` is the audit; anything outside these two directories
-    is a stray.
-- **Label every issue you file** — see "Issue labels" below. An unlabelled
-  issue is invisible to triage; `gh issue list --label rf` is how the next
-  session finds its lane.
 - **Close phases cleanly** before moving on. Ship tractable sub-phases; mark
   research-grade ones DEFERRED with design notes in `PHASES.md`.
 - **Keep verbosity high** in uncertain phases. Return counts and full lists
@@ -298,21 +164,12 @@ state instead of dumping whole-board listings.
   340-478 min with registry alone 5h40m-7h58m before it), `fast` (main group
   only, ~35-45 min), and `smoke` (LOW-RISK changes only: port_labels +
   golden-harness canaries + diff-affected files via `.github/ci_affected.py`).
-  Every tier excludes the `sch_gd_heavy` rows (`tests/_sch_gd_heavy.py`);
-  they run in the weekly CI lane (`weekly-heavy.yml`) unless you opt in with
-  `GATE_TRAIN_INCLUDE_HEAVY=1`.
+  Every tier excludes the `sch_gd_heavy` rows (`tests/_sch_gd_heavy.py`,
+  hours each) unless you opt in with `GATE_TRAIN_INCLUDE_HEAVY=1`.
   Known reds are deselected via `.github/ci_deselect.py` so GREEN means green
-  (`GATE_TRAIN_NO_DESELECT=1` for nightly parity). A `/tmp` flock queues
-  trains box-wide — don't work around it; back-to-back beats interleaved.
-  Trains and local `-n` pytest runs drop to `nice 10` (#2376) so the
-  self-hosted CI runner on this box wins the CPU; `SILKROUTE_NO_NICE=1` opts
-  out, and CI (`GITHUB_ACTIONS`) is never niced.
-  While the nightly `openems-solver` job runs on this box (5-7 h), a train
-  **waits** for it and a local `-n` run **warns** (#2377);
-  `kicad_mcp/ci_solver_job.py` is the local probe (the job's flock on
-  `/tmp/silkroute-openems-solver-job.lock`, no network) — check it before an
-  openEMS solve chain or a Freerouting bench too, and
-  `GATE_TRAIN_SOLVER_NOWAIT=1` runs a train anyway.
+  (`GATE_TRAIN_NO_DESELECT=1` runs unscoped). A `/tmp` flock queues trains
+  on one machine; back-to-back beats interleaved. A train re-execs itself
+  under `nice 10` (`SILKROUTE_NO_NICE=1` opts out).
   Don't edit product files while it runs (the scaffold/determinism tests
   spawn fresh interpreters off the live tree), and don't wrap it in
   `timeout`.
@@ -390,79 +247,14 @@ state instead of dumping whole-board listings.
   It fails only on a legality regression — new unconnected items, DRC errors
   (KiCad's DRC after a refill), fab-profile violations, courtyard overlaps, pad
   conflicts; craft columns are printed with a materiality floor and never
-  gate. The `placed` stage (no router) runs by itself in `pr.yml` when the diff
-  touches a board path; the `routed` stage needs Freerouting and is run by
-  hand, on a quiet box, for a routing or placement PR — paste its table into
-  the PR. On a busy box its routes are cut off at their budget and the same
+  gate. Both stages are run by hand: `placed` (no router) for any board-path
+  change, `routed` (needs Freerouting) on an otherwise idle machine for a
+  routing or placement PR — paste its table into the PR. On a loaded machine
+  its routes are cut off at their budget and the same
   code reads 0 / 0 / 2 unconnected: the report says `UNRESOLVED`, which is not
   a pass. Cadence, measured noise and blind spots (no crystal-distance or
   connector-to-edge ruler): `.claude/skills/layout-ruler-guard/SKILL.md`,
   `design/layout_ruler_guard_2778.md`.
-
-## Issue labels
-
-Labels are how a session picks up a lane it didn't file. Every issue gets
-**one type**, **at least one domain**, and whatever subsystem/triage labels
-apply. `gh label list` is the source of truth; create a new label only when a
-recurring lane genuinely has no home, and add it here in the same commit.
-
-**Type** (exactly one, GitHub defaults): `bug` | `enhancement` |
-`documentation` | `question`. `bug` means the shipped behaviour is wrong —
-including a *gate* that is wrong: a test that passes without asserting its
-thing is a `bug`, not an `enhancement`.
-
-**Domain** — what part of the design the issue is about. Multiple is normal;
-a board-level RF defect is `rf` + `pcb design`.
-
-| label | applies when the issue touches |
-|---|---|
-| `rf` | RF / EM / signal integrity — openEMS, antennas, impedance, S-params, matching networks, distributed elements, return paths, reference-plane continuity, diff-pair SI, length matching. **SI lives here**: the EM solver is the oracle for both, so don't split them. |
-| `pcb design` | the board — placement, routing, planes, stitching, keep-outs, DRC, gerbers/fab output, board outline, 3D/mech fit. |
-| `schematic` | the schematic — `sch_gd` emission, legibility scoring, motif poses, power glyphs, wires/labels, ERC, symbol placement. |
-
-Rule of thumb when it's ambiguous: ask *which verification signal proves it
-fixed* — ERC/legibility floor ⇒ `schematic`; DRC/routing residual ⇒
-`pcb design`; an S-parameter, impedance, or delay number ⇒ `rf`.
-
-**Subsystem** — which code owns it: `openems` (FDTD meshing/ports/solver, a
-subset of `rf`), `routing` (Freerouting, KRT, cooperative router),
-`placement`, `motif-solver` (sch_gd Layer-2), `authoring` (Phase 4 spec →
-bundle emitters, lock file), `footprints` (footprint/symbol generation,
-part-CAD, datasheet extraction), `parts-supply` (MPN, stock, LCSC/Mouser,
-BOM, cost), `evals` (agent-eval harness), `ci` (gate train, nightly lanes,
-`ci_deselect` ledger), `mech-3d` (enclosure, STEP, heights), `mcp-hardening`
-(MCP tool surface + server plumbing).
-
-**Triage** — state, not content:
-
-- `tracking` — umbrella/epic that coordinates sub-issues (title usually says
-  `[tracking]` or `[epic]`). Never close one while a child is open.
-- `known-red` — a test that fails on `main`. Pair it with `ci`, and it should
-  have a matching entry in `.github/ci_deselect.py` (or be the issue that
-  declares the undeclared red).
-- `blocked` — cannot start until another issue lands; name that issue in the
-  body. Drop the label when the blocker merges.
-- `deferred` — research-grade or out of scope for now, kept open so the
-  coverage map stays honest. This is the issue-level twin of a DEFERRED
-  sub-phase in `PHASES.md`.
-- `needs-decision` — the deliverable is a documented decision, not code.
-- `priority:high` — silently-wrong output the user would ship unknowingly, or
-  a gate that reports PASS without asserting its thing.
-- `priority:low` — placeholder / stretch, filed for completeness.
-- `in-progress` — an agent currently holds a claim on this issue. **Set and
-  cleared by `.github/claim.py`, not by hand**; the claim comment on the issue
-  names the machine, the *agent session*, the worktree it is working in and
-  when it last heartbeated. A comment whose agent is flagged "box-wide
-  identity" was taken without a session anchor — it tells you the machine and
-  no more.
-- `stale-claim` — a claim expired and its branch was deliberately **kept**:
-  either it had unmerged commits, or the reap ran on a different machine from
-  the claim and so could not check that box's worktrees for uncommitted work.
-  Deleting could have destroyed the only copy, so this needs a human or the
-  next agent to pick it up with `claim.py claim <n> --adopt` or to delete the
-  branch as worthless.
-
-Unlabelled priority is the normal case — don't label everything.
 
 ## Common gotchas
 
@@ -505,9 +297,9 @@ Unlabelled priority is the normal case — don't label everything.
   with `text=True`. Defensive-decode before concatenating, or `TypeError`
   masks the real timeout reason.
 - **KiCadRoutingTools (the KRT diagnostic/cooperative router) is a git
-  submodule** at `references/KiCadRoutingTools` (private fork
-  `gchen19/KiCadRoutingTools`; the 0.22.0 pin lives on branch
-  `silkroute-0.22`). **Provision a checkout with one command:**
+  submodule** at `references/KiCadRoutingTools` (fork
+  `gchen19/KiCadRoutingTools-silkroute`, branch `silkroute`, of
+  drandyhaas/KiCadRoutingTools). **Provision a checkout with one command:**
   `kicad_mcp/.venv/bin/python .github/provision_krt.py` (#1619). It inits the
   submodule at the gitlink, links a shared deps venv, and copies a cached
   `grid_router.so` from `~/.cache/silkroute/krt`, then verifies with a real

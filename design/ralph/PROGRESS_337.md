@@ -112,4 +112,4 @@ under `kicad_mcp/renders/pcb/<date>/<label>/`.
 - [x] M5 keep_together
 - [x] M6 tests
 - [x] M7 render + eyeball
-- [x] M8 PR — https://github.com/gchen19/SilkRoute/pull/353
+- [x] M8 PR — #353
