@@ -18,8 +18,6 @@ Shards are either a list of files, the ``REMAINDER`` of the lane (every file
 no other shard names), or ``LEDGER`` (the sch_gd_heavy ledger's own shard of
 that name, ``tests/_sch_gd_heavy.py``). A shard's tests are dealt round-robin
 over its parts, in node-id order, so a part's content is stable run to run.
-A ``by_file`` shard deals whole files instead (largest first, each to the part
-with the fewest tests so far), so a module fixture is built in one job only.
 """
 from __future__ import annotations
 
@@ -54,7 +52,6 @@ class Shard:
     parts: int = 1
     dist: str = "loadfile"
     workers: str = "auto"
-    by_file: bool = False
 
 
 @dataclass(frozen=True)
@@ -66,11 +63,13 @@ class Lane:
 
 LANES: dict[str, Lane] = {
     # The per-PR suite (ci.yml): pyproject's default markers. ~24,700 tests,
-    # ~600 runner-minutes on 2-vCPU private runners, more than one job's 3 h.
+    # ~1,300 runner-minutes on 2-vCPU hosted runners (2026-12-10); single
+    # tests run up to ~2 h there, so whole files cannot be balanced: tests are
+    # dealt round-robin and --dist=load spreads them over the job's workers.
     "default": Lane(
         markers=default_markers(),
         needs=("freerouting",),
-        shards=(Shard("default", REMAINDER, parts=8, by_file=True),),
+        shards=(Shard("default", REMAINDER, parts=20, dist="load"),),
     ),
     # Freerouting + bbox routing tests (~20 min).
     "routing": Lane(
@@ -142,21 +141,8 @@ def shard_nodeids(lane: Lane, shard: Shard) -> list[str]:
     return collect(lane.markers, list(shard.files))
 
 
-def deal_files(ids: list[str], parts: int) -> list[list[str]]:
-    by_file: dict[str, list[str]] = {}
-    for n in ids:
-        by_file.setdefault(n.split("::", 1)[0], []).append(n)
-    dealt: list[list[str]] = [[] for _ in range(parts)]
-    for f in sorted(by_file, key=lambda f: (-len(by_file[f]), f)):
-        min(dealt, key=len).extend(by_file[f])
-    return [sorted(d) for d in dealt]
-
-
 def part_nodeids(lane: Lane, shard: Shard, part: int) -> list[str]:
-    ids = shard_nodeids(lane, shard)
-    if shard.by_file:
-        return deal_files(ids, shard.parts)[part - 1]
-    return ids[part - 1::shard.parts]
+    return shard_nodeids(lane, shard)[part - 1::shard.parts]
 
 
 def matrix(lane_name: str) -> dict:
@@ -185,12 +171,6 @@ def check(lane_name: str) -> list[str]:
             bad.append(f"shard {s.name!r} selects no tests")
         if s.parts > len(ids) > 0:
             bad.append(f"shard {s.name!r} has {s.parts} parts but {len(ids)} tests")
-        if s.by_file and ids:
-            dealt = deal_files(ids, s.parts)
-            if not all(dealt):
-                bad.append(f"shard {s.name!r} has {s.parts} parts but fewer files")
-            if sorted(n for d in dealt for n in d) != sorted(ids):
-                bad.append(f"shard {s.name!r}: dealing by file lost or doubled tests")
         for n in ids:
             if n in seen:
                 bad.append(f"{n} is in shard {seen[n]!r} and {s.name!r}")

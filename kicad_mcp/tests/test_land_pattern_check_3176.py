@@ -196,9 +196,19 @@ def _forbid_model_calls(monkeypatch) -> list[str]:
     return calls
 
 
+def _require_datasheets(*slugs: str) -> None:
+    """The bench prices only parts whose datasheet PDF is in the checkout."""
+    from kicad_mcp.corpus.phase_10b import load_corpus
+    corpus = load_corpus()
+    missing = [s for s in slugs if not corpus.by_slug(s).has_datasheet()]
+    if missing:
+        pytest.skip(f"datasheet not in this checkout: {', '.join(missing)}")
+
+
 def test_bench_dry_run_prints_an_estimate_and_calls_nothing(
         monkeypatch, tmp_path, capsys):
     from kicad_mcp.extraction.__main__ import main
+    _require_datasheets("LM358_SOIC8", "SN7400_DIP14")
     calls = _forbid_model_calls(monkeypatch)
     rc = main(["bench", "--dry-run", "--check-pass", "--model", "claude-opus-5-5",
                "--slug", "LM358_SOIC8", "--slug", "SN7400_DIP14",
@@ -214,6 +224,7 @@ def test_bench_dry_run_prints_an_estimate_and_calls_nothing(
 
 def test_bench_max_usd_refuses_before_any_call(monkeypatch, tmp_path, capsys):
     from kicad_mcp.extraction.__main__ import main
+    _require_datasheets("LM358_SOIC8")
     calls = _forbid_model_calls(monkeypatch)
     rc = main(["bench", "--max-usd", "0.01", "--slug", "LM358_SOIC8",
                "--out", str(tmp_path)])

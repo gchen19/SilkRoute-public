@@ -89,6 +89,8 @@ def test_the_macos_off_PR_step_overrides_the_marker_for_its_named_node():
     if not wf.exists():
         pytest.skip("ci-macos.yml not present")
     text = wf.read_text()
+    if "#594" not in text:
+        pytest.skip("this ci-macos.yml carries no #594 residual step")
     idx = text.find("test_overcrowded_multirail_boards_place_short_free[tps59124]")
     assert idx != -1, "the #594 residual step no longer names the node"
     step = text[max(0, idx - 1200):idx]

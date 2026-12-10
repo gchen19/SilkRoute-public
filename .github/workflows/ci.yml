@@ -103,7 +103,7 @@ jobs:
         run: echo "matrix=$(python .github/ci_shards.py matrix default)" >> "$GITHUB_OUTPUT"
 
   test:
-    # The default suite is ~600 runner-minutes: one hosted job would hit its
+    # The default suite is ~1,300 runner-minutes: one hosted job would hit its
     # cap, so .github/ci_shards.py deals the files over parallel jobs.
     needs: plan
     name: pytest (default ${{ matrix.part }}/${{ matrix.parts }})
