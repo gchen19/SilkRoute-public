@@ -3088,7 +3088,7 @@ coverage ahead of resonance-at-f0. Two limits stay:
   a silent pass, and `place_by_rules` **refuses** outright (selecting on an empty
   rule set would return an arbitrary seed) — but the coverage gap is real: on a
   ruleless recipe there is nothing to place against. Backfill tracked as
-  [#1014](https://github.com/gchen19/SilkRoute/issues/1014); derive what the
+  #1014; derive what the
   netlist implies, transcribe the rest with §-cites (see
   `layout_considerations_from_datasheet_text` — a field with only a figure and no
   text quote is over-reach).
@@ -3116,8 +3116,8 @@ coverage ahead of resonance-at-f0. Two limits stay:
   per-companion rotation for trace length while holding cluster/column members on a
   consistent axis (e.g. pick a rotation per cluster, or run the legalizer with
   rotation as a DOF under a collinearity constraint). Research-grade; tracked as
-  [#596](https://github.com/gchen19/SilkRoute/issues/596) (re-homed there when
-  [#64](https://github.com/gchen19/SilkRoute/issues/64) closed having delivered
+  #596 (re-homed there when
+  #64 closed having delivered
   only the narrow L1→90° fix, `e58c8081`). This is an incremental
   refinement on top of the B0 win, not a regression. Repro:
   `scratch/_diag_rotation_20260615.py`, `scratch/_exp_rot4_20260615.py`.
@@ -3148,7 +3148,7 @@ coverage ahead of resonance-at-f0. Two limits stay:
   independent. No routability claim attaches (M1-M4 are pure geometry; the
   standing bar is PR #297's +0.22 score for FR unrouted 7→8). Framing 2 —
   rotation as a genuine legalizer DOF — stays **deferred** under
-  [#596](https://github.com/gchen19/SilkRoute/issues/596). Full per-board tables,
+  #596. Full per-board tables,
   the in-place four-rotation oracle re-run (the numbers above this bullet still
   hold in *avoidable mm*, though the absolute gaps have tightened — bq25622 C5 is
   3.15 vs 2.14 today, not 5.07 vs 4.04) and the three things that would have to
@@ -3179,13 +3179,13 @@ coverage ahead of resonance-at-f0. Two limits stay:
   = [("tps61235", "tps61235_2layer"), ("tps25810", "tps25810")]` — two boards, and
   `bq25622` (the board this paragraph is about) is **not** one of them — so on the
   un-gated boards a metric-good, DRC-clean placement can still route *worse*.
-  [#595](https://github.com/gchen19/SilkRoute/issues/595) was the successor
+  #595 was the successor
   (closed: resolved by the selective gap above). Same theme as the rotation limit: the IntentRef abstraction (slot-collapse
   + tight pack) drops information that matters downstream. **Wiring is blocked on a
   routability gate** (add M5 = route-the-board-and-count-unconnected to the suite, or
   routability-aware placement) — until then `intent_ref` ships only via the registry
   (`recipes/library/intent/`, driven by name), not as a recipe default. Tracked as
-  [#65](https://github.com/gchen19/SilkRoute/issues/65). The M5 routability gate
+  #65. The M5 routability gate
   (`m5_routability`, `02f318a`) now exists and counts `unconnected + DRC_errors`.
   Repro: `scratch/_verify_capstones_intent_20260615.py`
   (FREEROUTING_JAVA=…/jdk25/bin/java), `scratch/_diag_fb_20260615.py`.

@@ -16,7 +16,7 @@ per tree and shares the rest:
    ``krt_pin_status`` and ``assert_krt_version.py`` work unchanged: the
    resolved KRT *is* the pinned submodule at the pinned sha. The artifacts
    the later steps leave in it go into its ``info/exclude`` (#2038), so a
-   provisioned submodule stays clean and ``claim.py`` does not read it as work.
+   provisioned submodule stays clean and `git status` does not read it as work.
 2. **Deps venv** — one shared venv per ``(python cache_tag, requirements.txt
    hash)`` under the cache root, checked with the imports KRT's
    ``startup_checks`` actually makes (``import scipy`` is not a deps check,
@@ -82,9 +82,8 @@ FALLBACK_REQUIREMENTS = "numpy>=1.21.0\nscipy>=1.7.0\nshapely>=1.8.0\nPillow\n"
 #: symlink (KRT's tracked ``.venv/`` ignore is directory-only, so it does NOT
 #: match a symlink), a venv set aside as ``.venv.broken-<stamp>``, and the rust
 #: core (already covered by KRT's ``*.so``; listed so this does not depend on
-#: it). Left visible, these made the submodule read as modified, and
-#: ``claim.py`` counted every provisioned worktree as holding uncommitted work.
-#: ``claim.SUBMODULE_PROVISIONING_ARTIFACTS`` mirrors this list.
+#: it). Left visible, these made the submodule read as modified, so every
+#: provisioned worktree looked like it held uncommitted work.
 PROVISIONED_ARTIFACTS = (
     "/.venv",
     "/.venv.broken-*",

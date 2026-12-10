@@ -24,9 +24,9 @@ kickoff was written. It has now been **red three consecutive nights**:
 
 | run | result | wall |
 |---|---|---|
-| [32233490935](https://github.com/gchen19/SilkRoute/actions/runs/32233490935) | 2 failed, 23 passed | 45 min |
-| [32349804439](https://github.com/gchen19/SilkRoute/actions/runs/32349804439) | 1 failed, 24 passed | 33 min |
-| [32464274664](https://github.com/gchen19/SilkRoute/actions/runs/32464274664) | 2 failed, 23 passed | 35 min |
+| 32233490935 | 2 failed, 23 passed | 45 min |
+| 32349804439 | 1 failed, 24 passed | 33 min |
+| 32464274664 | 2 failed, 23 passed | 35 min |
 
 Both failures trace to `_port_resonance` in `farfield.py`, the function
 **shared** by `simulate_patch_farfield` (`farfield.py:958`) and `tune_ifa`

@@ -144,7 +144,7 @@ or a fixed `BoardSpec.size_mm`). From there:
 
 1. **`autoroute` / `cooperative_route`** — `autoroute` routes headlessly and
    returns a DRC delta + routed `.kicad_pcb`. Its `engine=` picks the router:
-   `"freerouting"` (default; Java 25 for FR 2.2.4, via `FREEROUTING_JAVA`),
+   `"freerouting"` (default; the pinned FR 2.5.0 needs Java 25, via `FREEROUTING_JAVA`),
    `"krt"` (KiCadRoutingTools natively, held to the board's rules),
    `"krt_then_fr"` (KRT, then Freerouting finishes around the locked copper;
    needs a 2.3.0+ jar via `FREEROUTING_JAR`), or `"best"`, which runs every arm
@@ -205,7 +205,7 @@ It has three layers — **source** (find an existing part + its CAD), **generate
 | **Live BOM pricing** | `price_bom_mouser` | Full (display-only) | `MOUSER_API_KEY` |
 | **Spec-driven triage** | `triage_parts` | Full — requirement spec → ranked meets/marginal/fails shortlist (ldo/buck/mlcc/resistor/opamp/adc), offline or auto-candidate | none / DigiKey or Mouser creds |
 | **Circuit → real MPNs / footprints** | `resolve_circuit_mpns`, `resolve_circuit_footprints` | Full (LLM-backed netlist resolve) | LCSC default (no key) |
-| **Datasheet fetch** | `fetch_datasheet` | Partial — TI / ST / ON / NXP / Diodes / ADI resolve; **Microchip, Infineon, most Xilinx do not yet** (see [#250](https://github.com/gchen19/SilkRoute/issues/250)) | none |
+| **Datasheet fetch** | `fetch_datasheet` | Partial — TI / ST / ON / NXP / Diodes / ADI resolve; **Microchip, Infineon, most Xilinx do not yet** (see #250) | none |
 
 **CAD-footprint backends** (behind `fetch_footprint` / `generate_part`,
 registry order `lcsc → digikey → ultralibrarian`):
@@ -217,7 +217,7 @@ registry order `lcsc → digikey → ultralibrarian`):
 | **Ultra Librarian** | Full — via DigiKey mirror or a pre-downloaded local bundle (no live UL scrape by design) | DigiKey creds or local bundle |
 | **KiCad built-in libraries** | Full — indexes installed stock symbol/footprint libs | local KiCad install |
 | **Mouser** | Metadata / price / stock **only — never CAD** (Mouser serves no CAD, by design) | `MOUSER_API_KEY` |
-| **SnapEDA / SnapMagic** | **Retired** — unverified stub, not in the fetch order and not registered as a backend; the code survives in `footprints/snapeda.py` (`ENABLED = False`) for future verification only (see [#251](https://github.com/gchen19/SilkRoute/issues/251)) | approval-gated key |
+| **SnapEDA / SnapMagic** | **Retired** — unverified stub, not in the fetch order and not registered as a backend; the code survives in `footprints/snapeda.py` (`ENABLED = False`) for future verification only (see #251) | approval-gated key |
 
 ### Generation — synthesize CAD when no vendor part exists
 
@@ -385,10 +385,10 @@ SilkRoute/
 ├── renders/                   # legacy render tree (don't write here)
 ├── references/KiCadRoutingTools/  # KRT cooperative router (git submodule)
 ├── solar_charger/             # 115-part, 4-sheet integration testbed
-├── .github/                   # CI workflows, claim.py, deselect/ratchet ledgers
+├── .github/                   # hosted CI workflow, ratchets, deselect ledger, provisioning
 ├── PHASES.md                  # roadmap / status (read first)
 ├── LIMITATIONS.md             # known quirks & blind spots
-├── CLAUDE.md                  # agent working agreement
+├── CLAUDE.md                  # guide for AI coding agents
 └── THIRD_PARTY_NOTICES.md
 ```
 
@@ -402,7 +402,17 @@ rules. Moved modules stay importable under their `kicad_mcp` names until v1.0.
 
 ## Installation
 
-Requires **Python ≥ 3.10** and **KiCad 10** (for `kicad-cli` and IPC).
+Requires **Python ≥ 3.10** and **KiCad 10** (for `kicad-cli` and IPC). On
+Ubuntu: `sudo add-apt-repository ppa:kicad/kicad-10.0-releases && sudo apt install kicad`.
+
+```bash
+git clone https://github.com/gchen19/SilkRoute-public.git SilkRoute
+cd SilkRoute
+```
+
+The repo is a [uv](https://docs.astral.sh/uv/) workspace, so the quickest setup is
+`uv sync --all-packages --extra dev` (one `.venv` at the root, with every package
+editable). The plain-pip route below also works, and it is what CI uses:
 
 ```bash
 cd kicad_mcp
@@ -439,8 +449,8 @@ Optional extras:
 | Tool | Used for | Notes |
 |---|---|---|
 | **KiCad 10 / `kicad-cli`** | ERC, DRC, render, gerber/drill/STEP/PDF/BOM | required (found via `$KICAD_BIN`, PATH, or standard install paths) |
-| **Freerouting** (`.jar`) | headless autorouting | FR 2.2.4 needs **Java 25** (`FREEROUTING_JAVA`); `krt_then_fr` needs a 2.3.0+ jar (`FREEROUTING_JAR`); tests skipped by default |
-| **KiCadRoutingTools** (submodule) | KRT routing engine, cooperative routing, routability diagnostics | `git submodule update --init`, then `kicad_mcp/.venv/bin/python .github/provision_krt.py` (links deps, copies or builds the rust `grid_router.so`, verifies with a real route); `KICAD_ROUTING_TOOLS_DIR` to co-develop |
+| **Freerouting** (`.jar`) | headless autorouting | `python .github/provision_freerouting.py` downloads the pinned **2.5.0** jar (SHA-256 checked) to `~/.local/opt/freerouting/`; needs **Java 25** (`FREEROUTING_JAVA`); `FREEROUTING_JAR` overrides; `@freerouting` tests skipped by default |
+| **KiCadRoutingTools** (submodule, optional) | KRT routing engine, cooperative routing, routability diagnostics | [`gchen19/KiCadRoutingTools-silkroute`](https://github.com/gchen19/KiCadRoutingTools-silkroute), a fork of [drandyhaas/KiCadRoutingTools](https://github.com/drandyhaas/KiCadRoutingTools) (MIT). `git submodule update --init references/KiCadRoutingTools`, then `kicad_mcp/.venv/bin/python .github/provision_krt.py` (links deps, copies or builds the rust `grid_router.so`, verifies with a real route); `KICAD_ROUTING_TOOLS_DIR` to co-develop |
 | **ngspice** | SPICE simulation (Phase 7a) | headless batch mode |
 | **openEMS** | FDTD field solver (Phase 7c) | optional Python bindings (`CSXCAD`/`openEMS`) |
 | **build123d** | parametric STEP solids | optional `[solids]` extra (OCP wheels are a large download) |
@@ -500,15 +510,29 @@ unmarked and stay in the default suite, skipping when the bindings are missing.
 tiers: full (~70-80 min: the main group under xdist, the serial scaffold, and
 the registry), `fast` (main group only, ~35-45 min) and `smoke` (for low-risk
 changes). Known reds on `main` are deselected through `.github/ci_deselect.py`,
-so GREEN means green. A box-wide `/tmp` flock queues trains; don't work around
-it.
+so GREEN means green.
 
-**CI** (`.github/workflows/`): `pr.yml` and `ci.yml` run the per-PR tiers,
-including a lint ratchet (`lint_ratchet.py`) and a size ratchet
-(`size_ratchet.py`). The size ratchet blocks growth of any product function
-over 400 lines, and allows modules over 1,500 lines at most 20 extra lines per
-PR. `nightly.yml` runs the default-marker regression, `nightly-heavy.yml` runs
-the freerouting, slow and bbox tiers, and there are macOS and Windows lanes.
+**CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on
+GitHub-hosted Ubuntu runners:
+- `lint + ratchets`: ruff, plus the ratchets on PRs. Lint, size, layer, version
+  and docstring debt may not grow (see below). Also `uv lock --check`.
+- `pytest`: KiCad 10 from the PPA and the default markers. The nightly
+  schedule adds the `@freerouting` tests.
+
+The openEMS solver, `slow` / `sch_gd_heavy` tiers and paid model evals are not
+run in hosted CI. They need hours or an API key; run them locally with the
+markers above.
+
+The ratchets are the part most likely to surprise a first PR:
+- the **size ratchet**: a product function of ≥ 400 lines may not grow, and a
+  module of ≥ 1,500 lines may grow by at most 20 lines;
+- the **lint ratchet**: a broader ruff rule set than the hard gate, whose
+  finding count may not rise over the merge base;
+- the **layer ratchet**: no new imports across the `silkroute-*` package layers.
+
+Run them before pushing:
+`kicad_mcp/.venv/bin/python .github/lint_ratchet.py --vs-base origin/main`
+(and the same for `size_ratchet.py`, `layer_ratchet.py`).
 
 **`evals/`** is a separate, end-to-end harness. It gives a model the MCP tool
 surface and a natural-language design prompt, then grades whether the agent
@@ -545,30 +569,32 @@ The full list is in [`LIMITATIONS.md`](LIMITATIONS.md) and `CLAUDE.md`.
 
 ## Contributing
 
-Much of the work here is done by several AI agents at once, on multiple
-machines, all under one GitHub account. The workflow is built around that. The
-full agreement is in [`CLAUDE.md`](CLAUDE.md); in short:
+Issues and pull requests are welcome.
 
-- **Every change starts as a labelled GitHub issue.** Each issue gets one type
-  (`bug` / `enhancement` / `documentation` / `question`), at least one domain
-  (`schematic` / `pcb design` / `rf`), and any subsystem labels that apply.
-- **Claim before you start:** `python .github/claim.py claim <n>`. The claim
-  takes a server-side lock ref, which is a true test-and-set, and creates the
-  branch `<type>/<n>-<slug>`. Exit code 3 means someone else holds the issue.
-  `claim.py status` shows who holds what, and `claim.py release <n>` releases
-  the claim once the PR is up.
-- **Worktrees live under `~/SilkRoute-worktrees/`**, named for the issue, and
-  are removed when the PR merges.
-- **Reference the issue** in the commit subject (`fix(sch_gd): #385 — …`) and
-  in the PR.
+- **Open an issue first** for anything beyond a small fix, so the approach can
+  be agreed before you write it.
+- **Every PR runs hosted CI**: ruff, the ratchets (above) and the default
+  test suite. Run `pytest -n auto` and the ratchets locally first.
+- **Schematic-writer (`sch_gd`) changes** also need the gate train
+  (`kicad_mcp/scripts/sch_gd_gate_train.sh fast` at minimum). Paste its summary
+  into the PR.
+- **Board changes** (placement, routing, board emission) get a base-vs-head
+  `kicad_mcp/scripts/layout_ruler_guard.py` table in the PR. See
+  `.claude/skills/layout-ruler-guard/SKILL.md`.
 - **Render outputs** go under
   `kicad_mcp/renders/<pcb|schematic|footprint>/<YYYY-MM-DD>/<label>/`. Resolve
   the path with `kicad_mcp.render_dir.category_render_dir(category, label)`
   rather than hardcoding it.
-- Close phases cleanly and mark research-grade work **DEFERRED** in
-  `PHASES.md`. Keep verbosity high (counts and full lists) until a subsystem
-  has earned a summary. Prefer emitting files directly over asking KiCad. Test
+- Prefer emitting files directly over asking KiCad, keep verbosity high
+  (counts and full lists) until a subsystem has earned a summary, and test
   against `solar_charger`.
+
+[`CLAUDE.md`](CLAUDE.md) is the guide for AI coding agents working in this
+repo, and it is worth a read for humans too.
+
+**Issue numbers.** References like `#1234` in code comments, tests and
+`design/` docs point at the project's original development tracker, which is
+not public. Read them as stable labels for a decision, not as links.
 
 ---
 
