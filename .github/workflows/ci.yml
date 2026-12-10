@@ -9,18 +9,17 @@ name: CI
 # Never add a `self-hosted` runner to this repository: on a public repo any
 # fork's pull request can run code on it.
 #
-# Not run here (they need hardware or a multi-hour budget a hosted runner does
-# not have): the openEMS solver lanes, the heavy sch_gd registry tier, paid
-# model evals. Their tests carry the `openems` / `slow` / `sch_gd_heavy`
-# markers and the default `addopts` already skips them.
+# This is the per-PR gate: the default markers (`addopts` skips `slow`,
+# `freerouting`, `bbox`, `openems`, `sch_gd_heavy`). Those tiers run on
+# hosted runners too, nightly and weekly, in heavy.yml; macOS and Windows
+# smoke in ci-macos.yml / ci-windows.yml; the metered evals by hand in
+# paid-evals.yml.
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: "17 6 * * *"   # nightly: adds the @freerouting tests
 
 permissions:
   contents: read
@@ -83,7 +82,7 @@ jobs:
         run: uv lock --check
 
   test:
-    name: pytest (${{ github.event_name == 'schedule' && 'nightly + freerouting' || 'default markers' }})
+    name: pytest (default markers)
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -127,15 +126,10 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
           SILKROUTE_NO_NICE: "1"
-          MARKERS: ${{ github.event_name == 'schedule' && 'not bbox and not slow and not openems and not network' || '' }}
         run: |
           set -euo pipefail
           # Known-red ledger. A crashed helper must fail the job, not run with
           # zero deselects (#788).
           DESELECT=$(.venv/bin/python ../.github/ci_deselect.py)
           echo "applying $(grep -o -- '--deselect' <<<"$DESELECT" | wc -l) known-red deselects"
-          if [ -n "$MARKERS" ]; then
-            xvfb-run -a .venv/bin/python -m pytest -n auto --dist=loadfile -m "$MARKERS" $DESELECT
-          else
-            xvfb-run -a .venv/bin/python -m pytest -n auto --dist=loadfile $DESELECT
-          fi
+          xvfb-run -a .venv/bin/python -m pytest -n auto --dist=loadfile $DESELECT
