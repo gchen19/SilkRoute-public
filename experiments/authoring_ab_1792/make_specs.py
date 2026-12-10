@@ -6,7 +6,7 @@ against the stock symbol pin lists (every referenced pin exists, no pin on two n
 import json, re
 from pathlib import Path
 
-SYM = Path("~/.local/opt/AppDir/share/kicad/symbols")
+SYM = Path("/home/user/.local/opt/AppDir/share/kicad/symbols")
 R0603, C0603, C0805 = "Resistor_SMD:R_0603_1608Metric", "Capacitor_SMD:C_0603_1608Metric", "Capacitor_SMD:C_0805_2012Metric"
 LED0603 = "LED_SMD:LED_0603_1608Metric"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x{:02d}_P2.54mm_Vertical"

@@ -2,7 +2,7 @@
 U1 expanded per-unit, `board.size_mm` + `draw` added) and writes afe4ch.constraints.json."""
 import json, sys, os
 D = os.path.dirname(os.path.abspath(__file__))
-SRC = "~/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
+SRC = "/home/user/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
 spec = json.load(open(SRC))
 
 # --- U1 per-unit form (same ref, one entry per unit; unit 5 = supply pins 4/11)

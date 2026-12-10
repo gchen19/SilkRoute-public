@@ -38,9 +38,9 @@ sys.path.insert(0, str(REPO_ROOT / "evals"))
 
 import run_scenario  # noqa: E402 — evals/ is not a package; imported off sys.path
 
-JDK = "~/.local/opt/jdk25/bin/java"
-VPY = "~/SilkRoute/kicad_mcp/.venv/bin/python"
-KRT = "~/SilkRoute/references/KiCadRoutingTools"
+JDK = "/home/user/.local/opt/jdk25/bin/java"
+VPY = "/home/user/SilkRoute/kicad_mcp/.venv/bin/python"
+KRT = "/home/user/SilkRoute/references/KiCadRoutingTools"
 
 #: a kicad_mcp route: `FreeroutingJarBackend.route` argv
 REAL_JOB = (f"{JDK} -jar /o/jar/freerouting-2.2.4.jar -de /tmp/kicad_mcp_autoroute_a/b.dsn "

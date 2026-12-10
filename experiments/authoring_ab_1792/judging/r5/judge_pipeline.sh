@@ -15,7 +15,7 @@ import json, shutil, subprocess, os
 from pathlib import Path
 J=os.environ.get('J') or '/tmp/scratch'
 arms=json.load(open(f'{J}/arms_r5.json'))
-H='~/SilkRoute/experiments/authoring_ab_1792/harness'
+H='/home/user/SilkRoute/experiments/authoring_ab_1792/harness'
 for circuit, d in arms.items():
     for k, path in d.items():
         arm, caller = k.split('_',1)
@@ -34,7 +34,7 @@ for circuit, d in arms.items():
                 im.save(out); print(fx, arm, 'hierarchical: evaluate pages', im.size)
             else:
                 tmp=Path(J,'png','tmp'); tmp.mkdir(exist_ok=True)
-                r=subprocess.run(['~/SilkRoute/kicad_mcp/.venv/bin/python', f'{H}/render_sheets.py', str(tmp), str(sch)], capture_output=True, text=True)
+                r=subprocess.run(['/home/user/SilkRoute/kicad_mcp/.venv/bin/python', f'{H}/render_sheets.py', str(tmp), str(sch)], capture_output=True, text=True)
                 shutil.move(str(tmp/f'{circuit}.png'), str(out)); print(fx, arm, r.stdout.strip().splitlines()[0] if r.stdout else r.stderr[-200:])
         if pcb.exists():
             shutil.copy(pcb, Path(J,'png',f'pcb_{arm}',f'{fx}.png'))

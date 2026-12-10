@@ -1,7 +1,7 @@
 """E_fable: write afe4ch.spec.json = the given circuit + MY schematic layout (draw) + board size.
 Parts/nets are copied verbatim from the coordinator's spec; U1 is expanded to the per-unit form."""
 import json, sys, copy
-SRC = "~/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
+SRC = "/home/user/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
 spec = json.load(open(SRC))
 opts = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
 CAPTIONS = opts.get("captions", False)

@@ -3,13 +3,13 @@ from pathlib import Path
 from kicad_mcp.authoring import build_project
 out_root = Path(sys.argv[1]); extra = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
 SPECS = {
- "rp2040_min": "~/SilkRoute/experiments/authoring_ab_1792/runs/rp2040_min/C/rp2040_min.spec.json",
- "tag_pcb_antenna": "~/SilkRoute/experiments/asset_tag_ble_2026-07-25/boards/tag_pcb_antenna/tag_pcb_antenna.spec.json",
- "tag_int_antenna": "~/SilkRoute/experiments/asset_tag_ble_2026-07-25/boards/tag_int_antenna/tag_int_antenna.spec.json",
- "cs_local_routing": "~/SilkRoute/kicad_mcp/tests/datasets/cross_sheet/cross_sheet_with_local_routing.spec.json",
- "cs_mixed": "~/SilkRoute/kicad_mcp/tests/datasets/cross_sheet/mixed_local_and_global.spec.json",
- "cs_power_rail": "~/SilkRoute/kicad_mcp/tests/datasets/cross_sheet/multi_sheet_power_rail.spec.json",
- "cs_two_sheet": "~/SilkRoute/kicad_mcp/tests/datasets/cross_sheet/two_sheet_signal_clean.spec.json",
+ "rp2040_min": "/home/user/SilkRoute/experiments/authoring_ab_1792/runs/rp2040_min/C/rp2040_min.spec.json",
+ "tag_pcb_antenna": "/home/user/SilkRoute/experiments/asset_tag_ble_2026-07-25/boards/tag_pcb_antenna/tag_pcb_antenna.spec.json",
+ "tag_int_antenna": "/home/user/SilkRoute/experiments/asset_tag_ble_2026-07-25/boards/tag_int_antenna/tag_int_antenna.spec.json",
+ "cs_local_routing": "/home/user/SilkRoute/kicad_mcp/tests/datasets/cross_sheet/cross_sheet_with_local_routing.spec.json",
+ "cs_mixed": "/home/user/SilkRoute/kicad_mcp/tests/datasets/cross_sheet/mixed_local_and_global.spec.json",
+ "cs_power_rail": "/home/user/SilkRoute/kicad_mcp/tests/datasets/cross_sheet/multi_sheet_power_rail.spec.json",
+ "cs_two_sheet": "/home/user/SilkRoute/kicad_mcp/tests/datasets/cross_sheet/two_sheet_signal_clean.spec.json",
 }
 only = os.environ.get("ONLY")
 log = {}

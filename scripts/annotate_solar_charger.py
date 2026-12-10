@@ -22,7 +22,7 @@ from kicad_mcp.authoring.sch_extractor import (
     extract_parts, extract_nets, _parse_lib_symbol_pins,
 )
 
-REPO = Path("~/SilkRoute")
+REPO = Path("/Users/user/SilkRoute")
 SHEETS = {
     "mcu_touch_display": REPO / "solar_charger" / "mcu_touch_display.kicad_sch",
     "charger_and_usb_pd": REPO / "solar_charger" / "charger_and_usb_pd.kicad_sch",

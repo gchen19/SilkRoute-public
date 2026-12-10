@@ -1,6 +1,6 @@
 import json,sys,subprocess
 from sx import parse,find,findall
-SPEC="~/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
+SPEC="/home/user/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
 spec=json.load(open(SPEC))
 subprocess.run(["kicad-cli","sch","export","netlist","--format","kicadsexpr","-o","net.net","afe4ch.kicad_sch"],check=True,capture_output=True)
 t=parse(open("net.net").read())

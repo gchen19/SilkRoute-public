@@ -1,6 +1,6 @@
 import json, sys, time
 from kicad_mcp.tools import authoring
-D="~/SilkRoute/experiments/authoring_ab_1792/runs_r5/rp2040_min/E_fable"
+D="/home/user/SilkRoute/experiments/authoring_ab_1792/runs_r5/rp2040_min/E_fable"
 spec=json.load(open(f"{D}/rp2040_min.spec.json"))
 t=time.time()
 r=authoring.build_project(spec, D, "rp2040_min", place_board=True, generate_pours=True,

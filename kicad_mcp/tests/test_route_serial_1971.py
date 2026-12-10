@@ -29,7 +29,7 @@ import pytest
 SCRIPT = (Path(__file__).resolve().parents[2]
           / "experiments/authoring_ab_1792/harness/route_serial.py")
 
-JDK = "~/.local/opt/jdk25/bin/java"
+JDK = "/home/user/.local/opt/jdk25/bin/java"
 REAL_JOB = (f"5151 {JDK} -jar /o/jar/freerouting-2.2.4.jar -de b.dsn -do b.ses "
             "--user_data_path=/tmp/x -host kicad-mcp -mt 1")
 #: the round-4 line: an environment assignment and a script path, no JVM anywhere

@@ -2,7 +2,7 @@
 import json, itertools, sys
 from kicad_mcp.authoring.pcb_writer import parse_spec
 from kicad_mcp.authoring.pcb import footprint_geom as geom
-HERE='~/SilkRoute/experiments/authoring_ab_1792/runs_r6/rp2040_min/E_fable'
+HERE='/home/user/SilkRoute/experiments/authoring_ab_1792/runs_r6/rp2040_min/E_fable'
 spec=json.load(open(f'{HERE}/rp2040_min.spec.json')); cons=json.load(open(f'{HERE}/rp2040_min.constraints.json'))
 circuit=parse_spec(spec)
 from kicad_mcp.authoring.library_footprint import register_library_footprint

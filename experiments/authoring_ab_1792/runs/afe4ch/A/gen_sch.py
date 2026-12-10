@@ -4,8 +4,8 @@ import json, math, uuid, os, sys
 from sx import Q, parse, dump, find, findall
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SYMROOT = "~/.local/opt/AppDir/share/kicad/symbols"
-SPEC = "~/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
+SYMROOT = "/home/user/.local/opt/AppDir/share/kicad/symbols"
+SPEC = "/home/user/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
 PROJECT = "afe4ch"
 ROOT_UUID = "5b7e3d1a-4c2f-4e8a-9d61-afe400000001"
 

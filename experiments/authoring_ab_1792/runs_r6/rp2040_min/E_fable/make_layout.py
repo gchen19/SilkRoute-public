@@ -1,8 +1,8 @@
 """Arm E — the agent's layout, written into the spec's `draw` list and the
 constraints sidecar. Parts/nets are copied verbatim from the given spec."""
 import json, sys
-SRC = '~/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
-HERE = '~/SilkRoute/experiments/authoring_ab_1792/runs_r6/rp2040_min/E_fable'
+SRC = '/home/user/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
+HERE = '/home/user/SilkRoute/experiments/authoring_ab_1792/runs_r6/rp2040_min/E_fable'
 spec = json.load(open(SRC))
 
 # ---------------- schematic: every part placed by me ----------------

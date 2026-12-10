@@ -31,7 +31,7 @@ import numpy as np
 from sentence_transformers import SentenceTransformer
 from sklearn.cluster import AgglomerativeClustering
 
-REPO = Path("~/SilkRoute")
+REPO = Path("/Users/user/SilkRoute")
 CORPUS_PATH = REPO / "solar_charger" / "extracted_with_purposes.json"
 REPORT_PATH = REPO / "design" / "phase_4c_text_3_model_selection.md"
 

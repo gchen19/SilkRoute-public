@@ -13,7 +13,7 @@ usage: make_circuit.py   (writes ../../specs/rs485_node.spec.json)
 import json, re
 from pathlib import Path
 
-SYM = Path("~/.local/opt/AppDir/share/kicad/symbols")
+SYM = Path("/home/user/.local/opt/AppDir/share/kicad/symbols")
 R, C, C0805, C1206 = ("Resistor_SMD:R_0603_1608Metric", "Capacitor_SMD:C_0603_1608Metric",
                       "Capacitor_SMD:C_0805_2012Metric", "Capacitor_SMD:C_1206_3216Metric")
 LED = "LED_SMD:LED_0603_1608Metric"

@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 OUT = Path(tempfile.mkdtemp(prefix="repro_"))
-KCLI = "~/.local/bin/kicad-cli"
+KCLI = "/home/user/.local/bin/kicad-cli"
 
 # A two-resistor spec; R2 is on the BACK. Nothing exotic, all stock catalog.
 # R2/R4 are on the BACK, stacked on the front parts. R1/R2 use a CATALOG

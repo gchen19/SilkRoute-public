@@ -1,5 +1,5 @@
 import json,sys
-src='~/SilkRoute/experiments/sealed_large_1777/fixtures/one_air_max_root_blk4/spec.json'
+src='/home/user/SilkRoute/experiments/sealed_large_1777/fixtures/one_air_max_root_blk4/spec.json'
 s=json.load(open(src))
 roles={'C53':'filter','C54':'filter','C55':'filter','C56':'filter'}
 for p in s['parts']:

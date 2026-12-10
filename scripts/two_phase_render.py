@@ -34,7 +34,7 @@ from kicad_mcp.rendering import render_schematic
 from kicad_mcp.render_dir import datetimed_label, render_dir
 
 
-REPO = Path("~/SilkRoute")
+REPO = Path("/Users/user/SilkRoute")
 SHEETS = {
     "mcu_touch_display": REPO / "solar_charger" / "mcu_touch_display.kicad_sch",
     "charger_and_usb_pd": REPO / "solar_charger" / "charger_and_usb_pd.kicad_sch",

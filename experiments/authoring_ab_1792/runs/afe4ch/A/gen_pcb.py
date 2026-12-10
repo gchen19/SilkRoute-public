@@ -4,7 +4,7 @@ import json, os, sys
 from pcblib import Board
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPEC = "~/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
+SPEC = "/home/user/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
 spec = json.load(open(SPEC))
 B = Board(spec, os.path.join(HERE, "afe4ch.kicad_sch"))
 

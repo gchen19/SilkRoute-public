@@ -33,7 +33,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-REPO = Path("~/SilkRoute")
+REPO = Path("/Users/user/SilkRoute")
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "kicad_mcp"))
 

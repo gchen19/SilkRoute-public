@@ -2,7 +2,7 @@
 import json, math, os, uuid, copy
 from sx import Q, parse, dump, find, findall
 
-FPROOT = "~/.local/opt/AppDir/share/kicad/footprints"
+FPROOT = "/home/user/.local/opt/AppDir/share/kicad/footprints"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REFBOARD = os.path.join(HERE, "..", "ref", "ecc83", "ecc83-pp.kicad_pcb")
 OX, OY = 100.0, 100.0      # board-local origin in KiCad coordinates

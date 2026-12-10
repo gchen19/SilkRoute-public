@@ -1,5 +1,5 @@
 import json,sys
-P='~/SilkRoute/experiments/arm_e_1814/runs/test/jetson_agx_thor_baseboard_dcdc_blk9/jetson_agx_thor_baseboard_dcdc_blk9.spec.json'
+P='/home/user/SilkRoute/experiments/arm_e_1814/runs/test/jetson_agx_thor_baseboard_dcdc_blk9/jetson_agx_thor_baseboard_dcdc_blk9.spec.json'
 s=json.load(open(P))
 for p in s['parts']:
     if p['ref'].startswith('C'): p['role']='filter'

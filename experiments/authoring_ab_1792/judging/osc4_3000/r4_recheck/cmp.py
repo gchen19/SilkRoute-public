@@ -1,6 +1,6 @@
 import json,sys,os,math
 from collections import Counter
-H="~/tmp/i3000/r4rc"; import sys
+H="/home/user/tmp/i3000/r4rc"; import sys
 def load(arms,n):
     for a in arms:
         p=f"{H}/{a}/{n}/res.json"
@@ -26,5 +26,5 @@ def run(title,names,ba,ha):
         for i,t in enumerate("LH"):
             for l in("production","eyeball"): tot[l,t,"b"]+=b[l][i]; tot[l,t,"h"]+=h[l][i]
     print(dict(tot))
-names=sys.argv[3].split(",") if len(sys.argv)>3 else [l.strip().split("=")[1] for l in open("~/tmp/i3000/r4/tune31.txt")]
+names=sys.argv[3].split(",") if len(sys.argv)>3 else [l.strip().split("=")[1] for l in open("/home/user/tmp/i3000/r4/tune31.txt")]
 run(sys.argv[1]+" -> "+sys.argv[2],names,sys.argv[1].split("+"),sys.argv[2].split("+"))

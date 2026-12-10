@@ -1,6 +1,6 @@
 import json,os
 from collections import Counter
-H="~/tmp/i3000/r4rc"
+H="/home/user/tmp/i3000/r4rc"
 names=[l.strip().split("=")[1] for f in ("../r4/tune31.txt","../r4/fresh4.txt") for l in open(f) if l.strip()]
 def ld(a,n):
     p=f"{H}/{a}/{n}/res.json"; return json.load(open(p)) if os.path.exists(p) else None

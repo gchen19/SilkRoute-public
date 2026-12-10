@@ -23,7 +23,7 @@ stranding those chains' parts):
 import json, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
-SRC = pathlib.Path("~/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json")
+SRC = pathlib.Path("/home/user/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json")
 
 spec = json.loads(SRC.read_text())
 

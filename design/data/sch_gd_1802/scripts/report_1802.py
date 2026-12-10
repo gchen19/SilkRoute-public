@@ -5,7 +5,7 @@ import csv, json, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-DATA = Path("~/SilkRoute/"
+DATA = Path("/home/user/SilkRoute/"
             "design/data/sch_gd_1802")
 cur = json.load(open(sys.argv[1]))
 base = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else None
