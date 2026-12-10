@@ -49,8 +49,7 @@ nested at ``kicad_mcp/kicad_mcp`` -> dotted ``kicad_mcp.*``; tests live at
       (~1k lines, drives every eval run; ``tests/test_evals_grade.py``),
       ``evals/grade.py``, ``evals/report.py``, ``.github/ci_affected.py``
       (this file — its own regression tests were unreachable),
-      ``.github/ci_deselect.py``, ``.github/claim.py``,
-      ``.github/runner_liveness.py``, ``scripts/sch_gd_scorecard.py``,
+      ``.github/ci_deselect.py``, ``scripts/sch_gd_scorecard.py``,
       ``scripts/roundtrip_solar_charger_inference.py``. See
       :func:`_script_needles` for the import forms — these modules are reached
       off ``sys.path`` (``import run_scenario``) or by FILE PATH
@@ -416,18 +415,18 @@ def _script_needles(script_path: str) -> tuple[list[str], str]:
 
       ``sys.path.insert(0, REPO/"evals"); import grade``   (bare, off sys.path)
       ``import run_scenario``                              (same, inside a test)
-      ``_CLAIM_PY = … / ".github" / "claim.py"``           (path handoff)
+      ``_DESELECT = … / ".github" / "ci_deselect.py"``     (path handoff)
       ``bench = repo / "scripts" / "roundtrip_solar_charger_inference.py"``
-      ``spec_from_file_location("runner_liveness", …/"runner_liveness.py")``
+      ``spec_from_file_location("ci_expensive", …/"ci_expensive.py")``
 
     so the needle set is the bare ``import <stem>`` / ``from <stem> import``
     forms, the ``<parent> import <stem>`` form, the full dotted path for
     completeness, and — the one that carries the path-handoff cases — the bare
     FILENAME ``<stem>.py``. The bare stem alone (what :func:`_helper_needles`
-    uses for ``tests/``) is far too broad out here: stems like ``claim``,
-    ``grade`` and ``report`` are ordinary English words that appear in a third
-    of the suite, which would turn every ``.github/claim.py`` touch into a de
-    facto ``FULL``. Over-selection is the safe direction, but not that safe.
+    uses for ``tests/``) is far too broad out here: stems like ``grade``
+    and ``report`` are ordinary English words that appear in a third of the
+    suite, which would turn every ``evals/grade.py`` touch into a de facto
+    ``FULL``. Over-selection is the safe direction, but not that safe.
     """
     parts = script_path[:-3].split("/") if script_path.endswith(".py") \
         else script_path.split("/")

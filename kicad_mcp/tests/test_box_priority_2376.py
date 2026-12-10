@@ -1,15 +1,13 @@
-"""#2376 — local gate trains and xdist runs yield the CPU to the CI runner.
+"""#2376 — the gate train re-execs itself once under ``nice 10``.
 
-The self-hosted runner shares the box with every agent; on 11-01 local work
-took load 6 -> 25-48 and stretched the nightly openems-solver job to 6h40m of
-its 7h limit. Raising niceness is irreversible in-process, so every case runs
-in a fresh interpreter.
+A gate train is a long batch; dropping its priority keeps an interactive
+machine usable. Raising niceness is irreversible in-process, so every case
+runs in a fresh interpreter.
 """
 from __future__ import annotations
 
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -25,43 +23,6 @@ def _clean_env(**extra: str) -> dict[str, str]:
            if k not in ("GITHUB_ACTIONS", "SILKROUTE_NO_NICE", "_GATE_TRAIN_NICED")}
     env.update(extra)
     return env
-
-
-def _probe(numprocesses: str, start_nice: int = 0, **env: str) -> str:
-    code = (
-        "import os\n"
-        f"os.nice({start_nice})\n"
-        "from tests.conftest import _yield_cpu_to_ci\n"
-        f"r = _yield_cpu_to_ci({numprocesses})\n"
-        "print(r, os.nice(0))\n"
-    )
-    out = subprocess.run([sys.executable, "-c", code], cwd=PKG, env=_clean_env(**env),
-                         capture_output=True, text=True, timeout=120, check=True)
-    return out.stdout.split()[-2] + " " + out.stdout.split()[-1]
-
-
-def test_a_local_xdist_run_drops_to_nice_10():
-    base = os.nice(0)
-    if base >= 10:
-        pytest.skip("this test process already runs at nice >= 10")
-    assert _probe("4") == "10 10"
-
-
-@pytest.mark.parametrize(("numprocesses", "env"), [
-    ("0", {}),                                # serial run
-    ("None", {}),                             # xdist not loaded / no -n
-    ("4", {"GITHUB_ACTIONS": "true"}),        # CI keeps full priority
-    ("4", {"SILKROUTE_NO_NICE": "1"}),        # explicit opt-out
-])
-def test_serial_ci_and_opted_out_runs_are_left_alone(numprocesses, env):
-    base = os.nice(0)
-    assert _probe(numprocesses, **env) == f"None {base}"
-
-
-def test_an_already_nicer_process_is_never_raised_back():
-    base = os.nice(0)
-    start = max(0, 15 - base)
-    assert _probe("4", start_nice=start) == f"None {base + start}"
 
 
 def _train_dryrun_nice_calls(tmp_path: Path, **env: str) -> list[str]:
