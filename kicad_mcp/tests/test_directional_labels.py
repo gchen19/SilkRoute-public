@@ -375,7 +375,7 @@ def _count_label_anchor_inside_own_body(sch_path: Path) -> int:
 
 
 # NOT `@pytest.mark.slow` since #1392. It carried that marker from the day it
-# was written, and `.github/ci_orphans.py` classifies the row as `ungated` AND
+# was written, and the orphan-row audit (#1392) classified the row as `ungated` AND
 # `marker-gated` — its own docstring calls that combination "the dangerous
 # ones: a developer running `pytest tests/that_file.py` sees green and the row
 # never executed", which is literally what happened here (`14 passed, 1

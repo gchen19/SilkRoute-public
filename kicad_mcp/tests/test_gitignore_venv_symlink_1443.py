@@ -5,14 +5,9 @@ rather than a second `pip install`. `.gitignore`'s pattern was `.venv/`, which i
 **directory-only**, so git did not ignore the symlink and every worktree carried
 one permanent untracked entry.
 
-That is not cosmetic. `claim.py`'s `_local_holders()` counts `git status
---porcelain` lines verbatim and `_holders_with_work()` treats any non-zero count
-as "work that exists nowhere else", so `--adopt` refused on every such worktree,
-forever. The refusal's exits are `git worktree remove` — which git also refuses,
-for the same symlink — or `--force`, which breaks the
-`refs/silkroute-claims/<n>` lock (#1141). A guard clearable only by breaking a
-lock trains people to break locks; #1427 fixed the commit half of the same
-guard, this is the untracked half.
+That is not cosmetic: a symlinked venv shows up in `git status --porcelain`,
+so every worktree looks like it holds uncommitted work, and any tool that
+treats a dirty worktree as work at risk refuses to touch it.
 
 The fix is one character (drop the trailing slash), so the test has to be about
 the SEMANTICS rather than the text — a pattern assertion would pass for
@@ -45,11 +40,10 @@ def _check_ignore(path: str) -> int:
 ])
 def test_a_venv_path_is_ignored_even_when_it_is_not_a_directory(path):
     """Fails against `.venv/`: on the two non-directory paths git reports
-    not-ignored, which is the state that made `--adopt` refuse everywhere."""
+    not-ignored, which is the state that made every worktree look dirty."""
     assert _check_ignore(path) == 0, (
         f"{path!r} is not ignored — a worktree venv wired as a SYMLINK will "
-        f"show up in `git status --porcelain`, and claim.py counts that as "
-        f"work at risk (#1443).")
+        f"show up in `git status --porcelain` as uncommitted work (#1443).")
 
 
 def test_the_repo_has_no_tracked_path_called_venv():

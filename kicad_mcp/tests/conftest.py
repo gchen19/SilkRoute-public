@@ -274,37 +274,12 @@ def _worker_id() -> str:
     return os.environ.get("PYTEST_XDIST_WORKER", "master")
 
 
-#: #2376 — the niceness a local xdist run drops to (see :func:`_yield_cpu_to_ci`).
-LOCAL_XDIST_NICENESS = 10
-
-
-def _yield_cpu_to_ci(numprocesses, env=os.environ) -> int | None:
-    """#2376 — a local ``-n`` run gives the CPU to the self-hosted CI runner.
-
-    The runner shares this box. On 11-01 ungated ``-n 6/8/9`` runs and gate
-    trains took load 6 -> 25-48 on 24 cores and stretched the nightly
-    openems-solver job 5h41m -> 6h40m of its 7h limit. Called in the xdist
-    controller's ``pytest_configure``, before the workers spawn, so they
-    inherit it. Never lowers niceness (a train under ``nice`` stays there);
-    serial runs, CI (``GITHUB_ACTIONS``) and ``SILKROUTE_NO_NICE=1`` are left
-    alone. Returns the niceness set, or None when nothing changed."""
-    if not numprocesses or env.get("GITHUB_ACTIONS") or env.get("SILKROUTE_NO_NICE") == "1":
-        return None
-    if not hasattr(os, "nice"):           # Windows
-        return None
-    cur = os.nice(0)
-    if cur >= LOCAL_XDIST_NICENESS:
-        return None
-    return os.nice(LOCAL_XDIST_NICENESS - cur)
-
-
 def _warn_if_solver_job_running(numprocesses, env=os.environ, busy=None) -> str | None:
     """#2377 — a local ``-n`` run warns while the nightly openems-solver job runs.
 
     Warn, not wait: the job runs 5-7 h, too long to block an interactive run
-    (the gate train, which is the long batch, waits instead). ``nice 10``
-    (#2376) still leaves the runner sharing cores and memory bandwidth with
-    every worker. Same opt-outs as :func:`_yield_cpu_to_ci`. Returns the
+    (the gate train, which is the long batch, waits instead). Serial runs, CI
+    (``GITHUB_ACTIONS``) and ``SILKROUTE_NO_NICE=1`` are left alone. Returns the
     message written to stderr, or None."""
     if not numprocesses or env.get("GITHUB_ACTIONS") or env.get("SILKROUTE_NO_NICE") == "1":
         return None
@@ -330,7 +305,6 @@ def pytest_configure(config: pytest.Config) -> None:
     except OSError:                       # already poisoned before we started
         _CWD_STATE["session_cwd"] = str(config.rootpath)
     if _worker_id() == "master":
-        _yield_cpu_to_ci(config.getoption("numprocesses", None))
         _warn_if_solver_job_running(config.getoption("numprocesses", None))
     _arm_test_watchdog()                  # #810 — see the block comment below
 
