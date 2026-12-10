@@ -2,12 +2,16 @@ name: CI
 
 # GitHub-hosted CI for the public repository.
 #
-# Everything here runs on `ubuntu-latest` and provisions its own tools:
+# Everything here runs on `ubuntu-24.04` and provisions its own tools:
 # KiCad 10 from the official PPA, JDK 25 + the pinned Freerouting jar via
 # .github/provision_freerouting.py. Nothing assumes a persistent machine.
 #
 # Never add a `self-hosted` runner to this repository: on a public repo any
 # fork's pull request can run code on it.
+#
+# Not `ubuntu-latest`: on 26.04 the runner reads the amd64v3 package index,
+# where the KiCad 10 PPA has only the arch-independent libraries, so apt
+# installs Ubuntu's own KiCad 9 and every KiCad-10 file fails to load.
 #
 # This is the per-PR gate, sharded by .github/ci_shards.py: the default markers (`addopts` skips `slow`,
 # `freerouting`, `bbox`, `openems`, `sch_gd_heavy`). Those tiers run on
@@ -36,7 +40,7 @@ env:
 jobs:
   lint:
     name: lint + ratchets
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -83,7 +87,7 @@ jobs:
 
   plan:
     name: plan pytest shards
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -106,7 +110,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
       SILKROUTE_NO_NICE: "1"
@@ -133,7 +137,7 @@ jobs:
     name: pytest (default markers)
     needs: test
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - env:
