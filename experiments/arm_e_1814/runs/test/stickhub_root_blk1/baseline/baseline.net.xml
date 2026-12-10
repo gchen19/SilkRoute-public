@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>~/SilkRoute/experiments/arm_e_1814/runs/test/stickhub_root_blk1/baseline/baseline.kicad_sch</source>
+    <date>2026-10-05T10:08:54</date>
+    <tool>Eeschema 10.0.0</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title/>
+        <company/>
+        <rev/>
+        <date/>
+        <source>baseline.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C5">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6e54e408-de2f-5013-9cd6-1817d6fd1762</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C6">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c048dfcc-d3f3-5de8-80c7-5dafe0852048</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C7">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>32e0dfd8-04be-54fc-a7c7-e10f7d5f4f2c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C8">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>dddf7991-b1ea-5013-83d9-77fd2053ad81</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C9">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d53c069c-184e-5fe2-9c36-ae5d0d279bfa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C10">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f073b9ed-01b2-5d68-a96e-2897a8a9d09c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C11">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1b639295-38fd-5155-8d03-2b194a2538dc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C12">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>35ef31fc-64bd-5940-a3a3-32ba23eda7b6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C13">
+      <value>0.1uF</value>
+      <footprint>footprints:1005_C</footprint>
+      <fields>
+        <field name="Footprint">footprints:1005_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RobotProtos" part="Csmall" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="baseline/baseline.kicad_sch"/>
+      <property name="ki_fp_filters" value="SM* C? C1-1"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5fa7b483-a207-5ce0-82e7-1d48a22e7a06</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="RobotProtos" part="Csmall">
+      <footprints>
+        <fp>SM*</fp>
+        <fp>C?</fp>
+        <fp>C1-1</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">Csmall</field>
+        <field name="Footprint">Capacitor_SMD:1608_C</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+        <field name="Sim.Pins">1=+ 2=-</field>
+        <field name="Sim.Device">C</field>
+        <field name="Sim.Params">c=""</field>
+        <field name="Voltage">16V</field>
+        <field name="Tolerance">10%</field>
+        <field name="Package">1608</field>
+        <field name="Footprint_Density">C</field>
+        <field name="Dielectric">X7R</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries/>
+  <nets>
+    <net code="1" name="+1V8" class="Default">
+      <node ref="C11" pin="1" pintype="passive"/>
+      <node ref="C12" pin="1" pintype="passive"/>
+      <node ref="C13" pin="1" pintype="passive"/>
+    </net>
+    <net code="2" name="+3.3V" class="Default">
+      <node ref="C10" pin="1" pintype="passive"/>
+      <node ref="C5" pin="1" pintype="passive"/>
+      <node ref="C6" pin="1" pintype="passive"/>
+      <node ref="C7" pin="1" pintype="passive"/>
+      <node ref="C8" pin="1" pintype="passive"/>
+      <node ref="C9" pin="1" pintype="passive"/>
+    </net>
+    <net code="3" name="GND" class="Default">
+      <node ref="C10" pin="2" pintype="passive"/>
+      <node ref="C11" pin="2" pintype="passive"/>
+      <node ref="C12" pin="2" pintype="passive"/>
+      <node ref="C13" pin="2" pintype="passive"/>
+      <node ref="C5" pin="2" pintype="passive"/>
+      <node ref="C6" pin="2" pintype="passive"/>
+      <node ref="C7" pin="2" pintype="passive"/>
+      <node ref="C8" pin="2" pintype="passive"/>
+      <node ref="C9" pin="2" pintype="passive"/>
+    </net>
+  </nets>
+</export>

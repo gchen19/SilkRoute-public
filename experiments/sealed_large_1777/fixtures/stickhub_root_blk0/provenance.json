@@ -1,0 +1,29 @@
+{
+ "project": "kicad_demos/stickhub/StickHub.kicad_pro",
+ "sheet_file": "kicad_demos/stickhub/StickHub.kicad_sch",
+ "sheet_name": "/",
+ "instance_path": "/",
+ "carve": "blk0",
+ "refs": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "D22",
+  "D23",
+  "J1",
+  "J9",
+  "JP1",
+  "R1",
+  "R2",
+  "R3",
+  "R4",
+  "R5",
+  "R6",
+  "U1",
+  "Y1"
+ ],
+ "gap_mm": 20.0,
+ "missing_symbols": [],
+ "spec_sha256": "6ac3f19c9aafff2a148d37564ba6514b1371daf1142d75348ead65c06e268272"
+}

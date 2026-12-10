@@ -1,0 +1,47 @@
+{
+  "structure": "single-ended microstrip, F.Cu trace over B.Cu ground",
+  "model": "Hammerstad-Jensen microstrip, constant eps_r, lossless",
+  "inputs": {
+    "target_z0_ohm": 50.0,
+    "eps_r": 4.4,
+    "dielectric_height_mm": 0.2,
+    "copper_thickness_mm": 0.035,
+    "trace_width_mm": 0.33,
+    "trace_length_mm": 40.0,
+    "port_reference_ohm": 50.0
+  },
+  "known_answer": {
+    "z0_ohm": 51.843,
+    "eps_eff": 3.2911,
+    "delay_ps_per_mm": 6.0513,
+    "total_one_way_delay_ps": 242.051,
+    "s11_floor_at_ports": 0.01809,
+    "s21_mag_lossless": 1.0,
+    "s21_phase_deg_formula": "-360 * f_hz * total_one_way_delay_ps * 1e-12",
+    "s21_phase_deg_at_1ghz": -87.14
+  },
+  "pass_criteria": {
+    "z0_within_pct": 5.0,
+    "eps_eff_within_pct": 5.0,
+    "note": "openEMS MSL-port Z0 vs known_answer.z0_ohm; S21 phase slope vs the delay formula. \u00b15% covers the model + mesh error."
+  },
+  "ports": {
+    "P1": {
+      "at_mm": [
+        5.0,
+        5.0
+      ],
+      "layer": "F.Cu",
+      "net": "RF"
+    },
+    "P2": {
+      "at_mm": [
+        45.0,
+        5.0
+      ],
+      "layer": "F.Cu",
+      "net": "RF"
+    },
+    "reference": "GND plane on B.Cu (vertical lumped port at each trace end)"
+  }
+}

@@ -1,0 +1,17 @@
+{"roles": {"C1": "filter", "C2": "filter", "C3": "filter", "C4": "filter"},
+ "draw": [
+  {"place": "J1", "relative_to": "U1", "side": "left", "gap_mm": 60.96, "align": "pin:U1.29=J1.2"},
+  {"place": "JP1", "relative_to": "J1", "side": "above", "gap_mm": 2.54, "rotation": 90, "align": "pin:J1.1=JP1.1"},
+  {"place": "J9", "relative_to": "J1", "side": "below", "gap_mm": 7.62, "rotation": 90},
+  {"place": "Y1", "relative_to": "U1", "side": "left", "gap_mm": 10.16, "align": "pin:U1.23=Y1.3"},
+  {"anchor": "U1.29", "captions": true, "chain": [{"gap_mm": 40.64}, {"shunt_down": "D22", "drop_mm": 8.89}, {"to": "J1.2"}]},
+  {"anchor": "J1.3", "captions": true, "chain": [{"gap_mm": 7.62}, {"shunt_down": "D23"}, {"to": "U1.30"}]},
+  {"anchor": "U1.8", "override": true, "captions": true, "chain": [{"gap_mm": 27.94}, {"shunt_down": "C1"}]},
+  {"anchor": "U1.41", "override": true, "captions": true, "chain": [{"gap_mm": 5.08}, {"shunt_down": "C2"}, {"gap_mm": 10.16}, {"shunt_down": "R2"}, {"shunt_up": "R1"}]},
+  {"anchor": "U1.9", "override": true, "captions": true, "chain": [{"gap_mm": 15.24}, {"shunt_down": "C3"}]},
+  {"anchor": "U1.43", "captions": true, "chain": [{"gap_mm": 12.7}, {"shunt_up": "R5"}]},
+  {"anchor": "U1.45", "captions": true, "chain": [{"gap_mm": 25.4}, {"shunt_up": "R4"}]},
+  {"anchor": "U1.40", "captions": true, "chain": [{"gap_mm": 38.1}, {"shunt_up": "R3"}]},
+  {"anchor": "U1.25", "override": true, "captions": true, "chain": [{"gap_mm": 20.32}, {"shunt_down": "C4"}]},
+  {"anchor": "U1.27", "captions": true, "chain": [{"gap_mm": 5.08}, {"shunt_down": "R6"}]}
+ ]}

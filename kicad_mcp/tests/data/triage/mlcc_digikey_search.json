@@ -1,0 +1,194 @@
+{
+  "_comment": "Cached DigiKey Product Search V4 keyword response (shape per digikey._parse_part_listings). Query: 'ceramic capacitor 10uF 25V X7R 0603'. Values are realistic but cached/frozen for offline triage tests (#89).",
+  "ProductsCount": 5,
+  "ExactMatches": [],
+  "Products": [
+    {
+      "ManufacturerProductNumber": "GRM188Z71E106KA73D",
+      "Manufacturer": {"Name": "Murata Electronics"},
+      "UnitPrice": 0.104,
+      "QuantityAvailable": 121500,
+      "DatasheetUrl": "https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM188Z71E106KA73-01.pdf",
+      "PhotoUrl": "https://example.com/grm188.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/murata-electronics/GRM188Z71E106KA73D/10326316",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "CAP CER 10UF 25V X7R 0603",
+        "DetailedDescription": "10 µF ±10% 25V Ceramic Capacitor X7R 0603 (1608 Metric)"
+      },
+      "Category": {"Name": "Ceramic Capacitors"},
+      "Series": {"Name": "GRM"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Capacitance", "ValueText": "10 µF"},
+        {"ParameterText": "Tolerance", "ValueText": "±10%"},
+        {"ParameterText": "Voltage - Rated", "ValueText": "25V"},
+        {"ParameterText": "Temperature Coefficient", "ValueText": "X7R"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-55°C ~ 125°C"},
+        {"ParameterText": "Features", "ValueText": "Soft Termination"},
+        {"ParameterText": "Ratings", "ValueText": "-"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount, MLCC"},
+        {"ParameterText": "Package / Case", "ValueText": "0603 (1608 Metric)"},
+        {"ParameterText": "Size / Dimension", "ValueText": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)"},
+        {"ParameterText": "Thickness (Max)", "ValueText": "0.037\" (0.95mm)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "490-GRM188Z71E106KA73DCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.104},
+            {"BreakQuantity": 100, "UnitPrice": 0.0416}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "C1608X7R1E106K080AC",
+      "Manufacturer": {"Name": "TDK Corporation"},
+      "UnitPrice": 0.12,
+      "QuantityAvailable": 45230,
+      "DatasheetUrl": "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_commercial_general_en.pdf",
+      "PhotoUrl": "https://example.com/c1608.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/tdk-corporation/C1608X7R1E106K080AC/12318727",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "CAP CER 10UF 25V X7R 0603",
+        "DetailedDescription": "10 µF 25V Ceramic Capacitor X7R 0603 (1608 Metric)"
+      },
+      "Category": {"Name": "Ceramic Capacitors"},
+      "Series": {"Name": "C"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Capacitance", "ValueText": "10 µF"},
+        {"ParameterText": "Tolerance", "ValueText": "-"},
+        {"ParameterText": "Voltage - Rated", "ValueText": "25V"},
+        {"ParameterText": "Temperature Coefficient", "ValueText": "X7R"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-55°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount, MLCC"},
+        {"ParameterText": "Package / Case", "ValueText": "0603 (1608 Metric)"},
+        {"ParameterText": "Size / Dimension", "ValueText": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)"},
+        {"ParameterText": "Thickness (Max)", "ValueText": "0.035\" (0.90mm)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "445-C1608X7R1E106K080ACCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.12},
+            {"BreakQuantity": 100, "UnitPrice": 0.048}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "CL10A106KA8NNNC",
+      "Manufacturer": {"Name": "Samsung Electro-Mechanics"},
+      "UnitPrice": 0.05,
+      "QuantityAvailable": 302000,
+      "DatasheetUrl": "https://weblib.samsungsem.com/mlcc/mlcc-ec-data-sheet.do?partNumber=CL10A106KA8NNNC",
+      "PhotoUrl": "https://example.com/cl10a.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL10A106KA8NNNC/3887433",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "CAP CER 10UF 25V X5R 0603",
+        "DetailedDescription": "10 µF ±10% 25V Ceramic Capacitor X5R 0603 (1608 Metric)"
+      },
+      "Category": {"Name": "Ceramic Capacitors"},
+      "Series": {"Name": "CL"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Capacitance", "ValueText": "10 µF"},
+        {"ParameterText": "Tolerance", "ValueText": "±10%"},
+        {"ParameterText": "Voltage - Rated", "ValueText": "25V"},
+        {"ParameterText": "Temperature Coefficient", "ValueText": "X5R"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-55°C ~ 85°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount, MLCC"},
+        {"ParameterText": "Package / Case", "ValueText": "0603 (1608 Metric)"},
+        {"ParameterText": "Size / Dimension", "ValueText": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)"},
+        {"ParameterText": "Thickness (Max)", "ValueText": "0.035\" (0.90mm)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "1276-1096-1-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.05},
+            {"BreakQuantity": 100, "UnitPrice": 0.0185}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "GRM21BR71E106KA73L",
+      "Manufacturer": {"Name": "Murata Electronics"},
+      "UnitPrice": 0.08,
+      "QuantityAvailable": 198700,
+      "DatasheetUrl": "https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM21BR71E106KA73-01.pdf",
+      "PhotoUrl": "https://example.com/grm21b.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR71E106KA73L/2334082",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "CAP CER 10UF 25V X7R 0805",
+        "DetailedDescription": "10 µF ±10% 25V Ceramic Capacitor X7R 0805 (2012 Metric)"
+      },
+      "Category": {"Name": "Ceramic Capacitors"},
+      "Series": {"Name": "GRM"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Capacitance", "ValueText": "10 µF"},
+        {"ParameterText": "Tolerance", "ValueText": "±10%"},
+        {"ParameterText": "Voltage - Rated", "ValueText": "25V"},
+        {"ParameterText": "Temperature Coefficient", "ValueText": "X7R"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-55°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount, MLCC"},
+        {"ParameterText": "Package / Case", "ValueText": "0805 (2012 Metric)"},
+        {"ParameterText": "Size / Dimension", "ValueText": "0.079\" L x 0.049\" W (2.00mm x 1.25mm)"},
+        {"ParameterText": "Thickness (Max)", "ValueText": "0.053\" (1.35mm)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "490-3905-1-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.08},
+            {"BreakQuantity": 100, "UnitPrice": 0.032}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "CL10B106KO8NNNC",
+      "Manufacturer": {"Name": "Samsung Electro-Mechanics"},
+      "UnitPrice": 0.04,
+      "QuantityAvailable": 90210,
+      "DatasheetUrl": "https://weblib.samsungsem.com/mlcc/mlcc-ec-data-sheet.do?partNumber=CL10B106KO8NNNC",
+      "PhotoUrl": "https://example.com/cl10b.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL10B106KO8NNNC/5961339",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "CAP CER 10UF 16V X7R 0603",
+        "DetailedDescription": "10 µF ±10% 16V Ceramic Capacitor X7R 0603 (1608 Metric)"
+      },
+      "Category": {"Name": "Ceramic Capacitors"},
+      "Series": {"Name": "CL"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Capacitance", "ValueText": "10 µF"},
+        {"ParameterText": "Tolerance", "ValueText": "±10%"},
+        {"ParameterText": "Voltage - Rated", "ValueText": "16V"},
+        {"ParameterText": "Temperature Coefficient", "ValueText": "X7R"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-55°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount, MLCC"},
+        {"ParameterText": "Package / Case", "ValueText": "0603 (1608 Metric)"},
+        {"ParameterText": "Size / Dimension", "ValueText": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)"},
+        {"ParameterText": "Thickness (Max)", "ValueText": "0.037\" (0.95mm)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "1276-6455-1-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.04},
+            {"BreakQuantity": 100, "UnitPrice": 0.0152}
+          ]
+        }
+      ]
+    }
+  ]
+}

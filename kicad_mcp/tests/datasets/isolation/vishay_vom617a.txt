@@ -1,0 +1,122 @@
+                                                                                                                                  VOM617A
+                       www.vishay.com
+                                                                                                                 Vishay Semiconductors
+                                 Low Input Current, Phototransistor Output,
+                                         SOP-4, Mini-Flat Package
+                                                                                       FEATURES
+                                             A   1                  4       C          • Operating temperature from -55 °C to +110 °C
+                                                                                       • SOP-4 mini-flat package
+                                             C   2                  3       E          • Isolation test voltage, 3750 VRMS
+                                                                                       • Low saturation voltage
+                                                                                       • Fast switching times
+   i179089
+                                                                                       • Low coupling capacitance
+                                                                                       • End-stackable, 0.100" (2.54 mm) spacing
+LINKS TO ADDITIONAL RESOURCES                                                          • CTR range 50 % to 600 %, IF = 5 mA
+                                                                                       • Material categorization: for definitions of
+   3D 3D                                                                                 compliance please see www.vishay.com/doc?99912
+ 3D Models        Design Tools        Related
+                                     Documents
+                                                                                       APPLICATIONS
+DESCRIPTION                                                                            • PLCs
+The 110 °C rated VOM617A has a GaAs infrared emitting                                  • Telecommunication
+diode emitter, which is optically coupled to a silicon planar                          • Lighting control system
+phototransistor detector, and is incorporated in a 4 pin                               • Solar inverters
+100 mil lead pitch miniflat package. It features a high current
+                                                                                       • AC drives
+transfer ratio, low coupling capacitance, and high isolation
+voltage.                                                                               AGENCY APPROVALS
+These coupling devices are designed for signal transmission                            (All parts are certified under base model VOM617A)
+between two electrically separated circuits.
+                                                                                       • UL1577
+                                                                                       • cUL
+                                                                                       • DIN EN 60747-5-5 (VDE 0884-5), available with option 1
+                                                                                       • CQC
+                                                                                       • FIMKO
+
+
+  ORDERING INFORMATION
+
+    V         O        M         6       1       7       A      -       #         X     0       0     1     T          #            SOP-4
+
+
+                       PART NUMBER                                   CTR              VDE OPTION                TAPE
+                                                                     BIN                                        AND                      ≥5
+                                                                                                                REEL
+
+  AGENCY                                                                                 CTR (%)
+  CERTIFIED/
+  PACKAGE                                                                                    5 mA
+  UL, cUL,                 50 to 600         63 to 125       100 to 200         160 to 320     250 to 500   80 to 160      130 to 260         200 to 400
+  FIMKO, CQC
+  SOP-4,                   VOM617AT VOM617A-2T VOM617A-3T VOM617A-4T VOM617A-6T VOM617A-7T VOM617A-8T VOM617A-9T
+  mini-flat
+  VDE, UL, cUL,
+  FIMKO, CQC               50 to 600         63 to 125       100 to 200         160 to 320     250 to 500   80 to 160      130 to 260         200 to 400
+  (option 1)
+                                                                                                                           VOM617A-
+  SOP-4,                   VOM617A-          VOM617A-        VOM617A-           VOM617A-       VOM617A-     VOM617A-        8X001T,           VOM617A-
+  mini-flat                  X001T            2X001T          3X001T             4X001T         6X001T       7X001T        VOM617A-            9X001T
+                                                                                                                           8X001T2 (1)
+Notes
+• Available only on tape and reel
+(1) Product is rotated 180° in tape and reel cavity
+
+
+
+
+Rev. 1.4, 24-Sep-2020                                            1                              Document Number: 83446
+                                For technical questions, contact: optocoupleranswers@vishay.com
+        THIS DOCUMENT IS SUBJECT TO CHANGE WITHOUT NOTICE. THE PRODUCTS DESCRIBED HEREIN AND THIS DOCUMENT
+                       ARE SUBJECT TO SPECIFIC DISCLAIMERS, SET FORTH AT www.vishay.com/doc?91000
+                                                                                                                                    VOM617A
+                   www.vishay.com
+                                                                                                           Vishay Semiconductors
+
+                                        VCC = 5 V
+                                                                                                                                    Input pulse
+
+                Input                    RL
+                                                    VOUT                                  10 %
+
+                                                                                                                                   Output pulse
+                                                                                          90 %
+
+                                                                                                            tr             tf
+
+                                                                                           t on                            t off
+
+
+                            Fig. 2 - Test Circuit                                                 Fig. 3 - Test Circuit and Waveforms
+
+
+
+  SAFETY AND INSULATION RATINGS
+  PARAMETER                                                     TEST CONDITION                          SYMBOL            VALUE                   UNIT
+  Climatic classification                                    According to IEC 68 part 1                                55 / 110 / 21
+  Pollution degree                                          According to DIN VDE 0109                                           2
+  Comparative tracking index                                                                               CTI             175
+  Maximum rated withstanding isolation voltage             According to UL1577, t = 1 min                  VISO            3750                   VRMS
+  Maximum transient isolation voltage                      According to DIN EN 60747-5-5                  VIOTM            6000                   Vpeak
+  Maximum repetitive peak isolation voltage                According to DIN EN 60747-5-5                  VIORM            565                    Vpeak
+                                                             VIO = 500 V, Tamb = 25 °C                     RIO            ≥ 1012                   Ω
+  Isolation resistance
+                                                             VIO = 500 V, Tamb = 100 °C                    RIO            ≥ 1011                   Ω
+  Output safety power                                                                                      PSO             300                    mW
+  Input safety current                                                                                      ISI            200                    mA
+  Input safety temperature                                                                                  TS             175                     °C
+  Creepage distance                                                                                                         ≥5                    mm
+  Clearance distance                                                                                                        ≥5                    mm
+  Insulation thickness                                                                                     DTI             ≥ 0.4                  mm
+Note
+• As per DIN EN 60747-5-5 (VDE 0884), § 7.4.3.8.2, this optocoupler is suitable for “safe electrical insulation” only within the safety ratings.
+  Compliance with the safety ratings shall be ensured by means of protective circuits
+
+
+
+
+Rev. 1.4, 24-Sep-2020                                          4                              Document Number: 83446
+                              For technical questions, contact: optocoupleranswers@vishay.com
+      THIS DOCUMENT IS SUBJECT TO CHANGE WITHOUT NOTICE. THE PRODUCTS DESCRIBED HEREIN AND THIS DOCUMENT
+                     ARE SUBJECT TO SPECIFIC DISCLAIMERS, SET FORTH AT www.vishay.com/doc?91000
+

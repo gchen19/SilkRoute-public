@@ -1,0 +1,30 @@
+{
+ "project": "kicad_demos/stickhub/StickHub.kicad_pro",
+ "sheet_file": "kicad_demos/stickhub/StickHub.kicad_sch",
+ "sheet_name": "/",
+ "instance_path": "/",
+ "carve": "blk3",
+ "refs": [
+  "C22",
+  "C23",
+  "C24",
+  "C25",
+  "C26",
+  "C27",
+  "C28",
+  "C29",
+  "C30",
+  "C31",
+  "C32",
+  "C33",
+  "C34",
+  "C35",
+  "C36",
+  "C37",
+  "C38",
+  "U2"
+ ],
+ "gap_mm": 20.0,
+ "missing_symbols": [],
+ "spec_sha256": "b4bb9e7121e9a2ccc49a428a83a41007ab91d3be3cf6828bfaaf030c54ff70e7"
+}

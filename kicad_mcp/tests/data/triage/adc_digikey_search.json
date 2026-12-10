@@ -1,0 +1,1517 @@
+{
+ "_comment": "Live-captured DigiKey Product Search V4 keyword response, 2026-07-11 (query: '12 bit SPI ADC' Limit 10), sanitized for offline triage tests (#89): account/marketplace/shipping fields stripped, product set subsetted (CC2340R53E0RKPR kept deliberately: an off-category RF part that keyword search really returns \u2014 exercises missing-field honesty); Parameters and ProductVariations.MinimumOrderQuantity are verbatim from the live API.",
+ "ProductsCount": 7,
+ "ExactMatches": [],
+ "Products": [
+  {
+   "ManufacturerProductNumber": "MCP3201T-CI/SN",
+   "Manufacturer": {
+    "Name": "Microchip Technology"
+   },
+   "UnitPrice": 1.52,
+   "QuantityAvailable": 5705,
+   "DatasheetUrl": "https://ww1.microchip.com/downloads/en/DeviceDoc/21290F.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/microchip-technology/MCP3201T-CI-SN/319429",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC ADC 12BIT 8-SOIC",
+    "DetailedDescription": "12 Bit Analog to Digital Converter 1 Input 1 SAR 8-SOIC"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 153,
+     "ParameterText": "Number of Bits",
+     "ParameterType": "String",
+     "ValueId": "80383",
+     "ValueText": "12"
+    },
+    {
+     "ParameterId": 348,
+     "ParameterText": "Sampling Rate (Per Second)",
+     "ParameterType": "String",
+     "ValueId": "68696",
+     "ValueText": "100k"
+    },
+    {
+     "ParameterId": 667,
+     "ParameterText": "Number of Inputs",
+     "ParameterType": "String",
+     "ValueId": "39665",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 474,
+     "ParameterText": "Input Type",
+     "ParameterType": "String",
+     "ValueId": "390517",
+     "ValueText": "Pseudo-Differential"
+    },
+    {
+     "ParameterId": 243,
+     "ParameterText": "Data Interface",
+     "ParameterType": "String",
+     "ValueId": "406106",
+     "ValueText": "SPI"
+    },
+    {
+     "ParameterId": 207,
+     "ParameterText": "Configuration",
+     "ParameterType": "String",
+     "ValueId": "399468",
+     "ValueText": "S/H-ADC"
+    },
+    {
+     "ParameterId": 1785,
+     "ParameterText": "Ratio - S/H:ADC",
+     "ParameterType": "String",
+     "ValueId": "63478",
+     "ValueText": "1:1"
+    },
+    {
+     "ParameterId": 2198,
+     "ParameterText": "Number of A/D Converters",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 1523,
+     "ParameterText": "Architecture",
+     "ParameterType": "String",
+     "ValueId": "399924",
+     "ValueText": "SAR"
+    },
+    {
+     "ParameterId": 245,
+     "ParameterText": "Reference Type",
+     "ParameterType": "String",
+     "ValueId": "345656",
+     "ValueText": "External"
+    },
+    {
+     "ParameterId": 346,
+     "ParameterText": "Voltage - Supply, Analog",
+     "ParameterType": "String",
+     "ValueId": "134947",
+     "ValueText": "2.7V ~ 5.5V"
+    },
+    {
+     "ParameterId": 347,
+     "ParameterText": "Voltage - Supply, Digital",
+     "ParameterType": "String",
+     "ValueId": "134947",
+     "ValueText": "2.7V ~ 5.5V"
+    },
+    {
+     "ParameterId": 5,
+     "ParameterText": "Features",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212617",
+     "ValueText": "-40\u00b0C ~ 85\u00b0C"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "294928",
+     "ValueText": "8-SOIC (0.154\", 3.90mm Width)"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "294926",
+     "ValueText": "8-SOIC"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "MCP3201T-CI/SNTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 3300,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 3300,
+       "UnitPrice": 1.15001
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "MCP3201T-CI/SNCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 1.52
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 1.27
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.2699
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "MCP3201T-CI/SNDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 1.52
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 1.27
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.2699
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "MCP3204T-CI/SL",
+   "Manufacturer": {
+    "Name": "Microchip Technology"
+   },
+   "UnitPrice": 1.72,
+   "QuantityAvailable": 8227,
+   "DatasheetUrl": "https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/microchip-technology/MCP3204T-CI-SL/319441",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC ADC 12BIT 14-SOIC",
+    "DetailedDescription": "12 Bit Analog to Digital Converter 2, 4 Input 1 SAR 14-SOIC"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 153,
+     "ParameterText": "Number of Bits",
+     "ParameterType": "String",
+     "ValueId": "80383",
+     "ValueText": "12"
+    },
+    {
+     "ParameterId": 348,
+     "ParameterText": "Sampling Rate (Per Second)",
+     "ParameterType": "String",
+     "ValueId": "68696",
+     "ValueText": "100k"
+    },
+    {
+     "ParameterId": 667,
+     "ParameterText": "Number of Inputs",
+     "ParameterType": "String",
+     "ValueId": "122386",
+     "ValueText": "2, 4"
+    },
+    {
+     "ParameterId": 474,
+     "ParameterText": "Input Type",
+     "ParameterType": "String",
+     "ValueId": "390518",
+     "ValueText": "Pseudo-Differential, Single Ended"
+    },
+    {
+     "ParameterId": 243,
+     "ParameterText": "Data Interface",
+     "ParameterType": "String",
+     "ValueId": "406106",
+     "ValueText": "SPI"
+    },
+    {
+     "ParameterId": 207,
+     "ParameterText": "Configuration",
+     "ParameterType": "String",
+     "ValueId": "378442",
+     "ValueText": "MUX-S/H-ADC"
+    },
+    {
+     "ParameterId": 1785,
+     "ParameterText": "Ratio - S/H:ADC",
+     "ParameterType": "String",
+     "ValueId": "63478",
+     "ValueText": "1:1"
+    },
+    {
+     "ParameterId": 2198,
+     "ParameterText": "Number of A/D Converters",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 1523,
+     "ParameterText": "Architecture",
+     "ParameterType": "String",
+     "ValueId": "399924",
+     "ValueText": "SAR"
+    },
+    {
+     "ParameterId": 245,
+     "ParameterText": "Reference Type",
+     "ParameterType": "String",
+     "ValueId": "345656",
+     "ValueText": "External"
+    },
+    {
+     "ParameterId": 346,
+     "ParameterText": "Voltage - Supply, Analog",
+     "ParameterType": "String",
+     "ValueId": "134947",
+     "ValueText": "2.7V ~ 5.5V"
+    },
+    {
+     "ParameterId": 347,
+     "ParameterText": "Voltage - Supply, Digital",
+     "ParameterType": "String",
+     "ValueId": "134947",
+     "ValueText": "2.7V ~ 5.5V"
+    },
+    {
+     "ParameterId": 5,
+     "ParameterText": "Features",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212617",
+     "ValueText": "-40\u00b0C ~ 85\u00b0C"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "97323",
+     "ValueText": "14-SOIC (0.154\", 3.90mm Width)"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "97322",
+     "ValueText": "14-SOIC"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "MCP3204T-CI/SLTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 2600,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 2600,
+       "UnitPrice": 1.31
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "MCP3204T-CI/SLCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 1.72
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 1.44
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.4382
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "MCP3204T-CI/SLDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 1.72
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 1.44
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.4382
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "MCP3208-CI/SL",
+   "Manufacturer": {
+    "Name": "Microchip Technology"
+   },
+   "UnitPrice": 2.78,
+   "QuantityAvailable": 8086,
+   "DatasheetUrl": "https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/microchip-technology/MCP3208-CI-SL/305929",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC ADC 12BIT 16-SOIC",
+    "DetailedDescription": "12 Bit Analog to Digital Converter 4, 8 Input 1 SAR 16-SOIC"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 153,
+     "ParameterText": "Number of Bits",
+     "ParameterType": "String",
+     "ValueId": "80383",
+     "ValueText": "12"
+    },
+    {
+     "ParameterId": 348,
+     "ParameterText": "Sampling Rate (Per Second)",
+     "ParameterType": "String",
+     "ValueId": "68696",
+     "ValueText": "100k"
+    },
+    {
+     "ParameterId": 667,
+     "ParameterText": "Number of Inputs",
+     "ParameterType": "String",
+     "ValueId": "204026",
+     "ValueText": "4, 8"
+    },
+    {
+     "ParameterId": 474,
+     "ParameterText": "Input Type",
+     "ParameterType": "String",
+     "ValueId": "390518",
+     "ValueText": "Pseudo-Differential, Single Ended"
+    },
+    {
+     "ParameterId": 243,
+     "ParameterText": "Data Interface",
+     "ParameterType": "String",
+     "ValueId": "406106",
+     "ValueText": "SPI"
+    },
+    {
+     "ParameterId": 207,
+     "ParameterText": "Configuration",
+     "ParameterType": "String",
+     "ValueId": "378442",
+     "ValueText": "MUX-S/H-ADC"
+    },
+    {
+     "ParameterId": 1785,
+     "ParameterText": "Ratio - S/H:ADC",
+     "ParameterType": "String",
+     "ValueId": "63478",
+     "ValueText": "1:1"
+    },
+    {
+     "ParameterId": 2198,
+     "ParameterText": "Number of A/D Converters",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 1523,
+     "ParameterText": "Architecture",
+     "ParameterType": "String",
+     "ValueId": "399924",
+     "ValueText": "SAR"
+    },
+    {
+     "ParameterId": 245,
+     "ParameterText": "Reference Type",
+     "ParameterType": "String",
+     "ValueId": "345656",
+     "ValueText": "External"
+    },
+    {
+     "ParameterId": 346,
+     "ParameterText": "Voltage - Supply, Analog",
+     "ParameterType": "String",
+     "ValueId": "134947",
+     "ValueText": "2.7V ~ 5.5V"
+    },
+    {
+     "ParameterId": 347,
+     "ParameterText": "Voltage - Supply, Digital",
+     "ParameterType": "String",
+     "ValueId": "134947",
+     "ValueText": "2.7V ~ 5.5V"
+    },
+    {
+     "ParameterId": 5,
+     "ParameterText": "Features",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212617",
+     "ValueText": "-40\u00b0C ~ 85\u00b0C"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "108614",
+     "ValueText": "16-SOIC (0.154\", 3.90mm Width)"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "108613",
+     "ValueText": "16-SOIC"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "MCP3208-CI/SL-ND",
+     "PackageType": {
+      "Name": "Tube"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 2.78
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.32
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 2.11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "ADC121S021CIMF/NOPB",
+   "Manufacturer": {
+    "Name": "Texas Instruments"
+   },
+   "UnitPrice": 2.97,
+   "QuantityAvailable": 3605,
+   "DatasheetUrl": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fadc121s021",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/ADC121S021CIMF-NOPB/953339",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC ADC 12BIT SOT-23-6",
+    "DetailedDescription": "12 Bit Analog to Digital Converter 1 Input 1 SAR SOT-23-6"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 153,
+     "ParameterText": "Number of Bits",
+     "ParameterType": "String",
+     "ValueId": "80383",
+     "ValueText": "12"
+    },
+    {
+     "ParameterId": 348,
+     "ParameterText": "Sampling Rate (Per Second)",
+     "ParameterType": "String",
+     "ValueId": "140323",
+     "ValueText": "200k"
+    },
+    {
+     "ParameterId": 667,
+     "ParameterText": "Number of Inputs",
+     "ParameterType": "String",
+     "ValueId": "39665",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 474,
+     "ParameterText": "Input Type",
+     "ParameterType": "String",
+     "ValueId": "403007",
+     "ValueText": "Single Ended"
+    },
+    {
+     "ParameterId": 243,
+     "ParameterText": "Data Interface",
+     "ParameterType": "String",
+     "ValueId": "406134",
+     "ValueText": "SPI, DSP"
+    },
+    {
+     "ParameterId": 207,
+     "ParameterText": "Configuration",
+     "ParameterType": "String",
+     "ValueId": "399468",
+     "ValueText": "S/H-ADC"
+    },
+    {
+     "ParameterId": 1785,
+     "ParameterText": "Ratio - S/H:ADC",
+     "ParameterType": "String",
+     "ValueId": "63478",
+     "ValueText": "1:1"
+    },
+    {
+     "ParameterId": 2198,
+     "ParameterText": "Number of A/D Converters",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 1523,
+     "ParameterText": "Architecture",
+     "ParameterType": "String",
+     "ValueId": "399924",
+     "ValueText": "SAR"
+    },
+    {
+     "ParameterId": 245,
+     "ParameterText": "Reference Type",
+     "ParameterType": "String",
+     "ValueId": "409338",
+     "ValueText": "Supply"
+    },
+    {
+     "ParameterId": 346,
+     "ParameterText": "Voltage - Supply, Analog",
+     "ParameterType": "String",
+     "ValueId": "134939",
+     "ValueText": "2.7V ~ 5.25V"
+    },
+    {
+     "ParameterId": 347,
+     "ParameterText": "Voltage - Supply, Digital",
+     "ParameterType": "String",
+     "ValueId": "134939",
+     "ValueText": "2.7V ~ 5.25V"
+    },
+    {
+     "ParameterId": 5,
+     "ParameterText": "Features",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212617",
+     "ValueText": "-40\u00b0C ~ 85\u00b0C"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "405431",
+     "ValueText": "SOT-23-6"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "405431",
+     "ValueText": "SOT-23-6"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "ADC121S021CIMF/NOPBTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 1000,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1000,
+       "UnitPrice": 1.62067
+      },
+      {
+       "BreakQuantity": 2000,
+       "UnitPrice": 1.58045
+      },
+      {
+       "BreakQuantity": 3000,
+       "UnitPrice": 1.56031
+      },
+      {
+       "BreakQuantity": 5000,
+       "UnitPrice": 1.53799
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "ADC121S021CIMF/NOPBCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 2.97
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 2.222
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.034
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.8274
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 1.72888
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.69676
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "ADC121S021CIMF/NOPBDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 2.97
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 2.222
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.034
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.8274
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 1.72888
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.69676
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "ADC122S021CIMM/NOPB",
+   "Manufacturer": {
+    "Name": "Texas Instruments"
+   },
+   "UnitPrice": 3.42,
+   "QuantityAvailable": 1981,
+   "DatasheetUrl": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fadc122s021",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/ADC122S021CIMM-NOPB/755010",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC ADC 12BIT 8-VSSOP",
+    "DetailedDescription": "12 Bit Analog to Digital Converter 2 Input 1 SAR 8-VSSOP"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 153,
+     "ParameterText": "Number of Bits",
+     "ParameterType": "String",
+     "ValueId": "80383",
+     "ValueText": "12"
+    },
+    {
+     "ParameterId": 348,
+     "ParameterText": "Sampling Rate (Per Second)",
+     "ParameterType": "String",
+     "ValueId": "140323",
+     "ValueText": "200k"
+    },
+    {
+     "ParameterId": 667,
+     "ParameterText": "Number of Inputs",
+     "ParameterType": "String",
+     "ValueId": "121326",
+     "ValueText": "2"
+    },
+    {
+     "ParameterId": 474,
+     "ParameterText": "Input Type",
+     "ParameterType": "String",
+     "ValueId": "403007",
+     "ValueText": "Single Ended"
+    },
+    {
+     "ParameterId": 243,
+     "ParameterText": "Data Interface",
+     "ParameterType": "String",
+     "ValueId": "406134",
+     "ValueText": "SPI, DSP"
+    },
+    {
+     "ParameterId": 207,
+     "ParameterText": "Configuration",
+     "ParameterType": "String",
+     "ValueId": "378442",
+     "ValueText": "MUX-S/H-ADC"
+    },
+    {
+     "ParameterId": 1785,
+     "ParameterText": "Ratio - S/H:ADC",
+     "ParameterType": "String",
+     "ValueId": "63478",
+     "ValueText": "1:1"
+    },
+    {
+     "ParameterId": 2198,
+     "ParameterText": "Number of A/D Converters",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 1523,
+     "ParameterText": "Architecture",
+     "ParameterType": "String",
+     "ValueId": "399924",
+     "ValueText": "SAR"
+    },
+    {
+     "ParameterId": 245,
+     "ParameterText": "Reference Type",
+     "ParameterType": "String",
+     "ValueId": "409338",
+     "ValueText": "Supply"
+    },
+    {
+     "ParameterId": 346,
+     "ParameterText": "Voltage - Supply, Analog",
+     "ParameterType": "String",
+     "ValueId": "134939",
+     "ValueText": "2.7V ~ 5.25V"
+    },
+    {
+     "ParameterId": 347,
+     "ParameterText": "Voltage - Supply, Digital",
+     "ParameterType": "String",
+     "ValueId": "134939",
+     "ValueText": "2.7V ~ 5.25V"
+    },
+    {
+     "ParameterId": 5,
+     "ParameterText": "Features",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212617",
+     "ValueText": "-40\u00b0C ~ 85\u00b0C"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "295061",
+     "ValueText": "8-TSSOP, 8-MSOP (0.118\", 3.00mm Width)"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "295353",
+     "ValueText": "8-VSSOP"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "ADC122S021CIMM/NOPBTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 1000,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1000,
+       "UnitPrice": 1.88855
+      },
+      {
+       "BreakQuantity": 2000,
+       "UnitPrice": 1.84295
+      },
+      {
+       "BreakQuantity": 3000,
+       "UnitPrice": 1.82012
+      },
+      {
+       "BreakQuantity": 5000,
+       "UnitPrice": 1.79482
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "ADC122S021CIMM/NOPBCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 3.42
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 2.57
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.3572
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 2.1229
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 2.01128
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.98594
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "ADC122S021CIMM/NOPBDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 3.42
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 2.57
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.3572
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 2.1229
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 2.01128
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.98594
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "MCP3565RT-E/SFX",
+   "Manufacturer": {
+    "Name": "Microchip Technology"
+   },
+   "UnitPrice": 3.0,
+   "QuantityAvailable": 2942,
+   "DatasheetUrl": "https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP3565R-Data-Sheet-20006401C.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/microchip-technology/MCP3565RT-E-SFX/13252217",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC ADC 24BIT 12-UQFN",
+    "DetailedDescription": "24 Bit Analog to Digital Converter 1, 2 Input 1 Sigma-Delta 12-UQFN (2x2)"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 153,
+     "ParameterText": "Number of Bits",
+     "ParameterType": "String",
+     "ValueId": "151929",
+     "ValueText": "24"
+    },
+    {
+     "ParameterId": 348,
+     "ParameterText": "Sampling Rate (Per Second)",
+     "ParameterType": "String",
+     "ValueId": "101085",
+     "ValueText": "153.6k"
+    },
+    {
+     "ParameterId": 667,
+     "ParameterText": "Number of Inputs",
+     "ParameterType": "String",
+     "ValueId": "40509",
+     "ValueText": "1, 2"
+    },
+    {
+     "ParameterId": 474,
+     "ParameterText": "Input Type",
+     "ParameterType": "String",
+     "ValueId": "338647",
+     "ValueText": "Differential, Single Ended"
+    },
+    {
+     "ParameterId": 243,
+     "ParameterText": "Data Interface",
+     "ParameterType": "String",
+     "ValueId": "406106",
+     "ValueText": "SPI"
+    },
+    {
+     "ParameterId": 207,
+     "ParameterText": "Configuration",
+     "ParameterType": "String",
+     "ValueId": "378440",
+     "ValueText": "MUX-PGA-ADC"
+    },
+    {
+     "ParameterId": 1785,
+     "ParameterText": "Ratio - S/H:ADC",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 2198,
+     "ParameterText": "Number of A/D Converters",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 1523,
+     "ParameterText": "Architecture",
+     "ParameterType": "String",
+     "ValueId": "402717",
+     "ValueText": "Sigma-Delta"
+    },
+    {
+     "ParameterId": 245,
+     "ParameterText": "Reference Type",
+     "ParameterType": "String",
+     "ValueId": "345714",
+     "ValueText": "External, Internal"
+    },
+    {
+     "ParameterId": 346,
+     "ParameterText": "Voltage - Supply, Analog",
+     "ParameterType": "String",
+     "ValueId": "134904",
+     "ValueText": "2.7V ~ 3.6V"
+    },
+    {
+     "ParameterId": 347,
+     "ParameterText": "Voltage - Supply, Digital",
+     "ParameterType": "String",
+     "ValueId": "61312",
+     "ValueText": "1.8V ~ 3.7V"
+    },
+    {
+     "ParameterId": 5,
+     "ParameterText": "Features",
+     "ParameterType": "String",
+     "ValueId": "476589",
+     "ValueText": "Temperature Sensor, Internal Oscillator"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212478",
+     "ValueText": "-40\u00b0C ~ 125\u00b0C"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "87705",
+     "ValueText": "12-UFQFN Exposed Pad"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "87710",
+     "ValueText": "12-UQFN (2x2)"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "150-MCP3565RT-E/SFXTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 3000,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 3000,
+       "UnitPrice": 2.28001
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "150-MCP3565RT-E/SFXCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 3.0
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.5092
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "150-MCP3565RT-E/SFXDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 3.0
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.5092
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "CC2340R53E0RKPR",
+   "Manufacturer": {
+    "Name": "Texas Instruments"
+   },
+   "UnitPrice": 3.23,
+   "QuantityAvailable": 5298,
+   "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/cc2340r2.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/CC2340R53E0RKPR/25881409",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "SIMPLELINK 32BIT ARM CORTEX-M0+",
+    "DetailedDescription": "IC RF TxRx + MCU 802.15.4, Bluetooth Bluetooth v5.3, Thread, Zigbee\u00ae 40-VFQFN Exposed Pad"
+   },
+   "Category": {
+    "Name": "RF and Wireless"
+   },
+   "Series": {
+    "Name": "SimpleLink\u2122"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 183,
+     "ParameterText": "Type",
+     "ParameterType": "String",
+     "ValueId": "416849",
+     "ValueText": "TxRx + MCU"
+    },
+    {
+     "ParameterId": 1883,
+     "ParameterText": "RF Family/Standard",
+     "ParameterType": "String",
+     "ValueId": "286796",
+     "ValueText": "802.15.4, Bluetooth"
+    },
+    {
+     "ParameterId": 578,
+     "ParameterText": "Protocol",
+     "ParameterType": "String",
+     "ValueId": "679926",
+     "ValueText": "Bluetooth v5.3, Thread, Zigbee\u00ae"
+    },
+    {
+     "ParameterId": 1882,
+     "ParameterText": "Modulation",
+     "ParameterType": "String",
+     "ValueId": "758813",
+     "ValueText": "DSSS, GFSK, QPSK"
+    },
+    {
+     "ParameterId": 139,
+     "ParameterText": "Frequency",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 825,
+     "ParameterText": "Data Rate (Max)",
+     "ParameterType": "String",
+     "ValueId": "168308",
+     "ValueText": "2Mbps"
+    },
+    {
+     "ParameterId": 306,
+     "ParameterText": "Power - Output",
+     "ParameterType": "String",
+     "ValueId": "293972",
+     "ValueText": "8dBm"
+    },
+    {
+     "ParameterId": 54,
+     "ParameterText": "Sensitivity",
+     "ParameterType": "String",
+     "ValueId": "70356",
+     "ValueText": "-102dBm"
+    },
+    {
+     "ParameterId": 142,
+     "ParameterText": "Memory Size",
+     "ParameterType": "String",
+     "ValueId": "846271",
+     "ValueText": "512kB Flash, 12kB ROM, 64kB SRAM"
+    },
+    {
+     "ParameterId": 1884,
+     "ParameterText": "Serial Interfaces",
+     "ParameterType": "String",
+     "ValueId": "804847",
+     "ValueText": "ADC, GPIO, I2C, JTAG, PWM, SPI, UART"
+    },
+    {
+     "ParameterId": 1881,
+     "ParameterText": "GPIO",
+     "ParameterType": "Double",
+     "ValueId": "26",
+     "ValueText": "26"
+    },
+    {
+     "ParameterId": 276,
+     "ParameterText": "Voltage - Supply",
+     "ParameterType": "String",
+     "ValueId": "445260",
+     "ValueText": "1.71V ~ 3.8V"
+    },
+    {
+     "ParameterId": 824,
+     "ParameterText": "Current - Receiving",
+     "ParameterType": "String",
+     "ValueId": "758815",
+     "ValueText": "5.3mA ~ 9mA"
+    },
+    {
+     "ParameterId": 826,
+     "ParameterText": "Current - Transmitting",
+     "ParameterType": "String",
+     "ValueId": "804843",
+     "ValueText": "4.5mA ~ 19mA"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212479",
+     "ValueText": "-40\u00b0C ~ 125\u00b0C (TA)"
+    },
+    {
+     "ParameterId": 1977,
+     "ParameterText": "Grade",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 2700,
+     "ParameterText": "Qualification",
+     "ParameterType": "String",
+     "ValueId": "1",
+     "ValueText": "-"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "215352",
+     "ValueText": "40-VFQFN Exposed Pad"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "215359",
+     "ValueText": "40-VQFN (5x5)"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "296-CC2340R53E0RKPRTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 3000,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 3000,
+       "UnitPrice": 1.7088
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "296-CC2340R53E0RKPRCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 3.23
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 2.422
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.22
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.997
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 1.89068
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.84364
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "296-CC2340R53E0RKPRDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 3.23
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 2.422
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.22
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.997
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 1.89068
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.84364
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

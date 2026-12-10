@@ -1,0 +1,160 @@
+                                                                                                           ISO7740, ISO7741, ISO7742
+                                                                                           SLLSEP4J – MARCH 2016 – REVISED OCTOBER 2024
+
+     ISO774x High-Speed, Robust-EMC Reinforced and Basic Quad-Channel Digital
+                                    Isolators
+1 Features                                                             2 Applications
+•   100Mbps data rate                                                  •     Industrial automation
+•   Robust isolation barrier:                                          •     Motor control
+    – >30-year projected lifetime at 1500VRMS                          •     Power supplies
+       working voltage                                                 •     Solar inverters
+    – Up to 5000VRMS isolation rating                                  •     Medical equipment
+    – Up to 12.8kV surge capability                                                         Package Information
+    – ±100kV/μs typical CMTI                                                                               PACKAGE
+                                                                             PART NUMBER      PACKAGE(1)                 BODY SIZE (NOM)
+•   Wide supply range: 2.25V to 5.5V                                                                       SIZE(2)
+•   2.25V to 5.5V level translation                                                                        10.30mm ×    10.30mm ×
+                                                                       ISO7740                SOIC (DW)
+•   Default output high (ISO774x ) and low                             ISO7741
+                                                                                                           10.30mm      7.50mm
+
+    (ISO774xF) options                                                 ISO7742                SSOP (DBQ)
+                                                                                                           4.90mm ×
+                                                                                                                        4.90mm × 3.90mm
+                                                                                                           6.0mm
+•   Wide temperature range: –55°C to 125°C
+                                                                                                           10.30mm ×    10.30mm ×
+•   Low power consumption, typical 1.5mA per                           ISO7741B               SOIC (DW)
+                                                                                                           10.30mm      7.50mm
+    channel at 1Mbps
+•   Low propagation delay: 10.7ns typical                              (1)    For more information, see Section 11.
+    (5V Supplies)                                                      (2)    The package size (length × width) is a nominal value and
+                                                                              includes pins, where applicable.
+•   Robust electromagnetic compatibility (EMC)
+    – System-level ESD, EFT, and surge immunity
+    – ±8kV IEC 61000-4-2 contact discharge
+       protection across isolation barrier
+    – Low emissions
+•   Wide-SOIC (DW-16) and QSOP (DBQ-16)
+    package options
+•   Automotive version available: ISO774x-Q1
+•   Safety-related certifications:
+    – DIN EN IEC 60747-17 (VDE 0884-17)
+    – UL 1577 component recognition program
+    – IEC 61010-1, IEC 62368-1, IEC 60601-1, and
+       GB 4943.1 certifications
+
+
+
+
+     An IMPORTANT NOTICE at the end of this data sheet addresses availability, warranty, changes, use in safety-critical applications,
+     intellectual property matters and other important disclaimers. PRODUCTION DATA.
+                                                                                                                  ISO7740, ISO7741, ISO7742
+www.ti.com                                                                                      SLLSEP4J – MARCH 2016 – REVISED OCTOBER 2024
+
+
+5.6 Insulation Specifications
+                                                                                                                              VALUE
+             PARAMETER                                                TEST CONDITIONS                                                     UNIT
+                                                                                                                       DW-16     DBQ-16
+ CLR      External clearance(1)           Shortest terminal-to-terminal distance through air                             >8     >3.7      mm
+ CPG      External creepage(1)            Shortest terminal-to-terminal distance across the package surface              >8     >3.7      mm
+          Distance through the
+ DTI                                      Minimum internal gap (internal clearance)                                     >17     >17       μm
+          insulation
+ CTI      Comparative tracking index      DIN EN 60112 (VDE 0303-11); IEC 60112                                         >600    >600       V
+          Material group                  According to IEC 60664-1                                                        I     I
+                                          Rated mains voltage ≤ 300 VRMS                                                I-IV    I-III
+          Overvoltage category per
+                                          Rated mains voltage ≤ 600 VRMS                                                I-IV    n/a
+          IEC 60664-1
+                                          Rated mains voltage ≤ 1000 VRMS                                               I-III   n/a
+ DIN EN IEC 60747-17 (VDE 0884-17) (2)
+
+          Maximum repetitive peak                                                              ISO774x                  2121    566       VPK
+ VIORM                                    AC voltage (bipolar)
+          isolation voltage                                                                    ISO7741B                 1414    n/a       VPK
+
+                                          AC voltage; Time dependent dielectric breakdown ISO774x                       1500    400
+                                                                                                                                          VRMS
+                                          (TDDB) Test; See Figure 8-7                     ISO7741B                      1000    n/a
+          Maximum working isolation
+ VIOWM
+          voltage                                                                              ISO774x                  2121    566
+                                          DC voltage                                                                                      VDC
+                                                                                               ISO7741B                 1414    n/a
+                                      VTEST = VIOTM,
+          Maximum transient isolation t = 60 s (qualification);
+ VIOTM                                                                                                                  8000    4242      VPK
+          voltage                     VTEST = 1.2 x VIOTM,
+                                      t= 1 s (100% production)
+
+                                          Tested in air, 1.2/50-μs waveform per IEC            ISO774x                  8000    5000
+ VIMP     Maximum impulse voltage(3)                                                                                                      VPK
+                                          62368-1                                              ISO7741B                 6000    n/a
+
+          Maximum surge isolation         VIOSM ≥ 1.3 x VIMP; Tested in oil (qualification     ISO774x                 12800    10000
+ VIOSM                                                                                                                                    VPK
+          voltage(4)                      test), 1.2/50-μs waveform per IEC 62368-1            ISO7741B                 7800    n/a
+                                          Method a, After Input-output safety test subgroup 2/3,
+                                          Vini = VIOTM, tini = 60 s;                                                     ≤5     ≤5
+                                          Vpd(m) = 1.2 x VIORM, tm = 10 s
+                                                                                               Vpd(m) = 1.6 x VIORM,
+                                          Method a, After environmental tests subgroup 1,      tm = 10 s (ISO774x)
+                                                                                                                         ≤5     ≤5
+                                          Vini = VIOTM, tini = 60 s;                           Vpd(m) = 1.3 x VIORM,
+ qpd      Apparent charge(5)                                                                   tm = 10 s (ISO7741B)                       pC
+
+                                          Method b: At routine test (100% production) and preconditioning (type
+                                          test);
+                                          Vini = 1.2 x VIOTM, tini = 1 s;
+                                                                                                                         ≤5     ≤5
+                                          Vpd(m) = 1.875 x VIORM (ISO774x) or Vpd(m) = 1.5 x VIORM (ISO7741B),
+                                          tm = 1 s (method b1) or
+                                          Vpd(m) = Vini, tm = tini (method b2)
+          Barrier capacitance, input to
+ CIO                                    VIO = 0.4 x sin (2πft), f = 1 MHz                                                ≅1     ≅1         pF
+          output(6)
+                                          VIO = 500 V, TA = 25°C                                                       >1012    >1012
+ RIO      Isolation resistance(6)         VIO = 500 V, 100°C ≤ TA ≤ 125°C                                              >1011    >1011      Ω
+                                          VIO = 500 V at TS = 150°C                                                     >109    >109
+          Pollution degree                                                                                               2      2
+                                                                                                                       55/125/ 55/125/
+          Climatic category
+                                                                                                                         21    21
+ UL 1577
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                                Submit Document Feedback          9
+                                                  Product Folder Links: ISO7740 ISO7741 ISO7742
+ISO7740, ISO7741, ISO7742
+SLLSEP4J – MARCH 2016 – REVISED OCTOBER 2024                                                                                              www.ti.com
+
+                                                                                                                              VALUE
+              PARAMETER                                              TEST CONDITIONS                                                          UNIT
+                                                                                                                         DW-16     DBQ-16
+           Maximum withstanding           VTEST = VISO , t = 60 s (qualification),
+ VISO                                                                                                                     5000     3000       VRMS
+           isolation voltage              VTEST = 1.2 x VISO , t = 1 s (100% production)
+
+(1)     Creepage and clearance requirements should be applied according to the specific equipment isolation standards of an application.
+        Care should be taken to maintain the creepage and clearance distance of a board design to ensure that the mounting pads of
+        the isolator on the printed-circuit board do not reduce this distance. Creepage and clearance on a printed-circuit board become
+        equal in certain cases. Techniques such as inserting grooves and/or ribs on a printed-circuit board are used to help increase these
+        specifications.
+(2)     This coupler is suitable for safe electrical insulation only within the safety ratings. Compliance with the safety ratings shall be ensured
+        by means of suitable protective circuits.
+(3)     Testing is carried out in air to determine the surge immunity of the package.
+(4)     Testing is carried out in oil to determine the intrinsic surge immunity of the isolation barrier.
+(5)     Apparent charge is electrical discharge caused by a partial discharge (pd).
+(6)     All pins on each side of the barrier tied together creating a two-terminal device.
+
+
+
+
+10      Submit Document Feedback                                                                        Copyright © 2024 Texas Instruments Incorporated
+
+                                                 Product Folder Links: ISO7740 ISO7741 ISO7742
+

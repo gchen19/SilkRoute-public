@@ -1,0 +1,241 @@
+{
+ "_comment": "#1777 sealed-large candidate: kicad_demos/stickhub/StickHub.kicad_pro sheet / (blk1), 9 parts; nets from kicad-cli netlist, symbols from the sheet's lib_symbols.",
+ "_lib_symbols": {
+  "RobotProtos:Csmall": "\t(symbol \"RobotProtos:Csmall\"\n\t\t(pin_numbers\n\t\t\t(hide yes)\n\t\t)\n\t\t(pin_names\n\t\t\t(offset 0.254)\n\t\t)\n\t\t(exclude_from_sim no)\n\t\t(in_bom yes)\n\t\t(on_board yes)\n\t\t(duplicate_pin_numbers_are_jumpers no)\n\t\t(property \"Reference\" \"C\"\n\t\t\t(at 0.508 1.27 0)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 0.9906 0.9906)\n\t\t\t\t)\n\t\t\t\t(justify left)\n\t\t\t)\n\t\t)\n\t\t(property \"Value\" \"Csmall\"\n\t\t\t(at 0.508 -1.27 0)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 0.7874 0.7874)\n\t\t\t\t)\n\t\t\t\t(justify left)\n\t\t\t)\n\t\t)\n\t\t(property \"Footprint\" \"Capacitor_SMD:1608_C\"\n\t\t\t(at 0.762 -3.556 0)\n\t\t\t(hide yes)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 0.254 0.254)\n\t\t\t\t\t(bold yes)\n\t\t\t\t)\n\t\t\t\t(justify left)\n\t\t\t)\n\t\t)\n\t\t(property \"Datasheet\" \"\"\n\t\t\t(at 0.508 1.27 0)\n\t\t\t(hide yes)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.524 1.524)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(property \"Description\" \"\"\n\t\t\t(at 0 0 0)\n\t\t\t(hide yes)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(property \"Sim.Pins\" \"1=+ 2=-\"\n\t\t\t(at 0 0 0)\n\t\t\t(hide yes)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(property \"Sim.Device\" \"C\"\n\t\t\t(at 3.302 5.08 0)\n\t\t\t(hide yes)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.524 1.524)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(property \"Sim.Params\" \"c=\\\"\\\"\"\n\t\t\t(at 0 0 0)\n\t\t\t(hide yes)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(property \"Voltage\" \"16V\"\n\t\t\t(at 0.762 -2.032 0)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 0.254 0.254)\n\t\t\t\t\t(bold yes)\n\t\t\t\t)\n\t\t\t\t(justify left)\n\t\t\t)\n\t\t)\n\t\t(property \"Tolerance\" \"10%\"\n\t\t\t(at 2.286 -2.032 0)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 0.254 0.254)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(property \"Package\" \"1608\"\n\t\t\t(at 0.762 -2.54 0)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 0.2032 0.2032)\n\t\t\t\t\t(bold yes)\n\t\t\t\t)\n\t\t\t\t(justify left)\n\t\t\t)\n\t\t)\n\t\t(property \"Footprint_Density\" \"C\"\n\t\t\t(at 3.556 -2.54 0)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 0.254 0.254)\n\t\t\t\t\t(bold yes)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(property \"Dielectric\" \"X7R\"\n\t\t\t(at 3.302 -2.032 0)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 0.254 0.254)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(property \"ki_fp_filters\" \"SM* C? C1-1\"\n\t\t\t(at 0 0 0)\n\t\t\t(hide yes)\n\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(symbol \"Csmall_0_1\"\n\t\t\t(rectangle\n\t\t\t\t(start -1.397 -0.254)\n\t\t\t\t(end 1.397 -0.508)\n\t\t\t\t(stroke\n\t\t\t\t\t(width 0)\n\t\t\t\t\t(type default)\n\t\t\t\t)\n\t\t\t\t(fill\n\t\t\t\t\t(type outline)\n\t\t\t\t)\n\t\t\t)\n\t\t\t(rectangle\n\t\t\t\t(start 1.397 0.508)\n\t\t\t\t(end -1.397 0.254)\n\t\t\t\t(stroke\n\t\t\t\t\t(width 0)\n\t\t\t\t\t(type default)\n\t\t\t\t)\n\t\t\t\t(fill\n\t\t\t\t\t(type outline)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(symbol \"Csmall_1_1\"\n\t\t\t(pin passive line\n\t\t\t\t(at 0 2.54 270)\n\t\t\t\t(length 2.286)\n\t\t\t\t(name \"\"\n\t\t\t\t\t(effects\n\t\t\t\t\t\t(font\n\t\t\t\t\t\t\t(size 1.016 1.016)\n\t\t\t\t\t\t)\n\t\t\t\t\t)\n\t\t\t\t)\n\t\t\t\t(number \"1\"\n\t\t\t\t\t(effects\n\t\t\t\t\t\t(font\n\t\t\t\t\t\t\t(size 1.016 1.016)\n\t\t\t\t\t\t)\n\t\t\t\t\t)\n\t\t\t\t)\n\t\t\t)\n\t\t\t(pin passive line\n\t\t\t\t(at 0 -2.54 90)\n\t\t\t\t(length 2.286)\n\t\t\t\t(name \"\"\n\t\t\t\t\t(effects\n\t\t\t\t\t\t(font\n\t\t\t\t\t\t\t(size 1.016 1.016)\n\t\t\t\t\t\t)\n\t\t\t\t\t)\n\t\t\t\t)\n\t\t\t\t(number \"2\"\n\t\t\t\t\t(effects\n\t\t\t\t\t\t(font\n\t\t\t\t\t\t\t(size 1.016 1.016)\n\t\t\t\t\t\t)\n\t\t\t\t\t)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t\t(embedded_fonts no)\n\t)"
+ },
+ "nets": [
+  {
+   "name": "+1V8",
+   "nodes": [
+    [
+     "C11",
+     "1"
+    ],
+    [
+     "C12",
+     "1"
+    ],
+    [
+     "C13",
+     "1"
+    ]
+   ]
+  },
+  {
+   "name": "+3.3V",
+   "nodes": [
+    [
+     "C10",
+     "1"
+    ],
+    [
+     "C5",
+     "1"
+    ],
+    [
+     "C6",
+     "1"
+    ],
+    [
+     "C7",
+     "1"
+    ],
+    [
+     "C8",
+     "1"
+    ],
+    [
+     "C9",
+     "1"
+    ]
+   ]
+  },
+  {
+   "name": "GND",
+   "nodes": [
+    [
+     "C10",
+     "2"
+    ],
+    [
+     "C11",
+     "2"
+    ],
+    [
+     "C12",
+     "2"
+    ],
+    [
+     "C13",
+     "2"
+    ],
+    [
+     "C5",
+     "2"
+    ],
+    [
+     "C6",
+     "2"
+    ],
+    [
+     "C7",
+     "2"
+    ],
+    [
+     "C8",
+     "2"
+    ],
+    [
+     "C9",
+     "2"
+    ]
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C5",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  },
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C6",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  },
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C7",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  },
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C8",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  },
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C9",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  },
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C10",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  },
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C11",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  },
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C12",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  },
+  {
+   "footprint": "footprints:1005_C",
+   "ref": "C13",
+   "symbol": "RobotProtos:Csmall",
+   "value": "0.1uF",
+   "role": "filter"
+  }
+ ],
+ "draw": [
+  {
+   "place": "C5",
+   "relative_to": "sheet",
+   "side": "left",
+   "rotation": 0,
+   "override": true
+  },
+  {
+   "place": "C6",
+   "relative_to": "C5",
+   "side": "right",
+   "gap_mm": 8.89,
+   "align": "pin:C5.1=C6.1",
+   "rotation": 0,
+   "override": true
+  },
+  {
+   "place": "C7",
+   "relative_to": "C6",
+   "side": "right",
+   "gap_mm": 8.89,
+   "align": "pin:C6.1=C7.1",
+   "rotation": 0,
+   "override": true
+  },
+  {
+   "place": "C8",
+   "relative_to": "C7",
+   "side": "right",
+   "gap_mm": 8.89,
+   "align": "pin:C7.1=C8.1",
+   "rotation": 0,
+   "override": true
+  },
+  {
+   "place": "C9",
+   "relative_to": "C8",
+   "side": "right",
+   "gap_mm": 8.89,
+   "align": "pin:C8.1=C9.1",
+   "rotation": 0,
+   "override": true
+  },
+  {
+   "place": "C10",
+   "relative_to": "C9",
+   "side": "right",
+   "gap_mm": 8.89,
+   "align": "pin:C9.1=C10.1",
+   "rotation": 0,
+   "override": true
+  },
+  {
+   "place": "C11",
+   "relative_to": "C10",
+   "side": "right",
+   "gap_mm": 20.32,
+   "align": "pin:C10.1=C11.1",
+   "rotation": 0,
+   "override": true
+  },
+  {
+   "place": "C12",
+   "relative_to": "C11",
+   "side": "right",
+   "gap_mm": 8.89,
+   "align": "pin:C11.1=C12.1",
+   "rotation": 0,
+   "override": true
+  },
+  {
+   "place": "C13",
+   "relative_to": "C12",
+   "side": "right",
+   "gap_mm": 8.89,
+   "align": "pin:C12.1=C13.1",
+   "rotation": 0,
+   "override": true
+  }
+ ]
+}

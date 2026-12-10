@@ -1,0 +1,495 @@
+{
+  "_comment": "Extracted from esp_prog.kicad_pcb via pcb_to_spec (held-out generalization corpus, epic #188/#190). 18 parts, 24 named nets, 0 pinfunction pins (placement-only fidelity).",
+  "_lib_symbols": {},
+  "board": {
+    "layers": 2
+  },
+  "parts": [
+    {
+      "ref": "C1",
+      "value": "2.2uF",
+      "symbol": "Device:C",
+      "footprint": "C_0603_5MIL_DWS"
+    },
+    {
+      "ref": "C2",
+      "value": "27pF",
+      "symbol": "Device:C",
+      "footprint": "C_0402_5MIL_DWS"
+    },
+    {
+      "ref": "C3",
+      "value": "2.2uF",
+      "symbol": "Device:C",
+      "footprint": "C_0603_5MIL_DWS"
+    },
+    {
+      "ref": "C4",
+      "value": "27pF",
+      "symbol": "Device:C",
+      "footprint": "C_0402_5MIL_DWS"
+    },
+    {
+      "ref": "CON1",
+      "value": "CON6",
+      "symbol": "Connector_Generic:Conn_01x06",
+      "footprint": "WU06SM"
+    },
+    {
+      "ref": "Q1",
+      "value": "BC817-40(SOT23)",
+      "symbol": "Connector_Generic:Conn_01x03",
+      "footprint": "SOT23"
+    },
+    {
+      "ref": "Q2",
+      "value": "BC817-40(SOT23)",
+      "symbol": "Connector_Generic:Conn_01x03",
+      "footprint": "SOT23"
+    },
+    {
+      "ref": "R1",
+      "value": "1K",
+      "symbol": "Device:R",
+      "footprint": "R_0402_5MIL_DWS"
+    },
+    {
+      "ref": "R3",
+      "value": "100R",
+      "symbol": "Device:R",
+      "footprint": "R_0402_5MIL_DWS"
+    },
+    {
+      "ref": "R4",
+      "value": "100R",
+      "symbol": "Device:R",
+      "footprint": "R_0402_5MIL_DWS"
+    },
+    {
+      "ref": "U1",
+      "value": "CH340H/T",
+      "symbol": "Connector_Generic:Conn_01x20",
+      "footprint": "SSOP-20W"
+    },
+    {
+      "ref": "USB1",
+      "value": "USB-uicro-B",
+      "symbol": "Connector_Generic:Conn_01x07",
+      "footprint": "USB-MICRO_MISB-SWMM-5B_LF"
+    },
+    {
+      "ref": "R2",
+      "value": "1K",
+      "symbol": "Device:R",
+      "footprint": "R_0402_5MIL_DWS"
+    },
+    {
+      "ref": "Ref*",
+      "value": "Val**",
+      "symbol": "Connector_Generic:Conn_01x01",
+      "footprint": "Fiducial1x3_transp"
+    },
+    {
+      "ref": "CON2",
+      "value": "CON6",
+      "symbol": "Connector_Generic:Conn_01x07",
+      "footprint": "HN1x7"
+    },
+    {
+      "ref": "U2",
+      "value": "ME6210-SOT89",
+      "symbol": "Connector_Generic:Conn_01x03",
+      "footprint": "SOT89"
+    },
+    {
+      "ref": "Y1",
+      "value": "Q12MHz/20pF/10ppm/4P/3.2x2.5mm",
+      "symbol": "Connector_Generic:Conn_01x03",
+      "footprint": "TSX-3.2x2.5mm_GND(3)"
+    },
+    {
+      "ref": "?",
+      "value": "?",
+      "symbol": "Connector_Generic:Conn_01x01",
+      "footprint": "OLIMEX_LOGO_TB"
+    }
+  ],
+  "nets": [
+    {
+      "name": "/+3.3V",
+      "nodes": [
+        [
+          "C3",
+          "1"
+        ],
+        [
+          "CON1",
+          "5"
+        ],
+        [
+          "U1",
+          "5"
+        ],
+        [
+          "U1",
+          "19"
+        ],
+        [
+          "CON2",
+          "5"
+        ],
+        [
+          "U2",
+          "3"
+        ]
+      ]
+    },
+    {
+      "name": "/DCOM",
+      "nodes": [
+        [
+          "CON1",
+          "2"
+        ],
+        [
+          "Q1",
+          "3"
+        ],
+        [
+          "CON2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "name": "/DTR",
+      "nodes": [
+        [
+          "Q1",
+          "2"
+        ],
+        [
+          "U1",
+          "15"
+        ],
+        [
+          "R2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "name": "/D_N",
+      "nodes": [
+        [
+          "U1",
+          "7"
+        ],
+        [
+          "USB1",
+          "4"
+        ]
+      ]
+    },
+    {
+      "name": "/D_P",
+      "nodes": [
+        [
+          "U1",
+          "6"
+        ],
+        [
+          "USB1",
+          "5"
+        ]
+      ]
+    },
+    {
+      "name": "/EN",
+      "nodes": [
+        [
+          "CON1",
+          "6"
+        ],
+        [
+          "Q2",
+          "3"
+        ],
+        [
+          "CON2",
+          "6"
+        ]
+      ]
+    },
+    {
+      "name": "/RTS",
+      "nodes": [
+        [
+          "Q2",
+          "2"
+        ],
+        [
+          "R1",
+          "2"
+        ],
+        [
+          "U1",
+          "16"
+        ]
+      ]
+    },
+    {
+      "name": "/U0RXD",
+      "nodes": [
+        [
+          "CON1",
+          "3"
+        ],
+        [
+          "R3",
+          "1"
+        ],
+        [
+          "CON2",
+          "3"
+        ]
+      ]
+    },
+    {
+      "name": "/U0TXD",
+      "nodes": [
+        [
+          "CON1",
+          "1"
+        ],
+        [
+          "R4",
+          "1"
+        ],
+        [
+          "CON2",
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "GND",
+      "nodes": [
+        [
+          "C1",
+          "2"
+        ],
+        [
+          "C2",
+          "2"
+        ],
+        [
+          "C3",
+          "2"
+        ],
+        [
+          "C4",
+          "2"
+        ],
+        [
+          "CON1",
+          "4"
+        ],
+        [
+          "U1",
+          "8"
+        ],
+        [
+          "USB1",
+          "2"
+        ],
+        [
+          "USB1",
+          "7"
+        ],
+        [
+          "CON2",
+          "4"
+        ],
+        [
+          "U2",
+          "1"
+        ],
+        [
+          "Y1",
+          "3"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(C1-Pad1)",
+      "nodes": [
+        [
+          "C1",
+          "1"
+        ],
+        [
+          "USB1",
+          "3"
+        ],
+        [
+          "CON2",
+          "7"
+        ],
+        [
+          "U2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(C2-Pad1)",
+      "nodes": [
+        [
+          "C2",
+          "1"
+        ],
+        [
+          "U1",
+          "10"
+        ],
+        [
+          "Y1",
+          "2"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(C4-Pad1)",
+      "nodes": [
+        [
+          "C4",
+          "1"
+        ],
+        [
+          "U1",
+          "9"
+        ],
+        [
+          "Y1",
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(Q1-Pad1)",
+      "nodes": [
+        [
+          "Q1",
+          "1"
+        ],
+        [
+          "R1",
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(Q2-Pad1)",
+      "nodes": [
+        [
+          "Q2",
+          "1"
+        ],
+        [
+          "R2",
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(R3-Pad2)",
+      "nodes": [
+        [
+          "R3",
+          "2"
+        ],
+        [
+          "U1",
+          "3"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(R4-Pad2)",
+      "nodes": [
+        [
+          "R4",
+          "2"
+        ],
+        [
+          "U1",
+          "4"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(U1-Pad11)",
+      "nodes": [
+        [
+          "U1",
+          "11"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(U1-Pad12)",
+      "nodes": [
+        [
+          "U1",
+          "12"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(U1-Pad13)",
+      "nodes": [
+        [
+          "U1",
+          "13"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(U1-Pad14)",
+      "nodes": [
+        [
+          "U1",
+          "14"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(U1-Pad18)",
+      "nodes": [
+        [
+          "U1",
+          "18"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(U1-Pad20)",
+      "nodes": [
+        [
+          "U1",
+          "20"
+        ]
+      ]
+    },
+    {
+      "name": "Net-(USB1-Pad4)",
+      "nodes": [
+        [
+          "USB1",
+          "6"
+        ]
+      ]
+    }
+  ]
+}

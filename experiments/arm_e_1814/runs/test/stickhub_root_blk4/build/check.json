@@ -1,0 +1,213 @@
+{
+ "sch": "build/stickhub_root_blk4.kicad_sch",
+ "seconds": 10.8,
+ "parity": true,
+ "total": 16,
+ "matched": 16,
+ "extra": 0,
+ "missing_examples": [],
+ "erc_errors": {},
+ "layer2": {
+  "engaged": [
+   {
+    "template": "user_pose",
+    "anchor_ref": "J2",
+    "owns_refs": [
+     "J2"
+    ],
+    "owns_nets": []
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J3",
+    "owns_refs": [
+     "J3"
+    ],
+    "owns_nets": []
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J4",
+    "owns_refs": [
+     "J4"
+    ],
+    "owns_nets": []
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J5",
+    "owns_refs": [
+     "J5"
+    ],
+    "owns_nets": []
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J6",
+    "owns_refs": [
+     "J6"
+    ],
+    "owns_nets": []
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J7",
+    "owns_refs": [
+     "J7"
+    ],
+    "owns_nets": []
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J8",
+    "owns_refs": [
+     "J8"
+    ],
+    "owns_nets": []
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J2",
+    "owns_refs": [
+     "D2"
+    ],
+    "owns_nets": [
+     "U1D+"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J2",
+    "owns_refs": [
+     "D1"
+    ],
+    "owns_nets": [
+     "U1D-"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J3",
+    "owns_refs": [
+     "D4"
+    ],
+    "owns_nets": [
+     "U2D+"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J3",
+    "owns_refs": [
+     "D3"
+    ],
+    "owns_nets": [
+     "U2D-"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J4",
+    "owns_refs": [
+     "D6"
+    ],
+    "owns_nets": [
+     "U3D+"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J4",
+    "owns_refs": [
+     "D5"
+    ],
+    "owns_nets": [
+     "U3D-"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J5",
+    "owns_refs": [
+     "D8"
+    ],
+    "owns_nets": [
+     "U4D+"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J5",
+    "owns_refs": [
+     "D7"
+    ],
+    "owns_nets": [
+     "U4D-"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J6",
+    "owns_refs": [
+     "D10"
+    ],
+    "owns_nets": [
+     "U5D+"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J6",
+    "owns_refs": [
+     "D9"
+    ],
+    "owns_nets": [
+     "U5D-"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J7",
+    "owns_refs": [
+     "D12"
+    ],
+    "owns_nets": [
+     "U6D+"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J7",
+    "owns_refs": [
+     "D11"
+    ],
+    "owns_nets": [
+     "U6D-"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J8",
+    "owns_refs": [
+     "D14"
+    ],
+    "owns_nets": [
+     "U7D+"
+    ]
+   },
+   {
+    "template": "user_pose",
+    "anchor_ref": "J8",
+    "owns_refs": [
+     "D13"
+    ],
+    "owns_nets": [
+     "U7D-"
+    ]
+   }
+  ],
+  "fell_back_to_generic": [],
+  "recognizers_tried": 48,
+  "recognizers_fired": 1
+ }
+}

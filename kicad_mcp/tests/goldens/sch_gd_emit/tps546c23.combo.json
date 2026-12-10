@@ -1,0 +1,10 @@
+{
+  "combo": {
+    "cap_caption_decrowd": true,
+    "derake_body_ride": true,
+    "joint_power_annotation": true,
+    "open_lanes": "0",
+    "port_labels": true,
+    "power_glyph_avoid_pierce": true
+  }
+}

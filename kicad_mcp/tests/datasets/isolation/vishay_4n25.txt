@@ -1,0 +1,132 @@
+4N25, 4N26, 4N27, 4N28
+Vishay Semiconductors
+
+      Optocoupler, Phototransistor Output, with Base Connection
+
+                                                                        FEATURES
+                                                   1         6 B
+                                                                        • Isolation test voltage 5000 VRMS
+                                         A
+                                                                        • Interfaces with common logic families
+                                         C         2         5 C        • Input-output coupling capacitance < 0.5 pF
+                                       NC          3         4 E
+                                                                        • Industry standard dual-in-line 6 pin package
+                                                                        • Compliant to RoHS directive 2002/95/EC and
+                                                                          in accordance to WEEE 2002/96/EC
+     21842
+                                                                        APPLICATIONS
+                                       i179004-5
+
+                                                                        • AC mains detection
+                                                                        • Reed relay driving
+DESCRIPTION                                                             • Switch mode power supply feedback
+The 4N25 family is an industry standard single channel                  • Telephone ring detection
+phototransistor coupler. This family includes the 4N25,
+                                                                        • Logic ground isolation
+4N26, 4N27, 4N28. Each optocoupler consists of gallium
+arsenide infrared LED and a silicon NPN phototransistor.                • Logic coupling with high frequency noise rejection
+
+                                                                        AGENCY APPROVALS
+                                                                        • UL1577, file no. E52744
+                                                                        • BSI: EN 60065:2002, EN 60950:2000
+                                                                        • FIMKO: EN 60950, EN 60065, EN 60335
+
+ ORDER INFORMATION
+ PART                                                                                          REMARKS
+ 4N25                                                                                      CTR > 20 %, DIP-6
+ 4N26                                                                                      CTR > 20 %, DIP-6
+ 4N27                                                                                      CTR > 10 %, DIP-6
+ 4N28                                                                                      CTR > 10 %, DIP-6
+
+
+
+ ABSOLUTE MAXIMUM RATINGS (1)
+ PARAMETER                                             TEST CONDITION           SYMBOL               VALUE               UNIT
+ INPUT
+ Reverse voltage                                                                   VR                  5                  V
+ Forward current                                                                   IF                 60                 mA
+ Surge current                                            t ≤ 10 μs               IFSM                 3                  A
+ Power dissipation                                                                Pdiss               100                mW
+ OUTPUT
+ Collector emitter breakdown voltage                                              VCEO                70                  V
+ Emitter base breakdown voltage                                                   VEBO                 7                  V
+                                                                                   IC                 50                 mA
+ Collector current
+                                                           t ≤ 1 ms                IC                 100                mA
+ Power dissipation                                                                Pdiss               150                mW
+
+
+
+
+www.vishay.com                    For technical questions, contact: optocoupleranswers@vishay.com            Document Number: 83725
+132                                                                                                               Rev. 1.8, 07-Jan-10
+                                                                                                 4N25, 4N26, 4N27, 4N28
+                                            Optocoupler, Phototransistor Output, Vishay Semiconductors
+                                                  with Base Connection
+
+  ABSOLUTE MAXIMUM RATINGS (1)
+  PARAMETER                                           TEST CONDITION                   SYMBOL                  VALUE                 UNIT
+  COUPLER
+  Isolation test voltage                                                                 VISO                   5000                 VRMS
+  Creepage distance                                                                                              ≥7                   mm
+  Clearance distance                                                                                             ≥7                   mm
+  Isolation thickness between emitter and
+                                                                                                                 ≥ 0.4                mm
+  detector
+  Comparative tracking index                    DIN IEC 112/VDE 0303, part 1                                     175
+                                                  VIO = 500 V, Tamb = 25 °C               RIO                    1012                  Ω
+  Isolation resistance
+                                                  VIO = 500 V, Tamb = 100 °C              RIO                    1011                  Ω
+  Storage temperature                                                                     Tstg               - 55 to + 125            °C
+  Operating temperature                                                                  Tamb                - 55 to + 100            °C
+  Junction temperature                                                                     Tj                    125                  °C
+                                                   max.10 s dip soldering:
+  Soldering temperature (2)                       distance to seating plane               Tsld                   260                  °C
+                                                         ≥ 1.5 mm
+Notes
+(1) T
+      amb = 25 °C, unless otherwise specified.
+    Stresses in excess of the absolute maximum ratings can cause permanent damage to the device. Functional operation of the device is not
+    implied at these or any other conditions in excess of those given in the operational sections of this document. Exposure to absolute
+    maximum ratings for extended periods of the time can adversely affect reliability.
+(2) Refer to reflow profile for soldering conditions for surface mounted devices (SMD). Refer to wave profile for soldering condditions for through
+    hole devices (DIP).
+
+
+  ELECTRICAL CHARACTERISTICS (1)
+  PARAMETER                                      TEST CONDITION             PART        SYMBOL        MIN.          TYP.      MAX.         UNIT
+  INPUT
+  Forward voltage (2)                                 IF = 50 mA                           VF                         1.3      1.5          V
+  Reverse current (2)                                  VR = 3 V                             IR                        0.1      100          μA
+  Capacitance                                          VR = 0 V                            CO                          25                   pF
+  OUTPUT
+  Collector base breakdown voltage (2)               IC = 100 μA                         BVCBO          70                                  V
+  Collector emitter breakdown voltage (2)             IC = 1 mA                          BVCEO          30                                  V
+  Emitter collector breakdown voltage (2)            IE = 100 μA                         BVECO          7                                   V
+                                                                              4N25                                       5     50           nA
+                                                                              4N26                                       5     50           nA
+  ICEO(dark) (2)                               VCE = 10 V, (base open)
+                                                                              4N27                                       5     50           nA
+                                                                              4N28                                     10      100          nA
+                                                      VCB = 10 V,
+  ICBO(dark) (2)                                                                                                         2     20           nA
+                                                    (emitter open)
+  Collector emitter capacitance                        VCE = 0                             CCE                           6                  pF
+  COUPLER
+  Isolation test voltage (2)                         Peak, 60 Hz                           VIO        5000                                  V
+  Saturation voltage, collector emitter         ICE = 2 mA, IF = 50 mA                   VCE(sat)                              0.5          V
+  Resistance, input output (2)                       VIO = 500 V                           RIO         100                                  GΩ
+  Capacitance, input output                           f = 1 MHz                            CIO                        0.6                   pF
+Notes
+(1) T
+      amb = 25 °C, unless otherwise specified.
+    Minimum and maximum values are testing requirements. Typical values are characteristics of the device and are the result of engineering
+    evaluation. Typical values are for information only and are not part of the testing requirements.
+(2) JEDEC registered values are 2500 V, 1500 V, 1500 V, and 500 V for the 4N25, 4N26, 4N27, and 4N28 respectively.
+
+
+
+
+Document Number: 83725                For technical questions, contact: optocoupleranswers@vishay.com                            www.vishay.com
+Rev. 1.8, 07-Jan-10                                                                                                                          133
+

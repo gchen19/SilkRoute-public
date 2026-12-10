@@ -1,0 +1,1268 @@
+(kicad_sch
+	(version 20250114)
+	(generator "kicad_mcp_sch_gd")
+	(generator_version "0.1")
+	(uuid "36c2bc5d-cce7-5348-a812-c8607e6a2229")
+	(paper "A4")
+	(lib_symbols
+	(symbol "RobotProtos:LED_DUAL_red_green"
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "D"
+			(at 0 6.096 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LED_DUAL_red_green"
+			(at 0 -6.477 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:Duo_LED_1.6x0.8_Kingbright_APHB1608LZGKSURKC"
+			(at 0 -5.461 0)
+			(effects
+				(font
+					(size 0.254 0.254)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 -2.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "LED-* LED_*"
+			(at 0 0 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "LED_DUAL_red_green_0_0"
+			(polyline
+				(pts
+					(xy 2.54 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "red"
+				(at 0 0.635 0)
+				(effects
+					(font
+						(size 0.6096 0.6096)
+					)
+				)
+			)
+			(text "green"
+				(at 0 -0.508 0)
+				(effects
+					(font
+						(size 0.6096 0.6096)
+					)
+				)
+			)
+		)
+		(symbol "LED_DUAL_red_green_0_1"
+			(rectangle
+				(start -2.54 5.08)
+				(end 2.54 -5.08)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 2.54) (xy -1.27 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -1.27) (xy -1.27 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -2.54) (xy -2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 4.064) (xy -0.508 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 4.318) (xy 0 4.064)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 3.556) (xy -0.508 4.318) (xy -0.508 4.064)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 -3.556) (xy -0.508 -4.318) (xy -0.508 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 3.81) (xy 0 4.572) (xy 0 4.318)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -3.81) (xy 0 -4.572) (xy 0 -4.064)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.27) (xy -1.27 2.54) (xy 1.27 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.27) (xy -1.27 -2.54) (xy 1.27 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 1.27 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 1.27 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "LED_DUAL_red_green_1_1"
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 2.54)
+				(name "4"
+					(effects
+						(font
+							(size 0.7874 0.7874)
+						)
+					)
+				)
+				(number "RK"
+					(effects
+						(font
+							(size 0.7874 0.7874)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 2.54)
+				(name "2"
+					(effects
+						(font
+							(size 0.7874 0.7874)
+						)
+					)
+				)
+				(number "GK"
+					(effects
+						(font
+							(size 0.7874 0.7874)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 2.54)
+				(name "3"
+					(effects
+						(font
+							(size 0.7874 0.7874)
+						)
+					)
+				)
+				(number "RA"
+					(effects
+						(font
+							(size 0.7874 0.7874)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 0.7874 0.7874)
+						)
+					)
+				)
+				(number "GA"
+					(effects
+						(font
+							(size 0.7874 0.7874)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "RobotProtos:RSMALL"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at -1.524 -0.508 90)
+			(effects
+				(font
+					(size 0.9906 0.9906)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "RSMALL"
+			(at -1.524 0.254 90)
+			(effects
+				(font
+					(size 0.9906 0.9906)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:1608_C"
+			(at -1.778 0 90)
+			(hide yes)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 1.524 0 0)
+			(hide yes)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "USD_per_1000" "0,024"
+			(at 4.064 2.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "USD_per_1" "0,08"
+			(at 6.604 5.08 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "ki_fp_filters" "R? SM0603 SM0805 R?-* SM1206"
+			(at 0 0 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "RSMALL_0_1"
+			(polyline
+				(pts
+					(xy -0.508 1.524) (xy 0 1.778) (xy 0 2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 -1.524) (xy 0 -1.778) (xy 0 -2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 -1.524) (xy 0.508 -1.016) (xy -0.508 -0.508) (xy 0.508 0) (xy -0.508 0.508) (xy 0.508 1.016)
+					(xy -0.508 1.524)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "RSMALL_1_1"
+			(pin passive line
+				(at 0 2.54 270)
+				(length 0.508)
+				(name ""
+					(effects
+						(font
+							(size 1.524 1.524)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.524 1.524)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -2.54 90)
+				(length 0.508)
+				(name ""
+					(effects
+						(font
+							(size 1.524 1.524)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.524 1.524)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	)
+	(symbol
+		(lib_id "RobotProtos:LED_DUAL_red_green")
+		(at 153.6700 48.2600 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "4ae6a8c8-21e8-5520-9abd-8ad5446bfe6d")
+		(property "Reference" "D15"
+			(at 159.2100 45.7200 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "USB"
+			(at 159.2100 50.8000 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "footprints:Duo_LED_1.6x0.8_Kingbright_APHB1608LZGKSURKC"
+			(at 153.6700 48.2600 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "RK" (uuid "ef0191f6-9c6c-5c14-a28d-f0a89df03993"))
+		(pin "GK" (uuid "95c0334e-e880-5f45-b78b-afce13463a27"))
+		(pin "RA" (uuid "5f8b6561-0055-5662-89c9-b2ba7f1bc94f"))
+		(pin "GA" (uuid "e83abe59-747e-5188-b225-76679fd14b82"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "D15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:LED_DUAL_red_green")
+		(at 153.6700 66.0400 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e4d3de15-24dd-5247-94e6-f12475cccaa0")
+		(property "Reference" "D16"
+			(at 159.2100 63.5000 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "USB"
+			(at 159.2100 68.5800 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "footprints:Duo_LED_1.6x0.8_Kingbright_APHB1608LZGKSURKC"
+			(at 153.6700 66.0400 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "RK" (uuid "146bb515-08fa-5181-b1de-26ea6fbe55c4"))
+		(pin "GK" (uuid "30e979a7-b616-5077-a0d1-470a32e32421"))
+		(pin "RA" (uuid "8505182e-61d0-566e-a1d1-2c381f50ee48"))
+		(pin "GA" (uuid "e9e627b8-91af-5c57-b400-8be931234bb5"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "D16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:LED_DUAL_red_green")
+		(at 153.6700 83.8200 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "559f4188-7855-50ff-bf39-3632810aacf3")
+		(property "Reference" "D17"
+			(at 159.2100 81.2800 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "USB"
+			(at 159.2100 86.3600 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "footprints:Duo_LED_1.6x0.8_Kingbright_APHB1608LZGKSURKC"
+			(at 153.6700 83.8200 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "RK" (uuid "a01c31f4-990f-5b54-9802-83d72c0a6171"))
+		(pin "GK" (uuid "a5c2b256-7af4-5c2f-b805-8a6e4d5b5b9c"))
+		(pin "RA" (uuid "e955529b-862e-5669-9cb5-b74495ed8dad"))
+		(pin "GA" (uuid "49b238f9-da85-546b-b38d-5ef304dcec1d"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "D17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:LED_DUAL_red_green")
+		(at 153.6700 101.6000 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "34716e23-fe8b-5ea5-aafd-2cf9a57e760a")
+		(property "Reference" "D18"
+			(at 159.2100 99.0600 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "USB"
+			(at 159.2100 104.1400 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "footprints:Duo_LED_1.6x0.8_Kingbright_APHB1608LZGKSURKC"
+			(at 153.6700 101.6000 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "RK" (uuid "340f1e30-b9f5-5ec0-806c-c0e67022d3f7"))
+		(pin "GK" (uuid "eeafe930-20a0-5b7f-9a21-32f4491f2cb1"))
+		(pin "RA" (uuid "4aab53c0-06ee-5627-a00e-77d3d3a91eeb"))
+		(pin "GA" (uuid "cf2211f9-30a4-528c-8ed1-91c603a0f6d5"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "D18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:LED_DUAL_red_green")
+		(at 153.6700 119.3800 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "902e8f05-d64b-5403-9b41-cff01e2be999")
+		(property "Reference" "D19"
+			(at 159.2100 116.8400 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "USB"
+			(at 159.2100 121.9200 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "footprints:Duo_LED_1.6x0.8_Kingbright_APHB1608LZGKSURKC"
+			(at 153.6700 119.3800 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "RK" (uuid "49c2a602-c9d4-5684-b0ed-bead1792fe4c"))
+		(pin "GK" (uuid "4fd03d44-a9c6-507c-ab46-9b9e8e065b1c"))
+		(pin "RA" (uuid "31f60f61-64b2-5dbe-af9c-bfa101769a9e"))
+		(pin "GA" (uuid "f4c0aa71-d83b-57e9-8f7f-a8d589109f13"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "D19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:LED_DUAL_red_green")
+		(at 153.6700 137.1600 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a28d67e9-a10a-5e4a-9d8d-31b6b5ce637b")
+		(property "Reference" "D20"
+			(at 159.2100 134.6200 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "USB"
+			(at 159.2100 139.7000 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "footprints:Duo_LED_1.6x0.8_Kingbright_APHB1608LZGKSURKC"
+			(at 153.6700 137.1600 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "RK" (uuid "4301ee30-e853-557f-8c3c-854526ffae00"))
+		(pin "GK" (uuid "62caeddb-0a46-5138-ab2b-9162cd039646"))
+		(pin "RA" (uuid "df0ebd39-c8e1-5ddd-8455-dd9aa091d9cb"))
+		(pin "GA" (uuid "d667d488-dc59-536d-a6d3-c64e97f41c55"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "D20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:LED_DUAL_red_green")
+		(at 153.6700 154.9400 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fba902f7-2983-5182-ae37-02f680533f0e")
+		(property "Reference" "D21"
+			(at 159.2100 152.4000 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "USB"
+			(at 159.2100 157.4800 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "footprints:Duo_LED_1.6x0.8_Kingbright_APHB1608LZGKSURKC"
+			(at 153.6700 154.9400 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "RK" (uuid "362410a0-465f-5b6c-950c-f647f7b0ebb8"))
+		(pin "GK" (uuid "2822011a-b7f2-5fa9-8d36-be801b5ba948"))
+		(pin "RA" (uuid "5c2aaf55-5cca-5e3d-a836-6de67f0d7540"))
+		(pin "GA" (uuid "0dcb8f93-4cb8-50e0-9154-f52c457ccf74"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "D21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:RSMALL")
+		(at 139.7000 99.0600 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0254989e-6156-54b2-8342-21257be1ecc6")
+		(property "Reference" "R10"
+			(at 134.6680 99.0600 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Value" "470"
+			(at 134.6680 104.1400 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Footprint" "footprints:R_1005_C"
+			(at 139.7000 99.0600 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Role" "filter"
+			(at 139.7000 99.0600 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "1baf53b1-7557-58c6-aa97-0022c3154401"))
+		(pin "2" (uuid "4835f380-2173-53ce-8655-d2ca35bb60dc"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "R10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:RSMALL")
+		(at 139.7000 116.8400 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f7877f4d-1f62-52bd-934c-5e7ce5593ccc")
+		(property "Reference" "R11"
+			(at 134.6680 116.8400 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Value" "470"
+			(at 134.6680 121.9200 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Footprint" "footprints:R_1005_C"
+			(at 139.7000 116.8400 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Role" "filter"
+			(at 139.7000 116.8400 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "3d6694dc-a3fb-5a2f-9187-a106fc6f6f7f"))
+		(pin "2" (uuid "ca9841d3-bacf-52bb-8f81-22df7bd1f336"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "R11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:RSMALL")
+		(at 139.7000 134.6200 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e46ebf06-429c-5c1a-b685-2f775c673ace")
+		(property "Reference" "R12"
+			(at 134.6680 134.6200 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Value" "470"
+			(at 134.6680 139.7000 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Footprint" "footprints:R_1005_C"
+			(at 139.7000 134.6200 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Role" "filter"
+			(at 139.7000 134.6200 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "62613159-ae0d-5622-9ce8-f1354326d0bd"))
+		(pin "2" (uuid "f44f8413-3030-5b9c-8151-ea98540b08ad"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "R12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:RSMALL")
+		(at 139.7000 152.4000 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "ff186528-208e-58a3-b882-0dab4db95c4e")
+		(property "Reference" "R13"
+			(at 134.6680 152.4000 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Value" "470"
+			(at 134.6680 157.4800 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Footprint" "footprints:R_1005_C"
+			(at 139.7000 152.4000 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Role" "filter"
+			(at 139.7000 152.4000 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "89b7ef92-db59-56d9-b6fe-58de6168fd98"))
+		(pin "2" (uuid "f35c3f6b-66e7-5dae-88fa-e45c63c95241"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "R13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:RSMALL")
+		(at 139.7000 45.7200 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a6cf5eca-7e7c-5c1c-8501-996f700ff371")
+		(property "Reference" "R7"
+			(at 139.7000 49.2280 90)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "470"
+			(at 134.6680 45.7200 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Footprint" "footprints:R_1005_C"
+			(at 139.7000 45.7200 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Role" "filter"
+			(at 139.7000 45.7200 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "3ffedd2e-f631-535f-8591-47251463536d"))
+		(pin "2" (uuid "8397a01a-9ae4-5a8a-9dc1-bb3dfb91651e"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "R7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:RSMALL")
+		(at 139.7000 63.5000 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "4614d771-c1dc-5496-b0f4-84c3970f3172")
+		(property "Reference" "R8"
+			(at 139.7000 67.0080 90)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "470"
+			(at 134.6680 63.5000 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Footprint" "footprints:R_1005_C"
+			(at 139.7000 63.5000 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Role" "filter"
+			(at 139.7000 63.5000 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "eda912e3-6ccc-5980-a358-d38813bc1162"))
+		(pin "2" (uuid "cd3b5882-a82a-5e50-93f1-b4317414153d"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "R8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RobotProtos:RSMALL")
+		(at 139.7000 81.2800 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a3c97408-f951-5bd9-9d5e-875bd795c51f")
+		(property "Reference" "R9"
+			(at 139.7000 84.7880 90)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "470"
+			(at 134.6680 81.2800 90)
+			(effects (font (size 1.27 1.27)) (justify right))
+		)
+		(property "Footprint" "footprints:R_1005_C"
+			(at 139.7000 81.2800 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Role" "filter"
+			(at 139.7000 81.2800 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "7f2ce5f5-9e80-5b10-9f11-0f532c97c6b9"))
+		(pin "2" (uuid "b7d9e336-ec43-50bd-bd64-6bb3a8f3a174"))
+		(instances
+			(project ""
+				(path "/36c2bc5d-cce7-5348-a812-c8607e6a2229"
+					(reference "R9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts (xy 142.2400 45.7200) (xy 142.2400 60.9600))
+		(stroke (width 0) (type default))
+		(uuid "d5cc3821-8bde-5e8f-a8e5-fb872bdeb9c7")
+	)
+	(wire
+		(pts (xy 142.2400 60.9600) (xy 158.7500 60.9600))
+		(stroke (width 0) (type default))
+		(uuid "d1cc3c8f-291c-5b1f-a991-95aa3b11c9f2")
+	)
+	(wire
+		(pts (xy 158.7500 60.9600) (xy 158.7500 50.8000))
+		(stroke (width 0) (type default))
+		(uuid "40fe480a-7896-55da-937f-540666ffee93")
+	)
+	(wire
+		(pts (xy 142.2400 63.5000) (xy 142.2400 78.7400))
+		(stroke (width 0) (type default))
+		(uuid "102c152c-c20f-5d01-a356-45a7248717c9")
+	)
+	(wire
+		(pts (xy 142.2400 78.7400) (xy 158.7500 78.7400))
+		(stroke (width 0) (type default))
+		(uuid "f6b49a21-a2da-5f21-bf7e-dd434f32a480")
+	)
+	(wire
+		(pts (xy 158.7500 78.7400) (xy 158.7500 68.5800))
+		(stroke (width 0) (type default))
+		(uuid "bcb3b984-bf35-5f5f-aca9-2220748f4482")
+	)
+	(wire
+		(pts (xy 142.2400 81.2800) (xy 142.2400 96.5200))
+		(stroke (width 0) (type default))
+		(uuid "db058b31-8470-55b2-bab4-d9bfed019fb6")
+	)
+	(wire
+		(pts (xy 142.2400 96.5200) (xy 158.7500 96.5200))
+		(stroke (width 0) (type default))
+		(uuid "a5c56e29-d85a-5dbb-864f-268b1baaecba")
+	)
+	(wire
+		(pts (xy 158.7500 96.5200) (xy 158.7500 86.3600))
+		(stroke (width 0) (type default))
+		(uuid "48e107fc-4afd-50d2-93a0-ca84692274bf")
+	)
+	(wire
+		(pts (xy 142.2400 99.0600) (xy 142.2400 114.3000))
+		(stroke (width 0) (type default))
+		(uuid "7f0bd4f7-4b48-5a83-ab55-2d738288bb3e")
+	)
+	(wire
+		(pts (xy 142.2400 114.3000) (xy 158.7500 114.3000))
+		(stroke (width 0) (type default))
+		(uuid "8ec5d9fa-4610-562f-aa63-a7e17b818554")
+	)
+	(wire
+		(pts (xy 158.7500 114.3000) (xy 158.7500 104.1400))
+		(stroke (width 0) (type default))
+		(uuid "3152b2c3-a8f7-566a-85d2-b3bb272c9f24")
+	)
+	(wire
+		(pts (xy 142.2400 116.8400) (xy 142.2400 132.0800))
+		(stroke (width 0) (type default))
+		(uuid "954e756c-6a16-5965-b813-08fb4b05100d")
+	)
+	(wire
+		(pts (xy 142.2400 132.0800) (xy 158.7500 132.0800))
+		(stroke (width 0) (type default))
+		(uuid "d8670621-88dc-5f98-bcee-89e8e23136e4")
+	)
+	(wire
+		(pts (xy 158.7500 132.0800) (xy 158.7500 121.9200))
+		(stroke (width 0) (type default))
+		(uuid "86a615fc-c13d-5478-b320-66d91df61e82")
+	)
+	(wire
+		(pts (xy 142.2400 134.6200) (xy 142.2400 149.8600))
+		(stroke (width 0) (type default))
+		(uuid "85391afc-9a18-53c9-8aa2-c4258970dc8e")
+	)
+	(wire
+		(pts (xy 142.2400 149.8600) (xy 158.7500 149.8600))
+		(stroke (width 0) (type default))
+		(uuid "c5f7de11-a205-5d07-8360-3cdeba2b345e")
+	)
+	(wire
+		(pts (xy 158.7500 149.8600) (xy 158.7500 139.7000))
+		(stroke (width 0) (type default))
+		(uuid "7e7a5fb9-d6a9-51cc-b94c-a750e38f96b3")
+	)
+	(wire
+		(pts (xy 142.2400 152.4000) (xy 142.2400 167.6400))
+		(stroke (width 0) (type default))
+		(uuid "4a97dfd1-2cf4-5831-9b68-8ea1d94e09bf")
+	)
+	(wire
+		(pts (xy 142.2400 167.6400) (xy 158.7500 167.6400))
+		(stroke (width 0) (type default))
+		(uuid "086e9734-ca1f-5b7b-a433-2f8b2645207b")
+	)
+	(wire
+		(pts (xy 158.7500 167.6400) (xy 158.7500 157.4800))
+		(stroke (width 0) (type default))
+		(uuid "9c57247c-6f16-5283-a2c8-cfa150582cb0")
+	)
+	(wire
+		(pts (xy 148.5900 45.7200) (xy 142.2400 45.7200))
+		(stroke (width 0) (type default))
+		(uuid "da580563-eba0-5119-ae67-e4332fb39e47")
+	)
+	(wire
+		(pts (xy 148.5900 63.5000) (xy 142.2400 63.5000))
+		(stroke (width 0) (type default))
+		(uuid "28050495-dfa0-5164-92be-9b7bf41d64af")
+	)
+	(wire
+		(pts (xy 148.5900 81.2800) (xy 142.2400 81.2800))
+		(stroke (width 0) (type default))
+		(uuid "55ce8d3f-b4a7-5821-8f52-6b2816256927")
+	)
+	(wire
+		(pts (xy 148.5900 99.0600) (xy 142.2400 99.0600))
+		(stroke (width 0) (type default))
+		(uuid "19563b57-c1a1-5fc0-8680-7be39e5ba933")
+	)
+	(wire
+		(pts (xy 148.5900 116.8400) (xy 142.2400 116.8400))
+		(stroke (width 0) (type default))
+		(uuid "30a76c99-2fc9-5a80-8150-86017ca96469")
+	)
+	(wire
+		(pts (xy 148.5900 134.6200) (xy 142.2400 134.6200))
+		(stroke (width 0) (type default))
+		(uuid "9dfbc457-0aec-54f3-af75-a6520eff7d41")
+	)
+	(wire
+		(pts (xy 148.5900 152.4000) (xy 142.2400 152.4000))
+		(stroke (width 0) (type default))
+		(uuid "4e3453e6-ce74-52a1-8802-1af47493b42b")
+	)
+	(label "LC"
+		(at 148.5900 50.8000 180)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "d09f0cf5-48a2-5a18-b1d8-aaacf1be0553")
+	)
+	(label "LC"
+		(at 158.7500 45.7200 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "37c35b18-bf4a-5e3f-a9b0-1088683d4f51")
+	)
+	(label "LC"
+		(at 148.5900 68.5800 180)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "9f2ce98c-3a3c-5634-a2e7-8a40403360d9")
+	)
+	(label "LC"
+		(at 158.7500 63.5000 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "2c149fe4-27ad-5b53-9bc6-7d8f6c85c475")
+	)
+	(label "LC"
+		(at 148.5900 86.3600 180)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "8a0ac099-bc0b-5999-9075-b81f62ca4d59")
+	)
+	(label "LC"
+		(at 158.7500 81.2800 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "3c6c3a67-52a0-570f-b56d-7e557dea38ac")
+	)
+	(label "LC"
+		(at 148.5900 104.1400 180)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "6a684ebc-2cfc-5834-ad2e-48be444d0b24")
+	)
+	(label "LC"
+		(at 158.7500 99.0600 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "870df0ab-5d72-5b18-a0e1-57f125a86ae0")
+	)
+	(label "LC"
+		(at 148.5900 121.9200 180)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "03b9e0f2-761a-5734-ac7d-736571700ae5")
+	)
+	(label "LC"
+		(at 158.7500 116.8400 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "f8e2d81a-86d8-5c84-9a49-f9e0b4a63014")
+	)
+	(label "LC"
+		(at 148.5900 139.7000 180)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "1af86a84-8e9d-5f07-ad3a-f6f4b3acd4b8")
+	)
+	(label "LC"
+		(at 158.7500 134.6200 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "4e0de375-786b-59f6-a0ee-a42890857c0d")
+	)
+	(label "LC"
+		(at 148.5900 157.4800 180)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "f960b93d-9ce0-5555-9be5-e6747869ef23")
+	)
+	(label "LC"
+		(at 158.7500 152.4000 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "d0319919-6bdd-5440-844e-f1cbb0554d9f")
+	)
+	(label "LED1"
+		(at 137.1600 45.7200 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "17cb6626-f79c-5744-8764-e8a0483520ed")
+	)
+	(label "LED2"
+		(at 137.1600 63.5000 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "ad4ca267-baa7-5a7f-9974-9545e851eb56")
+	)
+	(label "LED3"
+		(at 137.1600 81.2800 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "eb667466-99f9-52fe-9d89-a01a0b17db56")
+	)
+	(label "LED4"
+		(at 137.1600 99.0600 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "4ce37180-c7f4-5590-bab8-fa042397fc99")
+	)
+	(label "LED5"
+		(at 137.1600 116.8400 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "ae8728d4-f800-5fbd-813d-277396dbe826")
+	)
+	(label "LED6"
+		(at 137.1600 134.6200 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "82ff8a78-2ae4-5fa3-8b72-a354056b0d52")
+	)
+	(label "LED7"
+		(at 137.1600 152.4000 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "558807d0-eb64-5114-bf13-d7beb7bf950a")
+	)
+	(sheet_instances
+		(path "/" (page "1"))
+	)
+)

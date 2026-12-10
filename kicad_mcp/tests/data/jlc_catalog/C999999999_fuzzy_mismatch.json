@@ -1,0 +1,193 @@
+{
+  "code": 200,
+  "data": {
+    "componentPageInfo": {
+      "total": 41,
+      "list": [
+        {
+          "componentId": 1487189,
+          "componentLibraryType": "expand",
+          "stockCount": 0,
+          "componentTypeEn": "Through Hole Resistors",
+          "erpComponentName": "金属膜电阻 99.9kΩ ±1% 250mW",
+          "componentSource": "shop",
+          "lcscGoodsUrl": "https://www.lcsc.com/product-detail/through-hole-resistors_vishay-intertech-rn60c9992fb14_C1396897.html",
+          "componentPrices": [
+            {
+              "startNumber": 1,
+              "endNumber": 9,
+              "productPrice": 0.2008
+            },
+            {
+              "startNumber": 10,
+              "endNumber": 29,
+              "productPrice": 0.2008
+            },
+            {
+              "startNumber": 30,
+              "endNumber": 199,
+              "productPrice": 0.2008
+            },
+            {
+              "startNumber": 200,
+              "endNumber": 499,
+              "productPrice": 0.0777
+            },
+            {
+              "startNumber": 500,
+              "endNumber": 999,
+              "productPrice": 0.0749
+            },
+            {
+              "startNumber": 1000,
+              "endNumber": -1,
+              "productPrice": 0.0737
+            }
+          ],
+          "buyComponentPrices": [
+            {
+              "startNumber": 1000,
+              "endNumber": -1,
+              "productPrice": 0.0709
+            },
+            {
+              "startNumber": 200,
+              "endNumber": 499,
+              "productPrice": 0.0748
+            },
+            {
+              "startNumber": 10,
+              "endNumber": 29,
+              "productPrice": 0.1934
+            },
+            {
+              "startNumber": 30,
+              "endNumber": 199,
+              "productPrice": 0.1934
+            },
+            {
+              "startNumber": 1,
+              "endNumber": 9,
+              "productPrice": 0.1934
+            },
+            {
+              "startNumber": 500,
+              "endNumber": 999,
+              "productPrice": 0.0722
+            }
+          ],
+          "firstSortAccessId": "b97df1fd049743c0a0330513eac35a72",
+          "secondSortAccessId": "9ef82dc9906941e99c40ada887595824",
+          "canPresaleNumber": 0,
+          "componentProductType": 0,
+          "mergedComponentCode": null,
+          "urlSuffix": "VishayIntertech-RN60C9992FB14/C1396897",
+          "leastPatchNumber": 2,
+          "lossNumber": 0,
+          "isBuyComponent": "1",
+          "noBuyReason": null,
+          "componentAlternativesCode": null,
+          "replaceUrlSuffix": null,
+          "preferredComponentFlag": false,
+          "allowPostFlag": true,
+          "score": null,
+          "idleFlag": null,
+          "estimateDate": null,
+          "fullReelPrice": null,
+          "encapsulationNumber": 100,
+          "shopCostPrice": 0.0,
+          "preMinPurchaseNum": 45,
+          "minPurchaseNum": 45,
+          "initialPrice": 0.2008,
+          "componentCode": "C1396897",
+          "componentBrandEn": "Vishay Intertech",
+          "componentModelEn": "RN60C9992FB14",
+          "componentImageUrl": null,
+          "productBigImageAccessId": null,
+          "productBigImageAccessIdUrl": null,
+          "dataManualUrl": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2304140030_Vishay-Intertech-RN60C9992FB14_C1396897.pdf",
+          "dataManualFileAccessId": "8589007425991020545",
+          "dataManualFileAccessIdUrl": null,
+          "dataManualOfficialLink": "",
+          "componentName": "VISHAY RN60C9992FB14",
+          "minImage": null,
+          "minImageAccessId": null,
+          "minImageAccessIdUrl": null,
+          "imageList": null,
+          "manufacturerBlackFlag": null,
+          "componentNameEn": null,
+          "componentSpecificationEn": "Plugin,D3.7xL8.7mm",
+          "describe": "-65℃~+175℃ 250mW 99.9kΩ Metal Film Resistor ±1% ±50ppm/℃ 插件,D3.7xL8.7mm Through Hole Resistors",
+          "attributes": [
+            {
+              "attribute_name_en": "Resistance",
+              "attribute_value_name": "99.9kΩ"
+            },
+            {
+              "attribute_name_en": "Operating Temperature",
+              "attribute_value_name": "-65℃~+175℃"
+            },
+            {
+              "attribute_name_en": "Power(Watts)",
+              "attribute_value_name": "250mW"
+            },
+            {
+              "attribute_name_en": "Type",
+              "attribute_value_name": "Metal Film Resistor"
+            },
+            {
+              "attribute_name_en": "Tolerance",
+              "attribute_value_name": "±1%"
+            },
+            {
+              "attribute_name_en": "Temperature Coefficient",
+              "attribute_value_name": "±50ppm/℃"
+            }
+          ],
+          "rankScore": null,
+          "firstSortName": "Through Hole Resistors",
+          "secondSortName": "Resistors",
+          "componentBrandHigh": null,
+          "remarkHigh": null,
+          "componentModelHigh": "RN60<span class='lucene_highlight_class'>C999</span>2FB14",
+          "componentCodeHigh": null,
+          "componentSpecificationHigh": null,
+          "rohsFlag": 0,
+          "shopShowPriceFlag": true,
+          "shopShowForeignPriceFlag": true,
+          "shopRealPriceFlag": true,
+          "assemblyComponentFlag": false,
+          "rohsFileId": null,
+          "rohsUrl": null
+        }
+      ],
+      "pageNum": 1,
+      "pageSize": 1,
+      "size": 0,
+      "startRow": 0,
+      "endRow": 0,
+      "pages": 41,
+      "prePage": 0,
+      "nextPage": 0,
+      "isFirstPage": false,
+      "isLastPage": false,
+      "hasPreviousPage": false,
+      "hasNextPage": false,
+      "navigatePages": 0,
+      "navigatepageNums": null,
+      "navigateFirstPage": 0,
+      "navigateLastPage": 0
+    },
+    "sortAndCountVoList": null,
+    "presaleTypeList": [],
+    "brandList": [],
+    "basePart": null,
+    "preferredPart": null,
+    "economicPart": null,
+    "standardPart": null,
+    "dataSheetPart": null,
+    "photo": null,
+    "queryString": "C999999999"
+  },
+  "message": null
+}

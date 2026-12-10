@@ -1,0 +1,126 @@
+                                                                                                                                    ISO1540, ISO1541
+                                                                                          SLLSEB6F – JULY 2012 – REVISED DECEMBER 2022
+
+                              ISO154x Low-Power Bidirectional I2C Isolators
+
+1 Features                                                             3 Description
+•   Isolated bidirectional, I2C compatible,                            The ISO1540 and ISO1541 devices are low-power,
+    communication                                                      bidirectional isolators that are compatible with I2C
+•   Supports up to 1-MHz operation                                     interfaces. These devices have logic input and output
+•   3-V to 5.5-V supply range                                          buffers that are separated by Texas Instruments
+•   Open-drain outputs With 3.5-mA Side 1 and 35-                      Capacitive Isolation technology using a silicon dioxide
+    mA Side 2 sink current capability                                  (SiO2) barrier. When used with isolated power
+•   –40°C to +125°C operating temperature                              supplies, these devices block high voltages, isolate
+•   ±50-kV/µs transient immunity (Typical)                             grounds, and prevent noise currents from entering
+•   HBM ESD protection of 4 kV on all pins;                            the local ground and interfering with or damaging
+    8 kV on bus pins                                                   sensitive circuitry.
+•   Safety-related certifications:
+                                                                       This isolation technology provides for function,
+    – 4242-VPK isolation per DIN EN IEC 60747-17                       performance,     size,  and   power  consumption
+       (VDE 0884-17)                                                   advantages when compared to optocouplers. The
+    – 2500-VRMS isolation for 1 minute per UL 1577                     ISO1540 and ISO1541 devices enable a complete
+    – CSA approval per IEC 62368-1 end equipment                       isolated I2C interface to be implemented within a
+       standard                                                        small form factor.
+    – CQC basic insulation per GB4943.1-2011
+                                                                       The ISO1540 has two isolated bidirectional channels
+2 Applications                                                         for clock and data lines while the ISO1541 has a
+•   Isolated I2C buses                                                 bidirectional data and a unidirectional clock channel.
+•   SMBus and PMBus interfaces                                         The ISO1541 is useful in applications that have a
+•   Open-drain networks                                                single controller while the ISO1540 is suitable for
+•   Motor control systems                                              multi-controller applications. For applications where
+•   Battery management                                                 clock stretching by the target is possible, the ISO1540
+•   I2C level shifting                                                 device should be used.
+                                                                       Isolated bidirectional communication is accomplished
+                                                                       within these devices by offsetting the low-level output
+                                                                       voltage on side 1 to a value greater than the high-
+                                                                       level input voltage on side 1, thus preventing an
+                                                                       internal logic latch that otherwise would occur with
+                                                                       standard digital isolators.
+                                                                                            Device Information
+                                                                          PART NUMBER            PACKAGE                           BODY SIZE (NOM)
+                                                                       ISO1540
+                                                                                              SOIC (8)                           4.90 mm × 3.91 mm
+                                                                       ISO1541
+
+                                                                        VCC1                                                                    VCC2
+                                                                                                           Isolation Capacitor
+
+
+
+
+                                                                         SDA1                                                                   SDA2
+                                                                        or SCL1                                                                or SCL2
+
+
+
+                                                                         GND1
+                                                                                                                                                 GND2
+
+                                                                                   VREF
+
+
+                                                                                          Simplified Schematic
+
+
+
+
+     An IMPORTANT NOTICE at the end of this data sheet addresses availability, warranty, changes, use in safety-critical applications,
+     intellectual property matters and other important disclaimers. PRODUCTION DATA.
+ISO1540, ISO1541
+SLLSEB6F – JULY 2012 – REVISED DECEMBER 2022                                                                                                  www.ti.com
+
+6.6 Insulation Specifications
+                          PARAMETER                                              TEST CONDITIONS                                VALUE              UNIT
+    GENERAL
+    CLR          External clearance(1)                           Shortest terminal-to-terminal distance through air                >4               mm
+                                                                 Shortest terminal-to-terminal distance across the
+    CPG          External creepage(1)                                                                                              >4               mm
+                                                                 package surface
+    DTI          Distance through the insulation                 Minimum internal gap (internal clearance)                       0.014              mm
+    CTI          Comparative tracking index                      DIN EN 60112 (VDE 0303-11); IEC 60112                           >400                V
+                 Material group                                                                                                    II
+                                                                 Rated mains voltage ≤ 150 VRMS                                   I–IV
+                 Overvoltage category
+                                                                 Rated mains voltage ≤ 300 VRMS                                   I–III
+    DIN EN IEC 60747-17 (VDE 0884-17)(2)
+    VIORM        Maximum repetitive peak isolation voltage AC voltage (bipolar)                                                   566               VPK
+                                                                 VTEST = VIOTM
+    VIOTM        Maximum transient isolation voltage             t = 60 s (qualification)                                        4242               VPK
+                                                                 t = 1 s (100% production)
+                                                                 Method a: After I/O safety test subgroup 2/3, Vini =
+                                                                 VIOTM, tini = 60 s; Vpd(m) = 1.2 × VIORM = 680 VPK, tm            <5
+                                                                 = 10 s
+                                                                 Method a: After environmental tests subgroup 1,
+    qpd          Apparent charge(3)                              Vini = VIOTM, tini = 60 s; Vpd(m) = 1.6 × VIORM = 906             <5               pC
+                                                                 VPK, tm = 10 s
+                                                                 Method b1: At routine test (100% production) and
+                                                                 preconditioning (type test) Vini = VIOTM, tini = 1 s;             <5
+                                                                 Vpd(m) = 1.875 × VIORM = 1062 VPK, tm = 1 s
+    CIO          Barrier capacitance, input to output(4)         VIO = 0.4 sin (2πft), f = 1 MHz                                   ~1               pF
+                                                                 VIO = 500 V, TA = 25°C                                          >1012
+    RIO          Isolation resistance, input to output(4)        VIO = 500 V, 100°C ≤ TA ≤ 125°C                                 >1011               Ω
+                                                                 VIO = 500 V at TS = 150°C                                       >109
+                 Pollution degree                                                                                                  2
+                 Climatic category                                                                                             40/125/21
+    UL 1577
+                                                                 VTEST = VISO = 2500 VRMS, t = 60 s (qualification);
+    VISO         Withstand isolation voltage                     VTEST = 1.2 × VISO = 3000 VRMS, t = 1 s (100%                   2500              VRMS
+                                                                 production)
+
+(1)        Creepage and clearance requirements should be applied according to the specific equipment isolation standards of an application.
+           Care should be taken to maintain the creepage and clearance distance of a board design to ensure that the mounting pads of
+           the isolator on the printed-circuit board do not reduce this distance. Creepage and clearance on a printed-circuit board become
+           equal in certain cases. Techniques such as inserting grooves and/or ribs on a printed circuit board are used to help increase these
+           specifications.
+(2)        This coupler is suitable for basic electrical insulation only within the maximum operating ratings. Compliance with the safety ratings
+           shall be ensured by means of suitable protective circuits.
+(3)        Apparent charge is electrical discharge caused by a partial discharge (pd).
+(4)        All pins on each side of the barrier tied together creating a two-terminal device
+
+
+
+
+8           Submit Document Feedback                                                                           Copyright © 2022 Texas Instruments Incorporated
+
+                                                            Product Folder Links: ISO1540 ISO1541
+

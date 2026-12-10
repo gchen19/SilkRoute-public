@@ -1,0 +1,289 @@
+{
+  "_comment": "Cached DigiKey Product Search V4 keyword response (shape per digikey._parse_part_listings). Query: 'LDO linear voltage regulator 3.3V SOT-23-5'. Values are realistic but cached/frozen for offline triage tests (#89).",
+  "ProductsCount": 7,
+  "ExactMatches": [],
+  "Products": [
+    {
+      "ManufacturerProductNumber": "TLV75533PDBVR",
+      "Manufacturer": {"Name": "Texas Instruments"},
+      "UnitPrice": 0.31,
+      "QuantityAvailable": 54321,
+      "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+      "PhotoUrl": "https://example.com/tlv75533.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TLV75533PDBVR/9685900",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG LINEAR 3.3V 500MA SOT23-5",
+        "DetailedDescription": "Linear Voltage Regulator IC Positive Fixed 1 Output 500mA SOT-23-5"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - Linear"},
+      "Series": {"Name": "TLV755P"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Fixed"},
+        {"ParameterText": "Number of Regulators", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "5.5V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "3.3V"},
+        {"ParameterText": "Voltage Dropout (Max)", "ValueText": "0.225V @ 500mA"},
+        {"ParameterText": "Current - Output", "ValueText": "500mA"},
+        {"ParameterText": "Current - Quiescent (Iq)", "ValueText": "25µA"},
+        {"ParameterText": "PSRR", "ValueText": "60dB (1kHz)"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SOT-23-5 Thin, TSOT-23-5"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-23-5 (DBV)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "296-TLV75533PDBVRCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.31},
+            {"BreakQuantity": 100, "UnitPrice": 0.155},
+            {"BreakQuantity": 3000, "UnitPrice": 0.0645}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "AP2112K-3.3TRG1",
+      "Manufacturer": {"Name": "Diodes Incorporated"},
+      "UnitPrice": 0.13,
+      "QuantityAvailable": 81250,
+      "DatasheetUrl": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+      "PhotoUrl": "https://example.com/ap2112.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/diodes-incorporated/AP2112K-3.3TRG1/4470746",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG LINEAR 3.3V 600MA SOT25",
+        "DetailedDescription": "Linear Voltage Regulator IC Positive Fixed 1 Output 600mA SOT-25"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - Linear"},
+      "Series": {"Name": "AP2112"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Fixed"},
+        {"ParameterText": "Number of Regulators", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "6V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "3.3V"},
+        {"ParameterText": "Voltage Dropout (Max)", "ValueText": "0.25V @ 600mA"},
+        {"ParameterText": "Current - Output", "ValueText": "600mA"},
+        {"ParameterText": "Current - Quiescent (Iq)", "ValueText": "55µA"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 85°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SC-74A, SOT-753"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-25"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "AP2112K-3.3TRG1DICT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.13},
+            {"BreakQuantity": 100, "UnitPrice": 0.076}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "RT9080-33GJ5",
+      "Manufacturer": {"Name": "Richtek USA Inc."},
+      "UnitPrice": 0.10,
+      "QuantityAvailable": 12040,
+      "DatasheetUrl": "https://www.richtek.com/assets/product_file/RT9080/DS9080-02.pdf",
+      "PhotoUrl": "https://example.com/rt9080.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/richtek-usa-inc/RT9080-33GJ5/12157849",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG LINEAR 3.3V 600MA SOT23-5",
+        "DetailedDescription": "Linear Voltage Regulator IC Positive Fixed 1 Output 600mA SOT-23-5"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - Linear"},
+      "Series": {"Name": "RT9080"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Fixed"},
+        {"ParameterText": "Number of Regulators", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "5.5V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "3.3V"},
+        {"ParameterText": "Voltage Dropout (Max)", "ValueText": "0.32V @ 600mA"},
+        {"ParameterText": "Current - Output", "ValueText": "600mA"},
+        {"ParameterText": "Current - Quiescent (Iq)", "ValueText": "2.2µA"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SOT-23-5"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-23-5 (SOT-25)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "1028-RT9080-33GJ5CT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.10},
+            {"BreakQuantity": 100, "UnitPrice": 0.058}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "XC6210B332MR-G",
+      "Manufacturer": {"Name": "Torex Semiconductor Ltd"},
+      "UnitPrice": 0.45,
+      "QuantityAvailable": 9013,
+      "DatasheetUrl": "https://www.torexsemi.com/file/xc6210/XC6210.pdf",
+      "PhotoUrl": "https://example.com/xc6210.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/torex-semiconductor-ltd/XC6210B332MR-G/2138187",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG LINEAR 3.3V 700MA SOT25",
+        "DetailedDescription": "Linear Voltage Regulator IC Positive Fixed 1 Output 700mA SOT-25"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - Linear"},
+      "Series": {"Name": "XC6210"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Fixed"},
+        {"ParameterText": "Number of Regulators", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "6V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "3.3V"},
+        {"ParameterText": "Voltage Dropout (Max)", "ValueText": "-"},
+        {"ParameterText": "Current - Output", "ValueText": "700mA"},
+        {"ParameterText": "Current - Quiescent (Iq)", "ValueText": "35µA"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 85°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SC-74A, SOT-753"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-25"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "893-XC6210B332MR-GCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.45},
+            {"BreakQuantity": 100, "UnitPrice": 0.27}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "MCP1700T-3302E/TT",
+      "Manufacturer": {"Name": "Microchip Technology"},
+      "UnitPrice": 0.39,
+      "QuantityAvailable": 60214,
+      "DatasheetUrl": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700.pdf",
+      "PhotoUrl": "https://example.com/mcp1700.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/microchip-technology/MCP1700T-3302E-TT/652674",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG LINEAR 3.3V 250MA SOT23-3",
+        "DetailedDescription": "Linear Voltage Regulator IC Positive Fixed 1 Output 250mA SOT-23-3"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - Linear"},
+      "Series": {"Name": "MCP1700"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Fixed"},
+        {"ParameterText": "Number of Regulators", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "6V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "3.3V"},
+        {"ParameterText": "Voltage Dropout (Max)", "ValueText": "0.178V @ 250mA"},
+        {"ParameterText": "Current - Output", "ValueText": "250mA"},
+        {"ParameterText": "Current - Quiescent (Iq)", "ValueText": "1.6µA"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SOT-23-3"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-23-3"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "MCP1700T3302ETTCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.39},
+            {"BreakQuantity": 100, "UnitPrice": 0.24}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "LD1117S33CTR",
+      "Manufacturer": {"Name": "STMicroelectronics"},
+      "UnitPrice": 0.42,
+      "QuantityAvailable": 40188,
+      "DatasheetUrl": "https://www.st.com/resource/en/datasheet/ld1117.pdf",
+      "PhotoUrl": "https://example.com/ld1117.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/stmicroelectronics/LD1117S33CTR/586012",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG LINEAR 3.3V 800MA SOT223",
+        "DetailedDescription": "Linear Voltage Regulator IC Positive Fixed 1 Output 800mA SOT-223"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - Linear"},
+      "Series": {"Name": "LD1117"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Fixed"},
+        {"ParameterText": "Number of Regulators", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "15V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "3.3V"},
+        {"ParameterText": "Voltage Dropout (Max)", "ValueText": "1.1V @ 800mA"},
+        {"ParameterText": "Current - Output", "ValueText": "800mA"},
+        {"ParameterText": "Current - Quiescent (Iq)", "ValueText": "5mA"},
+        {"ParameterText": "Operating Temperature", "ValueText": "0°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SOT-223"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-223"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "497-1235-1-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.42},
+            {"BreakQuantity": 100, "UnitPrice": 0.252}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "TLV75533PDBVT",
+      "Manufacturer": {"Name": "Texas Instruments"},
+      "UnitPrice": 0.33,
+      "QuantityAvailable": 0,
+      "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+      "PhotoUrl": "https://example.com/tlv75533t.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TLV75533PDBVT/9685901",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG LINEAR 3.3V 500MA SOT23-5",
+        "DetailedDescription": "Linear Voltage Regulator IC Positive Fixed 1 Output 500mA SOT-23-5"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - Linear"},
+      "Series": {"Name": "TLV755P"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Fixed"},
+        {"ParameterText": "Number of Regulators", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "5.5V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "3.3V"},
+        {"ParameterText": "Voltage Dropout (Max)", "ValueText": "0.225V @ 500mA"},
+        {"ParameterText": "Current - Output", "ValueText": "500mA"},
+        {"ParameterText": "Current - Quiescent (Iq)", "ValueText": "25µA"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SOT-23-5 Thin, TSOT-23-5"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-23-5 (DBV)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "296-TLV75533PDBVTCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.33},
+            {"BreakQuantity": 100, "UnitPrice": 0.165}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+ "project": "kicad_demos/stickhub/StickHub.kicad_pro",
+ "sheet_file": "kicad_demos/stickhub/StickHub.kicad_sch",
+ "sheet_name": "/",
+ "instance_path": "/",
+ "carve": "blk1",
+ "refs": [
+  "C10",
+  "C11",
+  "C12",
+  "C13",
+  "C5",
+  "C6",
+  "C7",
+  "C8",
+  "C9"
+ ],
+ "gap_mm": 20.0,
+ "missing_symbols": [],
+ "spec_sha256": "c381b9b7454fb3936af68c68943e4054d9aeed463e7738bf802236a87651a4c2"
+}

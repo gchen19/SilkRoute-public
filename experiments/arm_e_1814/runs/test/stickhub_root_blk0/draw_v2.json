@@ -1,0 +1,17 @@
+{"roles": {"C1": "filter", "C2": "filter", "C3": "filter", "C4": "filter"},
+ "draw": [
+  {"place": "J1", "relative_to": "U1", "side": "left", "gap_mm": 38.1, "align": "pin:U1.29=J1.2"},
+  {"place": "JP1", "relative_to": "J1", "side": "right", "gap_mm": 5.08, "align": "pin:J1.1=JP1.1"},
+  {"place": "J9", "relative_to": "J1", "side": "below", "gap_mm": 5.08, "rotation": 90},
+  {"place": "Y1", "relative_to": "U1", "side": "left", "gap_mm": 7.62, "rotation": 270, "align": "pin:U1.22=Y1.1"},
+  {"anchor": "J1.3", "chain": [{"gap_mm": 5.08}, {"shunt_down": "D23"}, {"gap_mm": 2.54}, {"label": true}]},
+  {"anchor": "J1.2", "chain": [{"gap_mm": 17.78}, {"shunt_down": "D22"}, {"to": "U1.29"}]},
+  {"anchor": "U1.8", "override": true, "chain": [{"gap_mm": 25.4}, {"shunt_down": "C1"}]},
+  {"anchor": "U1.41", "override": true, "chain": [{"gap_mm": 5.08}, {"shunt_down": "C2"}, {"gap_mm": 7.62}, {"shunt_down": "R2"}, {"shunt_up": "R1"}]},
+  {"anchor": "U1.9", "override": true, "chain": [{"gap_mm": 15.24}, {"shunt_down": "C3"}]},
+  {"anchor": "U1.43", "chain": [{"gap_mm": 12.7}, {"shunt_up": "R5"}]},
+  {"anchor": "U1.45", "chain": [{"gap_mm": 22.86}, {"shunt_up": "R4"}]},
+  {"anchor": "U1.40", "chain": [{"gap_mm": 33.02}, {"shunt_up": "R3"}]},
+  {"anchor": "U1.25", "override": true, "chain": [{"gap_mm": 12.7}, {"shunt_down": "C4"}]},
+  {"anchor": "U1.27", "chain": [{"gap_mm": 5.08}, {"shunt_down": "R6"}]}
+ ]}

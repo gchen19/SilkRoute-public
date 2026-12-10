@@ -1,0 +1,274 @@
+{
+  "_comment": "Cached DigiKey Product Search V4 keyword response (shape per digikey._parse_part_listings). Query: 'buck switching regulator step-down 24V 2A'. Values are realistic but cached/frozen for offline triage tests (#89).",
+  "ProductsCount": 6,
+  "ExactMatches": [],
+  "Products": [
+    {
+      "ManufacturerProductNumber": "LMR33630ARNXR",
+      "Manufacturer": {"Name": "Texas Instruments"},
+      "UnitPrice": 0.85,
+      "QuantityAvailable": 25310,
+      "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/lmr33630.pdf",
+      "PhotoUrl": "https://example.com/lmr33630.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/LMR33630ARNXR/9977831",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG BUCK ADJ 3A 12VQFN",
+        "DetailedDescription": "Buck Switching Regulator IC Positive Adjustable 1V 1 Output 3A 12-VQFN (3x2)"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - DC DC Switching Regulators"},
+      "Series": {"Name": "LMR33630"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Function", "ValueText": "Step-Down"},
+        {"ParameterText": "Topology", "ValueText": "Buck"},
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Adjustable"},
+        {"ParameterText": "Number of Outputs", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Min)", "ValueText": "3.8V"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "36V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "1V"},
+        {"ParameterText": "Voltage - Output (Max)", "ValueText": "24V"},
+        {"ParameterText": "Current - Output", "ValueText": "3A"},
+        {"ParameterText": "Frequency - Switching", "ValueText": "1.4MHz"},
+        {"ParameterText": "FET - Integrated", "ValueText": "Yes"},
+        {"ParameterText": "Synchronous Rectifier", "ValueText": "Yes"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "12-WFQFN"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "12-VQFN (3x2)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "296-LMR33630ARNXRCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.85},
+            {"BreakQuantity": 100, "UnitPrice": 0.52}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "TPS54202DDCR",
+      "Manufacturer": {"Name": "Texas Instruments"},
+      "UnitPrice": 0.34,
+      "QuantityAvailable": 61077,
+      "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/tps54202.pdf",
+      "PhotoUrl": "https://example.com/tps54202.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TPS54202DDCR/6212998",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG BUCK ADJ 2A SOT23-6",
+        "DetailedDescription": "Buck Switching Regulator IC Positive Adjustable 0.596V 1 Output 2A SOT-23-6 Thin"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - DC DC Switching Regulators"},
+      "Series": {"Name": "TPS54202"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Function", "ValueText": "Step-Down"},
+        {"ParameterText": "Topology", "ValueText": "Buck"},
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Adjustable"},
+        {"ParameterText": "Number of Outputs", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Min)", "ValueText": "4.5V"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "28V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "0.596V"},
+        {"ParameterText": "Voltage - Output (Max)", "ValueText": "17V"},
+        {"ParameterText": "Current - Output", "ValueText": "2A"},
+        {"ParameterText": "Frequency - Switching", "ValueText": "500kHz"},
+        {"ParameterText": "FET - Integrated", "ValueText": "Yes"},
+        {"ParameterText": "Synchronous Rectifier", "ValueText": "Yes"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SOT-23-6 Thin, TSOT-23-6"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-23-6 (DDC)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "296-TPS54202DDCRCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.34},
+            {"BreakQuantity": 100, "UnitPrice": 0.19}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "MP9943GQ-Z",
+      "Manufacturer": {"Name": "Monolithic Power Systems Inc."},
+      "UnitPrice": 0.60,
+      "QuantityAvailable": 15400,
+      "DatasheetUrl": "https://www.monolithicpower.com/pub/media/document/MP9943_r1.01.pdf",
+      "PhotoUrl": "https://example.com/mp9943.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/monolithic-power-systems-inc/MP9943GQ-Z/6823268",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG BUCK ADJ 3A 10QFN",
+        "DetailedDescription": "Buck Switching Regulator IC Positive Adjustable 0.8V 1 Output 3A 10-QFN (3x3)"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - DC DC Switching Regulators"},
+      "Series": {"Name": "MP9943"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Function", "ValueText": "Step-Down"},
+        {"ParameterText": "Topology", "ValueText": "Buck"},
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Adjustable"},
+        {"ParameterText": "Number of Outputs", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Min)", "ValueText": "4V"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "36V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "0.8V"},
+        {"ParameterText": "Voltage - Output (Max)", "ValueText": "32V"},
+        {"ParameterText": "Current - Output", "ValueText": "3A"},
+        {"ParameterText": "Frequency - Switching", "ValueText": "410kHz"},
+        {"ParameterText": "Synchronous Rectifier", "ValueText": "Yes"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "10-WFDFN Exposed Pad"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "10-QFN (3x3)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "1589-MP9943GQ-ZCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.60},
+            {"BreakQuantity": 100, "UnitPrice": 0.41}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "TPS562200DDCR",
+      "Manufacturer": {"Name": "Texas Instruments"},
+      "UnitPrice": 0.29,
+      "QuantityAvailable": 88420,
+      "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/tps562200.pdf",
+      "PhotoUrl": "https://example.com/tps562200.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TPS562200DDCR/5445335",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG BUCK ADJ 2A SOT23-6",
+        "DetailedDescription": "Buck Switching Regulator IC Positive Adjustable 0.76V 1 Output 2A SOT-23-6 Thin"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - DC DC Switching Regulators"},
+      "Series": {"Name": "TPS562200"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Function", "ValueText": "Step-Down"},
+        {"ParameterText": "Topology", "ValueText": "Buck"},
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Adjustable"},
+        {"ParameterText": "Number of Outputs", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Min)", "ValueText": "4.5V"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "17V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "0.76V"},
+        {"ParameterText": "Voltage - Output (Max)", "ValueText": "7V"},
+        {"ParameterText": "Current - Output", "ValueText": "2A"},
+        {"ParameterText": "Frequency - Switching", "ValueText": "650kHz"},
+        {"ParameterText": "FET - Integrated", "ValueText": "Yes"},
+        {"ParameterText": "Synchronous Rectifier", "ValueText": "Yes"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "SOT-23-6 Thin, TSOT-23-6"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "SOT-23-6 (DDC)"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "296-TPS562200DDCRCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.29},
+            {"BreakQuantity": 100, "UnitPrice": 0.16}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "TPS54331DR",
+      "Manufacturer": {"Name": "Texas Instruments"},
+      "UnitPrice": 0.92,
+      "QuantityAvailable": 33150,
+      "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/tps54331.pdf",
+      "PhotoUrl": "https://example.com/tps54331.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TPS54331DR/1849705",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG BUCK ADJ 3A 8SOIC",
+        "DetailedDescription": "Buck Switching Regulator IC Positive Adjustable 0.8V 1 Output 3A 8-SOIC"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - DC DC Switching Regulators"},
+      "Series": {"Name": "TPS54331"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Function", "ValueText": "Step-Down"},
+        {"ParameterText": "Topology", "ValueText": "Buck"},
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Adjustable"},
+        {"ParameterText": "Number of Outputs", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Min)", "ValueText": "3.5V"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "28V"},
+        {"ParameterText": "Voltage - Output (Min/Fixed)", "ValueText": "0.8V"},
+        {"ParameterText": "Voltage - Output (Max)", "ValueText": "25V"},
+        {"ParameterText": "Current - Output", "ValueText": "3A"},
+        {"ParameterText": "Frequency - Switching", "ValueText": "570kHz"},
+        {"ParameterText": "FET - Integrated", "ValueText": "Yes"},
+        {"ParameterText": "Synchronous Rectifier", "ValueText": "No"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 150°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "8-SOIC (0.154\", 3.90mm Width)"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "8-SOIC"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "296-TPS54331DRCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 0.92},
+            {"BreakQuantity": 100, "UnitPrice": 0.55}
+          ]
+        }
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "LM25085MYE/NOPB",
+      "Manufacturer": {"Name": "Texas Instruments"},
+      "UnitPrice": 1.85,
+      "QuantityAvailable": 5120,
+      "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/lm25085.pdf",
+      "PhotoUrl": "https://example.com/lm25085.jpg",
+      "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/LM25085MYE-NOPB/2075557",
+      "ProductStatus": {"Id": 0, "Status": "Active"},
+      "Description": {
+        "ProductDescription": "IC REG CTRLR BUCK 8VSSOP",
+        "DetailedDescription": "Buck Regulator Positive Output Step-Down DC-DC Controller IC 8-VSSOP"
+      },
+      "Category": {"Name": "PMIC - Voltage Regulators - DC DC Switching Controllers"},
+      "Series": {"Name": "LM25085"},
+      "Classifications": {"RohsStatus": "ROHS3 Compliant", "ReachStatus": "REACH Unaffected"},
+      "Parameters": [
+        {"ParameterText": "Function", "ValueText": "Step-Down"},
+        {"ParameterText": "Topology", "ValueText": "Buck"},
+        {"ParameterText": "Output Configuration", "ValueText": "Positive"},
+        {"ParameterText": "Output Type", "ValueText": "Adjustable"},
+        {"ParameterText": "Number of Outputs", "ValueText": "1"},
+        {"ParameterText": "Voltage - Input (Min)", "ValueText": "4.5V"},
+        {"ParameterText": "Voltage - Input (Max)", "ValueText": "42V"},
+        {"ParameterText": "Current - Output", "ValueText": "13A"},
+        {"ParameterText": "Frequency - Switching", "ValueText": "50kHz ~ 1MHz"},
+        {"ParameterText": "FET - Integrated", "ValueText": "No"},
+        {"ParameterText": "Synchronous Rectifier", "ValueText": "No"},
+        {"ParameterText": "Operating Temperature", "ValueText": "-40°C ~ 125°C"},
+        {"ParameterText": "Mounting Type", "ValueText": "Surface Mount"},
+        {"ParameterText": "Package / Case", "ValueText": "8-VSSOP"},
+        {"ParameterText": "Supplier Device Package", "ValueText": "8-VSSOP"}
+      ],
+      "ProductVariations": [
+        {
+          "DigiKeyProductNumber": "LM25085MYE/NOPBCT-ND",
+          "StandardPricing": [
+            {"BreakQuantity": 1, "UnitPrice": 1.85},
+            {"BreakQuantity": 100, "UnitPrice": 1.21}
+          ]
+        }
+      ]
+    }
+  ]
+}

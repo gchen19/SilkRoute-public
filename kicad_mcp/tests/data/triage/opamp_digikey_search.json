@@ -1,0 +1,1474 @@
+{
+ "_comment": "Live-captured DigiKey Product Search V4 keyword responses, 2026-07-11 (queries: 'rail-to-rail op amp' Limit 10 + 'OPA2333' Limit 5), merged + sanitized for offline triage tests (#89): account/marketplace/shipping fields stripped, product set subsetted; Parameters and ProductVariations.MinimumOrderQuantity are verbatim from the live API.",
+ "ProductsCount": 7,
+ "ExactMatches": [],
+ "Products": [
+  {
+   "ManufacturerProductNumber": "MCP6006UT-E/OT",
+   "Manufacturer": {
+    "Name": "Microchip Technology"
+   },
+   "UnitPrice": 0.2,
+   "QuantityAvailable": 28316,
+   "DatasheetUrl": "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP6006-6R-6U-7-9-Data-Sheet-20006411B.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/microchip-technology/MCP6006UT-E-OT/13985884",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC OPAMP GP 1 CIRCUIT SOT23-5",
+    "DetailedDescription": "Standard (General Purpose) Amplifier 1 Circuit Rail-to-Rail SOT-23-5"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 161,
+     "ParameterText": "Amplifier Type",
+     "ParameterType": "String",
+     "ValueId": "863824",
+     "ValueText": "Standard (General Purpose)"
+    },
+    {
+     "ParameterId": 2094,
+     "ParameterText": "Number of Circuits",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 41,
+     "ParameterText": "Output Type",
+     "ParameterType": "String",
+     "ValueId": "392450",
+     "ValueText": "Rail-to-Rail"
+    },
+    {
+     "ParameterId": 511,
+     "ParameterText": "Slew Rate",
+     "ParameterType": "String",
+     "ValueId": "63041",
+     "ValueText": "1.9V/\u00b5s"
+    },
+    {
+     "ParameterId": 658,
+     "ParameterText": "Gain Bandwidth Product",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1 MHz",
+     "ValueText": "1 MHz"
+    },
+    {
+     "ParameterId": 974,
+     "ParameterText": "Current - Input Bias",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1 pA",
+     "ValueText": "1 pA"
+    },
+    {
+     "ParameterId": 975,
+     "ParameterText": "Voltage - Input Offset",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1.6 mV",
+     "ValueText": "1.6 mV"
+    },
+    {
+     "ParameterId": 449,
+     "ParameterText": "Current - Supply",
+     "ParameterType": "String",
+     "ValueId": "236150",
+     "ValueText": "50\u00b5A"
+    },
+    {
+     "ParameterId": 2115,
+     "ParameterText": "Current - Output / Channel",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "30 mA",
+     "ValueText": "30 mA"
+    },
+    {
+     "ParameterId": 2609,
+     "ParameterText": "Voltage - Supply Span (Min)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1.8 V",
+     "ValueText": "1.8 V"
+    },
+    {
+     "ParameterId": 2610,
+     "ParameterText": "Voltage - Supply Span (Max)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "5.5 V",
+     "ValueText": "5.5 V"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212479",
+     "ValueText": "-40\u00b0C ~ 125\u00b0C (TA)"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "400230",
+     "ValueText": "SC-74A, SOT-753"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "405420",
+     "ValueText": "SOT-23-5"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "150-MCP6006UT-E/OTTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 3000,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 3000,
+       "UnitPrice": 0.15
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "150-MCP6006UT-E/OTCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.2
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.17
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 0.1683
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "150-MCP6006UT-E/OTDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.2
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.17
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 0.1683
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "MCP6007T-E/MS",
+   "Manufacturer": {
+    "Name": "Microchip Technology"
+   },
+   "UnitPrice": 0.26,
+   "QuantityAvailable": 26288,
+   "DatasheetUrl": "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP6476-6R-6U-7-9-Data-Sheet-20006419B.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/microchip-technology/MCP6007T-E-MS/12807481",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC OPAMP GP 2 CIRCUIT 8MSOP",
+    "DetailedDescription": "Standard (General Purpose) Amplifier 2 Circuit Rail-to-Rail 8-MSOP"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 161,
+     "ParameterText": "Amplifier Type",
+     "ParameterType": "String",
+     "ValueId": "863824",
+     "ValueText": "Standard (General Purpose)"
+    },
+    {
+     "ParameterId": 2094,
+     "ParameterText": "Number of Circuits",
+     "ParameterType": "Double",
+     "ValueId": "2",
+     "ValueText": "2"
+    },
+    {
+     "ParameterId": 41,
+     "ParameterText": "Output Type",
+     "ParameterType": "String",
+     "ValueId": "392450",
+     "ValueText": "Rail-to-Rail"
+    },
+    {
+     "ParameterId": 511,
+     "ParameterText": "Slew Rate",
+     "ParameterType": "String",
+     "ValueId": "63041",
+     "ValueText": "1.9V/\u00b5s"
+    },
+    {
+     "ParameterId": 658,
+     "ParameterText": "Gain Bandwidth Product",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1 MHz",
+     "ValueText": "1 MHz"
+    },
+    {
+     "ParameterId": 975,
+     "ParameterText": "Voltage - Input Offset",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1.6 mV",
+     "ValueText": "1.6 mV"
+    },
+    {
+     "ParameterId": 449,
+     "ParameterText": "Current - Supply",
+     "ParameterType": "String",
+     "ValueId": "236150",
+     "ValueText": "50\u00b5A"
+    },
+    {
+     "ParameterId": 2609,
+     "ParameterText": "Voltage - Supply Span (Min)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1.8 V",
+     "ValueText": "1.8 V"
+    },
+    {
+     "ParameterId": 2610,
+     "ParameterText": "Voltage - Supply Span (Max)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "5.5 V",
+     "ValueText": "5.5 V"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212478",
+     "ValueText": "-40\u00b0C ~ 125\u00b0C"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "295061",
+     "ValueText": "8-TSSOP, 8-MSOP (0.118\", 3.00mm Width)"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "294620",
+     "ValueText": "8-MSOP"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "150-MCP6007T-E/MSTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 2500,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 2500,
+       "UnitPrice": 0.19
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "150-MCP6007T-E/MSCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.26
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.2144
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "150-MCP6007T-E/MSDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.26
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.2144
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "LMV358AIDR",
+   "Manufacturer": {
+    "Name": "Texas Instruments"
+   },
+   "UnitPrice": 0.27,
+   "QuantityAvailable": 41775,
+   "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/lmv358a.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/LMV358AIDR/8037991",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC OPAMP GP 2 CIRCUIT 8SOIC",
+    "DetailedDescription": "Standard (General Purpose) Amplifier 2 Circuit Rail-to-Rail 8-SOIC"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "LMV\u00ae"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 161,
+     "ParameterText": "Amplifier Type",
+     "ParameterType": "String",
+     "ValueId": "863824",
+     "ValueText": "Standard (General Purpose)"
+    },
+    {
+     "ParameterId": 2094,
+     "ParameterText": "Number of Circuits",
+     "ParameterType": "Double",
+     "ValueId": "2",
+     "ValueText": "2"
+    },
+    {
+     "ParameterId": 41,
+     "ParameterText": "Output Type",
+     "ParameterType": "String",
+     "ValueId": "392450",
+     "ValueText": "Rail-to-Rail"
+    },
+    {
+     "ParameterId": 511,
+     "ParameterText": "Slew Rate",
+     "ParameterType": "String",
+     "ValueId": "59615",
+     "ValueText": "1.7V/\u00b5s"
+    },
+    {
+     "ParameterId": 658,
+     "ParameterText": "Gain Bandwidth Product",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1 MHz",
+     "ValueText": "1 MHz"
+    },
+    {
+     "ParameterId": 974,
+     "ParameterText": "Current - Input Bias",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "10 pA",
+     "ValueText": "10 pA"
+    },
+    {
+     "ParameterId": 975,
+     "ParameterText": "Voltage - Input Offset",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1 mV",
+     "ValueText": "1 mV"
+    },
+    {
+     "ParameterId": 449,
+     "ParameterText": "Current - Supply",
+     "ParameterType": "String",
+     "ValueId": "483815",
+     "ValueText": "70\u00b5A (x2 Channels)"
+    },
+    {
+     "ParameterId": 2115,
+     "ParameterText": "Current - Output / Channel",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "40 mA",
+     "ValueText": "40 mA"
+    },
+    {
+     "ParameterId": 2609,
+     "ParameterText": "Voltage - Supply Span (Min)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "2.5 V",
+     "ValueText": "2.5 V"
+    },
+    {
+     "ParameterId": 2610,
+     "ParameterText": "Voltage - Supply Span (Max)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "5.5 V",
+     "ValueText": "5.5 V"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212479",
+     "ValueText": "-40\u00b0C ~ 125\u00b0C (TA)"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "294928",
+     "ValueText": "8-SOIC (0.154\", 3.90mm Width)"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "294926",
+     "ValueText": "8-SOIC"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "296-47593-2-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 2500,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 2500,
+       "UnitPrice": 0.11322
+      },
+      {
+       "BreakQuantity": 5000,
+       "UnitPrice": 0.10964
+      },
+      {
+       "BreakQuantity": 7500,
+       "UnitPrice": 0.10784
+      },
+      {
+       "BreakQuantity": 12500,
+       "UnitPrice": 0.10585
+      },
+      {
+       "BreakQuantity": 17500,
+       "UnitPrice": 0.10469
+      },
+      {
+       "BreakQuantity": 25000,
+       "UnitPrice": 0.10358
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "296-47593-1-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.27
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 0.188
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.1668
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 0.143
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 0.13164
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 0.12478
+      },
+      {
+       "BreakQuantity": 1000,
+       "UnitPrice": 0.11916
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "296-47593-6-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.27
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 0.188
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.1668
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 0.143
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 0.13164
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 0.12478
+      },
+      {
+       "BreakQuantity": 1000,
+       "UnitPrice": 0.11916
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "MCP6001T-I/OT",
+   "Manufacturer": {
+    "Name": "Microchip Technology"
+   },
+   "UnitPrice": 0.3,
+   "QuantityAvailable": 195624,
+   "DatasheetUrl": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/microchip-technology/MCP6001T-I-OT/551760",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC OPAMP GP 1 CIRCUIT SOT23-5",
+    "DetailedDescription": "Standard (General Purpose) Amplifier 1 Circuit Rail-to-Rail SOT-23-5"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 161,
+     "ParameterText": "Amplifier Type",
+     "ParameterType": "String",
+     "ValueId": "863824",
+     "ValueText": "Standard (General Purpose)"
+    },
+    {
+     "ParameterId": 2094,
+     "ParameterText": "Number of Circuits",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 41,
+     "ParameterText": "Output Type",
+     "ParameterType": "String",
+     "ValueId": "392450",
+     "ValueText": "Rail-to-Rail"
+    },
+    {
+     "ParameterId": 511,
+     "ParameterText": "Slew Rate",
+     "ParameterType": "String",
+     "ValueId": "31459",
+     "ValueText": "0.6V/\u00b5s"
+    },
+    {
+     "ParameterId": 658,
+     "ParameterText": "Gain Bandwidth Product",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1 MHz",
+     "ValueText": "1 MHz"
+    },
+    {
+     "ParameterId": 974,
+     "ParameterText": "Current - Input Bias",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1 pA",
+     "ValueText": "1 pA"
+    },
+    {
+     "ParameterId": 975,
+     "ParameterText": "Voltage - Input Offset",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "4.5 mV",
+     "ValueText": "4.5 mV"
+    },
+    {
+     "ParameterId": 449,
+     "ParameterText": "Current - Supply",
+     "ParameterType": "String",
+     "ValueId": "67932",
+     "ValueText": "100\u00b5A"
+    },
+    {
+     "ParameterId": 2115,
+     "ParameterText": "Current - Output / Channel",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "23 mA",
+     "ValueText": "23 mA"
+    },
+    {
+     "ParameterId": 2609,
+     "ParameterText": "Voltage - Supply Span (Min)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1.8 V",
+     "ValueText": "1.8 V"
+    },
+    {
+     "ParameterId": 2610,
+     "ParameterText": "Voltage - Supply Span (Max)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "6 V",
+     "ValueText": "6 V"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212617",
+     "ValueText": "-40\u00b0C ~ 85\u00b0C"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "400230",
+     "ValueText": "SC-74A, SOT-753"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "405420",
+     "ValueText": "SOT-23-5"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "MCP6001T-I/OTTR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 3000,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 3000,
+       "UnitPrice": 0.22
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "MCP6001T-I/OTCT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.3
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.26
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "MCP6001T-I/OTDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.3
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "TLV271IW5-7",
+   "Manufacturer": {
+    "Name": "Diodes Incorporated"
+   },
+   "UnitPrice": 0.32,
+   "QuantityAvailable": 72576,
+   "DatasheetUrl": "https://www.diodes.com/assets/Datasheets/TLV27x.pdf",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/diodes-incorporated/TLV271IW5-7/4770667",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC CMOS 1 CIRCUIT SOT25",
+    "DetailedDescription": "CMOS Amplifier 1 Circuit Rail-to-Rail SOT-25"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "-"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 161,
+     "ParameterText": "Amplifier Type",
+     "ParameterType": "String",
+     "ValueId": "331587",
+     "ValueText": "CMOS"
+    },
+    {
+     "ParameterId": 2094,
+     "ParameterText": "Number of Circuits",
+     "ParameterType": "Double",
+     "ValueId": "1",
+     "ValueText": "1"
+    },
+    {
+     "ParameterId": 41,
+     "ParameterText": "Output Type",
+     "ParameterType": "String",
+     "ValueId": "392450",
+     "ValueText": "Rail-to-Rail"
+    },
+    {
+     "ParameterId": 511,
+     "ParameterText": "Slew Rate",
+     "ParameterType": "String",
+     "ValueId": "169126",
+     "ValueText": "2V/\u00b5s"
+    },
+    {
+     "ParameterId": 658,
+     "ParameterText": "Gain Bandwidth Product",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1.9 MHz",
+     "ValueText": "1.9 MHz"
+    },
+    {
+     "ParameterId": 974,
+     "ParameterText": "Current - Input Bias",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1 pA",
+     "ValueText": "1 pA"
+    },
+    {
+     "ParameterId": 975,
+     "ParameterText": "Voltage - Input Offset",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "500 \u00b5V",
+     "ValueText": "500 \u00b5V"
+    },
+    {
+     "ParameterId": 449,
+     "ParameterText": "Current - Supply",
+     "ParameterType": "String",
+     "ValueId": "243080",
+     "ValueText": "550\u00b5A"
+    },
+    {
+     "ParameterId": 2115,
+     "ParameterText": "Current - Output / Channel",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "8 mA",
+     "ValueText": "8 mA"
+    },
+    {
+     "ParameterId": 2609,
+     "ParameterText": "Voltage - Supply Span (Min)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "2.7 V",
+     "ValueText": "2.7 V"
+    },
+    {
+     "ParameterId": 2610,
+     "ParameterText": "Voltage - Supply Span (Max)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "16 V",
+     "ValueText": "16 V"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212478",
+     "ValueText": "-40\u00b0C ~ 125\u00b0C"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "400230",
+     "ValueText": "SC-74A, SOT-753"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "405455",
+     "ValueText": "SOT-25"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "TLV271IW5-7DITR-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 3000,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 3000,
+       "UnitPrice": 0.13367
+      },
+      {
+       "BreakQuantity": 6000,
+       "UnitPrice": 0.12974
+      },
+      {
+       "BreakQuantity": 9000,
+       "UnitPrice": 0.12777
+      },
+      {
+       "BreakQuantity": 15000,
+       "UnitPrice": 0.12559
+      },
+      {
+       "BreakQuantity": 21000,
+       "UnitPrice": 0.12431
+      },
+      {
+       "BreakQuantity": 30000,
+       "UnitPrice": 0.12308
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "TLV271IW5-7DICT-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.32
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 0.222
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.1968
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 0.1692
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 0.15612
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 0.1482
+      },
+      {
+       "BreakQuantity": 1000,
+       "UnitPrice": 0.1417
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "TLV271IW5-7DIDKR-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 0.32
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 0.222
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 0.1968
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 0.1692
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 0.15612
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 0.1482
+      },
+      {
+       "BreakQuantity": 1000,
+       "UnitPrice": 0.1417
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "OPA2333AIDR",
+   "Manufacturer": {
+    "Name": "Texas Instruments"
+   },
+   "UnitPrice": 3.31,
+   "QuantityAvailable": 3996,
+   "DatasheetUrl": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fopa2333",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/OPA2333AIDR/1572133",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC OPAMP ZERO-DRIFT 2 CIRC 8SOIC",
+    "DetailedDescription": "CMOS, Zero-Drift Amplifier 2 Circuit Rail-to-Rail 8-SOIC"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "Zero-Drift"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 161,
+     "ParameterText": "Amplifier Type",
+     "ParameterType": "String",
+     "ValueId": "484268",
+     "ValueText": "CMOS, Zero-Drift"
+    },
+    {
+     "ParameterId": 2094,
+     "ParameterText": "Number of Circuits",
+     "ParameterType": "Double",
+     "ValueId": "2",
+     "ValueText": "2"
+    },
+    {
+     "ParameterId": 41,
+     "ParameterText": "Output Type",
+     "ParameterType": "String",
+     "ValueId": "392450",
+     "ValueText": "Rail-to-Rail"
+    },
+    {
+     "ParameterId": 511,
+     "ParameterText": "Slew Rate",
+     "ParameterType": "String",
+     "ValueId": "12729",
+     "ValueText": "0.16V/\u00b5s"
+    },
+    {
+     "ParameterId": 658,
+     "ParameterText": "Gain Bandwidth Product",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "350 kHz",
+     "ValueText": "350 kHz"
+    },
+    {
+     "ParameterId": 974,
+     "ParameterText": "Current - Input Bias",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "70 pA",
+     "ValueText": "70 pA"
+    },
+    {
+     "ParameterId": 975,
+     "ParameterText": "Voltage - Input Offset",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "2 \u00b5V",
+     "ValueText": "2 \u00b5V"
+    },
+    {
+     "ParameterId": 449,
+     "ParameterText": "Current - Supply",
+     "ParameterType": "String",
+     "ValueId": "483856",
+     "ValueText": "17\u00b5A (x2 Channels)"
+    },
+    {
+     "ParameterId": 2115,
+     "ParameterText": "Current - Output / Channel",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "5 mA",
+     "ValueText": "5 mA"
+    },
+    {
+     "ParameterId": 2609,
+     "ParameterText": "Voltage - Supply Span (Min)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1.8 V",
+     "ValueText": "1.8 V"
+    },
+    {
+     "ParameterId": 2610,
+     "ParameterText": "Voltage - Supply Span (Max)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "5.5 V",
+     "ValueText": "5.5 V"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212478",
+     "ValueText": "-40\u00b0C ~ 125\u00b0C"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "294928",
+     "ValueText": "8-SOIC (0.154\", 3.90mm Width)"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "294926",
+     "ValueText": "8-SOIC"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "296-26249-2-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 2500,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 2500,
+       "UnitPrice": 1.76524
+      },
+      {
+       "BreakQuantity": 5000,
+       "UnitPrice": 1.73101
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "296-26249-1-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 3.31
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 2.484
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.2772
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 2.0496
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 1.9412
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.91404
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "296-26249-6-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 3.31
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 2.484
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 2.2772
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 2.0496
+      },
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 1.9412
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.91404
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ManufacturerProductNumber": "OPA2333PIDSGT",
+   "Manufacturer": {
+    "Name": "Texas Instruments"
+   },
+   "UnitPrice": 2.36,
+   "QuantityAvailable": 2121,
+   "DatasheetUrl": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fopa2333p",
+   "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/OPA2333PIDSGT/8111108",
+   "ProductStatus": {
+    "Status": "Active"
+   },
+   "Description": {
+    "ProductDescription": "IC OPAMP ZERO-DRIFT 2 CIRC 8WSON",
+    "DetailedDescription": "CMOS, Zero-Drift Amplifier 2 Circuit Rail-to-Rail 8-WSON (2x2)"
+   },
+   "Category": {
+    "Name": "Integrated Circuits (ICs)"
+   },
+   "Series": {
+    "Name": "Zero-Drift"
+   },
+   "Classifications": {
+    "RohsStatus": "ROHS3 Compliant",
+    "ReachStatus": "REACH Unaffected"
+   },
+   "Parameters": [
+    {
+     "ParameterId": 161,
+     "ParameterText": "Amplifier Type",
+     "ParameterType": "String",
+     "ValueId": "484268",
+     "ValueText": "CMOS, Zero-Drift"
+    },
+    {
+     "ParameterId": 2094,
+     "ParameterText": "Number of Circuits",
+     "ParameterType": "Double",
+     "ValueId": "2",
+     "ValueText": "2"
+    },
+    {
+     "ParameterId": 41,
+     "ParameterText": "Output Type",
+     "ParameterType": "String",
+     "ValueId": "392450",
+     "ValueText": "Rail-to-Rail"
+    },
+    {
+     "ParameterId": 511,
+     "ParameterText": "Slew Rate",
+     "ParameterType": "String",
+     "ValueId": "12729",
+     "ValueText": "0.16V/\u00b5s"
+    },
+    {
+     "ParameterId": 658,
+     "ParameterText": "Gain Bandwidth Product",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "350 kHz",
+     "ValueText": "350 kHz"
+    },
+    {
+     "ParameterId": 974,
+     "ParameterText": "Current - Input Bias",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "70 pA",
+     "ValueText": "70 pA"
+    },
+    {
+     "ParameterId": 975,
+     "ParameterText": "Voltage - Input Offset",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "2 \u00b5V",
+     "ValueText": "2 \u00b5V"
+    },
+    {
+     "ParameterId": 449,
+     "ParameterText": "Current - Supply",
+     "ParameterType": "String",
+     "ValueId": "483856",
+     "ValueText": "17\u00b5A (x2 Channels)"
+    },
+    {
+     "ParameterId": 2115,
+     "ParameterText": "Current - Output / Channel",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "5 mA",
+     "ValueText": "5 mA"
+    },
+    {
+     "ParameterId": 2609,
+     "ParameterText": "Voltage - Supply Span (Min)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "1.8 V",
+     "ValueText": "1.8 V"
+    },
+    {
+     "ParameterId": 2610,
+     "ParameterText": "Voltage - Supply Span (Max)",
+     "ParameterType": "UnitOfMeasure",
+     "ValueId": "5.5 V",
+     "ValueText": "5.5 V"
+    },
+    {
+     "ParameterId": 252,
+     "ParameterText": "Operating Temperature",
+     "ParameterType": "String",
+     "ValueId": "212508",
+     "ValueText": "-40\u00b0C ~ 150\u00b0C (TA)"
+    },
+    {
+     "ParameterId": 69,
+     "ParameterText": "Mounting Type",
+     "ParameterType": "String",
+     "ValueId": "409393",
+     "ValueText": "Surface Mount"
+    },
+    {
+     "ParameterId": 16,
+     "ParameterText": "Package / Case",
+     "ParameterType": "String",
+     "ValueId": "295406",
+     "ValueText": "8-WFDFN Exposed Pad"
+    },
+    {
+     "ParameterId": 1291,
+     "ParameterText": "Supplier Device Package",
+     "ParameterType": "String",
+     "ValueId": "295476",
+     "ValueText": "8-WSON (2x2)"
+    }
+   ],
+   "ProductVariations": [
+    {
+     "DigiKeyProductNumber": "296-47620-2-ND",
+     "PackageType": {
+      "Name": "Tape & Reel (TR)"
+     },
+     "MinimumOrderQuantity": 250,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 250,
+       "UnitPrice": 1.3514
+      },
+      {
+       "BreakQuantity": 500,
+       "UnitPrice": 1.30302
+      },
+      {
+       "BreakQuantity": 750,
+       "UnitPrice": 1.27879
+      },
+      {
+       "BreakQuantity": 1250,
+       "UnitPrice": 1.25195
+      },
+      {
+       "BreakQuantity": 1750,
+       "UnitPrice": 1.23626
+      },
+      {
+       "BreakQuantity": 2500,
+       "UnitPrice": 1.22118
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "296-47620-1-ND",
+     "PackageType": {
+      "Name": "Cut Tape (CT)"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 2.36
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 1.753
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 1.6
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.4316
+      }
+     ]
+    },
+    {
+     "DigiKeyProductNumber": "296-47620-6-ND",
+     "PackageType": {
+      "Name": "Digi-Reel\u00ae"
+     },
+     "MinimumOrderQuantity": 1,
+     "StandardPricing": [
+      {
+       "BreakQuantity": 1,
+       "UnitPrice": 2.36
+      },
+      {
+       "BreakQuantity": 10,
+       "UnitPrice": 1.753
+      },
+      {
+       "BreakQuantity": 25,
+       "UnitPrice": 1.6
+      },
+      {
+       "BreakQuantity": 100,
+       "UnitPrice": 1.4316
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
