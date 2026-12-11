@@ -130,7 +130,9 @@ jobs:
           part: ${{ matrix.part }}
           dist: ${{ matrix.dist }}
           workers: ${{ matrix.workers }}
-          watchdog: "1800"
+          # One stack dump per test at most: on a hosted runner a dump can kill
+          # the worker it reads (three did in run 48593188373).
+          watchdog: "5400"
 
   pytest:
     # One stable check name for branch rules, whatever the shard count.
