@@ -35,6 +35,7 @@ from kicad_mcp.authoring.pcb import footprint_geom as geom
 from kicad_mcp.authoring.pcb.board_placer import place_board
 from kicad_mcp.authoring.pcb_writer import parse_spec
 from kicad_mcp.footprints.parse import parse_kicad_mod
+from tests import _vendor_cad
 from tests.conftest import seeded_footprints
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -88,6 +89,7 @@ def _synth_extents(tmp_path, *, extra: str = "", courtyard: str = _CRT) -> dict:
     (_AMP, (-6.9977, -1.524, 6.9977, 1.524), -3.88),
 ])
 def test_the_pin1_marker_outside_the_courtyard_is_not_the_body(path, body, was_north):
+    _vendor_cad.require(path)
     ext = drawn_extents(parse_kicad_mod(path))
     assert ext["body_bbox"] == pytest.approx(body)
     crt = ext["courtyard_bbox"]
@@ -147,6 +149,7 @@ def test_only_annotations_on_fab_leaves_no_body(tmp_path):
 
 
 def test_rwl0009a_is_untouched():
+    _vendor_cad.require(_RWL)
     """No drawn courtyard: the #2068 body is exactly what it was."""
     ext = drawn_extents(parse_kicad_mod(_RWL))
     assert ext == {"body_bbox": pytest.approx((-1.3, -1.3, 1.3, 1.3))}
@@ -156,6 +159,7 @@ def test_rwl0009a_is_untouched():
 
 
 def test_te_envelope_is_the_drawn_courtyard_not_the_marker():
+    _vendor_cad.require(_TE)
     part = _seed("t2080:te", _TE)
     crt = pcb_writer.FOOTPRINT_CATALOG["t2080:te"]["courtyard_bbox"]
     x0, y0, x1, y1 = geom.courtyard_offset_rect(part)          # default clearance
@@ -190,6 +194,7 @@ def _env(circuit, placement, ref):
 @pytest.mark.parametrize("key, path, depth", [
     ("t2080:te", _TE, 4.198), ("t2080:amp", _AMP, 3.524)])
 def test_edge_connector_lies_along_its_edge_and_clear_of_the_interior(key, path, depth):
+    _vendor_cad.require(path)
     _seed(key, path)
     circuit, placement = _edge_board(key, [str(i) for i in range(1, 7)])
     # long axis ALONG the top edge (the marker made the 6-way 5.0 wide x 6.1 deep,

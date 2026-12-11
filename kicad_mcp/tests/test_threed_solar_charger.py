@@ -18,7 +18,7 @@ from kicad_mcp.threed import (
     detect_kicad_3dmodel_dir,
     discover_ul_roots,
 )
-
+from tests import _vendor_cad
 
 SOLAR_CHARGER = Path(__file__).parent.parent.parent / "solar_charger"
 
@@ -133,6 +133,8 @@ def test_solar_charger_ul_inline_steps_found_on_disk() -> None:
     containing the .step the artifact references. Validate that the
     expected files exist on disk — without those, the inline path can't
     attach anything."""
+    if not any(SOLAR_CHARGER.glob("ul_*")):
+        pytest.skip(_vendor_cad.REASON)
     ul_files: dict[str, list[str]] = {}
     for ul_dir in SOLAR_CHARGER.glob("ul_*"):
         if ul_dir.is_dir():

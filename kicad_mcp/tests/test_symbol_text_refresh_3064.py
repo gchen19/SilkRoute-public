@@ -84,6 +84,11 @@ def sym(tmp_path, monkeypatch):
     monkeypatch.setenv("KICAD_SYMBOL_DIR", str(root))
     p = root / f"{LIB}.kicad_sym"
     p.write_text(VARIANTS["A"])
+    # Reads an earlier test left in the current generation go stale with the
+    # KICAD_SYMBOL_DIR above, so the first check would replace it with an EMPTY
+    # one that never saw this test's reads, and a rewrite after that check
+    # would move no generation. Settle it before the test reads anything.
+    symbol_text.symbol_generation()
     return p
 
 

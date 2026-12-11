@@ -45,6 +45,7 @@ import numpy as np
 from silkroute.core.copper_geometry import KINDS, BoardCopper, read_board_copper
 from silkroute.core.copper_raster import Raster, cell_sums, shoelace
 from silkroute.core.drc import DRC_COULD_NOT_RUN
+from silkroute.core.gerber_text import open_gerber
 from silkroute.core.unrun_check import TOOL_FAILURES, check_error_warnings, unrun
 
 #: What a flag is raised against. Neither is a fab rule: IPC gives no number and fabs
@@ -262,12 +263,11 @@ class GerberPrimitiveError(RuntimeError):
 
 def _gerber_layer_mask(path: Path, raster: Raster) -> np.ndarray:
     """Rasterise one KiCad copper gerber on ``raster`` (gerber y is board −y)."""
-    import gerbonara
     from gerbonara import graphic_primitives as gp
     from gerbonara.utils import MM
 
     mask = raster.new()
-    g = gerbonara.rs274x.GerberFile.open(path)
+    g = open_gerber(path)  # KiCad's fp_poly copper trips gerbonara's TD check (#3403)
     err = raster.px / 4.0
     for n, obj in enumerate(g.objects):
         for prim in obj.to_primitives(unit=MM):
