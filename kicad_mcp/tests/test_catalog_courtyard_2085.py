@@ -30,6 +30,7 @@ from kicad_mcp.authoring.pcb import footprint_geom as geom
 from kicad_mcp.authoring.pcb.board_emit import build_pcb
 from kicad_mcp.authoring.pcb.spec_parse import parse_spec
 from kicad_mcp.footprints.parse import parse_kicad_mod
+from tests import _vendor_cad
 from tests._pads_only_footprint import pads_only_library_0603
 from tests.conftest import seeded_footprints
 
@@ -39,6 +40,7 @@ _TE_MOD = (_REPO / "solar_charger" / "2328702_6" / "KiCADv6" / "footprints.prett
 _RWL_MOD = (Path(__file__).parent / "datasets" / "phase17_tps61235" / "footprints.pretty"
             / "RWL0009A.kicad_mod")
 _TE, _RWL = "t2085:te", "t2085:rwl"
+_VENDOR = {_TE: _TE_MOD, _RWL: _RWL_MOD}
 _LIB = "Capacitor_SMD:C_0603_1608Metric"
 
 _RECT = re.compile(
@@ -52,14 +54,16 @@ def _ingested():
     ingested the way a fetched footprint is: a pad-list catalog entry."""
     with seeded_footprints(_TE, _RWL):
         for key, path in ((_TE, _TE_MOD), (_RWL, _RWL_MOD)):
-            pcb_writer.FOOTPRINT_CATALOG[key] = footprint_to_catalog_entry(
-                parse_kicad_mod(path))[0]
+            if path.exists():
+                pcb_writer.FOOTPRINT_CATALOG[key] = footprint_to_catalog_entry(
+                    parse_kicad_mod(path))[0]
         yield
 
 
 def _spec(parts, size=(40, 45)) -> dict:
     """``parts``: ``[(ref, footprint, x, y[, rot[, layer]])]``, every pad on a
     net of its own — nothing here is a short or an unconnected pad."""
+    _vendor_cad.require(*(_VENDOR[p[1]] for p in parts if p[1] in _VENDOR))
     rows, nets = [], []
     for ref, fp, x, y, *rest in parts:
         row = {"ref": ref, "value": "x", "footprint": fp, "pcb_at_mm": [x, y]}
