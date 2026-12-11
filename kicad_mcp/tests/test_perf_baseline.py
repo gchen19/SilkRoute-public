@@ -47,6 +47,10 @@ REPORT_PATH = REPO / "design" / "perf_baseline.md"
 
 FLOOR_SECONDS = 2.0   # absolute grace period below which we don't care
 MULTIPLIER = 3.0      # allow 3× baseline before flagging
+# A shared CI runner times this beside other tests' builds, so the same code
+# reads 0.5-2.2 s there. KICAD_MCP_PERF_SLACK widens floor and multiplier
+# alike for such a runner (hosted ci.yml sets 2); unset means 1, unchanged.
+PERF_SLACK_ENV = "KICAD_MCP_PERF_SLACK"
 
 
 def _measure(name: str, fn: Callable[[], object]) -> tuple[str, float, object]:
@@ -192,8 +196,9 @@ def test_perf_baseline_matches(measurements: dict[str, float]):
             "no baseline recorded yet — run with UPDATE_PERF_BASELINE=1 to pin one"
         )
     tools = baseline["tools"]
-    floor = baseline.get("floor_seconds", FLOOR_SECONDS)
-    mult = baseline.get("multiplier", MULTIPLIER)
+    slack = float(os.environ.get(PERF_SLACK_ENV) or 1.0)
+    floor = baseline.get("floor_seconds", FLOOR_SECONDS) * slack
+    mult = baseline.get("multiplier", MULTIPLIER) * slack
 
     regressions: list[str] = []
     for name, elapsed in measurements.items():
