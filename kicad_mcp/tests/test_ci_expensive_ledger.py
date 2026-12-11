@@ -36,11 +36,10 @@ def _load(path: Path, name: str):
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
-    # Register BEFORE exec. `ci_orphans.py` is `from __future__ import
-    # annotations` + `@dataclass`, and dataclasses resolves a string annotation
-    # through `sys.modules[cls.__module__].__dict__`; off-registry that is
-    # `None` and the load dies in AttributeError inside dataclasses. Same
-    # reasoning, same comment, as tests/test_ci_orphans.py's loader.
+    # Register BEFORE exec. A module with `from __future__ import annotations`
+    # + `@dataclass` makes dataclasses resolve a string annotation through
+    # `sys.modules[cls.__module__].__dict__`; off-registry that is `None` and
+    # the load dies in AttributeError inside dataclasses.
     sys.modules[name] = mod
     try:
         spec.loader.exec_module(mod)

@@ -209,7 +209,11 @@ def test_run_scenario_cli_passes_the_flag_to_run(monkeypatch):
 
 # --- the committed estimates --------------------------------------------------
 
-def test_every_wide_panel_scenario_carries_an_opus_estimate():
+def test_every_wide_panel_scenario_carries_an_opus_estimate(monkeypatch):
+    # validate_scenario imports its sibling `deliverable` lazily; _load only
+    # holds evals/ on sys.path while loading, so without this the test passed
+    # only when an earlier test in the worker had left it there.
+    monkeypatch.syspath_prepend(str(EVALS))
     for sid in sp.WIDE:
         scenario = json.loads((EVALS / "scenarios" / f"{sid}.json").read_text())
         assert grade.validate_scenario(scenario) == [], sid

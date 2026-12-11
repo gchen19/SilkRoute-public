@@ -69,7 +69,7 @@ FR ×3 controlled-interleaved (arms alternate per round), `FANOUT=0`:
 
 A **−20.8 % HPWL win bought zero routing improvement** — the board already routes
 to floor 0 either way. This is the standing bar (#4) demonstrating itself: score
-wins alone prove nothing. It is also a datapoint for [#1012](https://github.com/gchen19/SilkRoute/issues/1012):
+wins alone prove nothing. It is also a datapoint for #1012:
 HPWL is a weak routability proxy, which is the whole reason that lane wants
 NSLW/RUDY instead.
 

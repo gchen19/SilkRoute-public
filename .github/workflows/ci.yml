@@ -2,25 +2,28 @@ name: CI
 
 # GitHub-hosted CI for the public repository.
 #
-# Everything here runs on `ubuntu-latest` and provisions its own tools:
+# Everything here runs on `ubuntu-24.04` and provisions its own tools:
 # KiCad 10 from the official PPA, JDK 25 + the pinned Freerouting jar via
 # .github/provision_freerouting.py. Nothing assumes a persistent machine.
 #
 # Never add a `self-hosted` runner to this repository: on a public repo any
 # fork's pull request can run code on it.
 #
-# Not run here (they need hardware or a multi-hour budget a hosted runner does
-# not have): the openEMS solver lanes, the heavy sch_gd registry tier, paid
-# model evals. Their tests carry the `openems` / `slow` / `sch_gd_heavy`
-# markers and the default `addopts` already skips them.
+# Not `ubuntu-latest`: on 26.04 the runner reads the amd64v3 package index,
+# where the KiCad 10 PPA has only the arch-independent libraries, so apt
+# installs Ubuntu's own KiCad 9 and every KiCad-10 file fails to load.
+#
+# This is the per-PR gate, sharded by .github/ci_shards.py: the default markers (`addopts` skips `slow`,
+# `freerouting`, `bbox`, `openems`, `sch_gd_heavy`). Those tiers run on
+# hosted runners too, nightly and weekly, in heavy.yml; macOS and Windows
+# smoke in ci-macos.yml / ci-windows.yml; the metered evals by hand in
+# paid-evals.yml.
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: "17 6 * * *"   # nightly: adds the @freerouting tests
 
 permissions:
   contents: read
@@ -37,7 +40,7 @@ env:
 jobs:
   lint:
     name: lint + ratchets
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -82,60 +85,65 @@ jobs:
       - name: uv.lock is current
         run: uv lock --check
 
-  test:
-    name: pytest (${{ github.event_name == 'schedule' && 'nightly + freerouting' || 'default markers' }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
+  plan:
+    name: plan pytest shards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Install KiCad 10 (official PPA)
-        run: |
-          set -euo pipefail
-          sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
-          sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends \
-            kicad kicad-symbols kicad-footprints poppler-utils xvfb
-          kicad-cli version
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "25"
-
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
-          cache-dependency-path: kicad_mcp/pyproject.toml
+      - id: plan
+        # stdlib only: the matrix is the plan's shape, not a collection.
+        run: echo "matrix=$(python .github/ci_shards.py matrix default)" >> "$GITHUB_OUTPUT"
 
-      - name: Install Python deps
-        working-directory: kicad_mcp
-        run: |
-          python -m venv .venv
-          .venv/bin/pip install -q -e ".[dev,extract,lcsc,gerber]" pypdf pytest-xdist
+  test:
+    # The default suite is ~1,300 runner-minutes: one hosted job would hit its
+    # cap, so .github/ci_shards.py deals the files over parallel jobs.
+    needs: plan
+    name: pytest (default ${{ matrix.part }}/${{ matrix.parts }})
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      SILKROUTE_NO_NICE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/hosted-env
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          freerouting: "true"
+      - name: Run
+        uses: ./.github/actions/run-shard
+        with:
+          lane: default
+          shard: ${{ matrix.shard }}
+          part: ${{ matrix.part }}
+          dist: ${{ matrix.dist }}
+          workers: ${{ matrix.workers }}
+          # One stack dump per test at most: on a hosted runner a dump can kill
+          # the worker it reads (three did in run 48593188373).
+          watchdog: "5400"
 
-      - name: Provision Freerouting (pinned jar, SHA-256 checked)
+  pytest:
+    # One stable check name for branch rules, whatever the shard count.
+    name: pytest (default markers)
+    needs: test
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULT: ${{ needs.test.result }}
         run: |
-          kicad_mcp/.venv/bin/python .github/provision_freerouting.py
-          echo "FREEROUTING_JAVA=$JAVA_HOME/bin/java" >> "$GITHUB_ENV"
-
-      - name: pytest
-        working-directory: kicad_mcp
-        env:
-          TMPDIR: ${{ runner.temp }}
-          SILKROUTE_NO_NICE: "1"
-          MARKERS: ${{ github.event_name == 'schedule' && 'not bbox and not slow and not openems and not network' || '' }}
-        run: |
-          set -euo pipefail
-          # Known-red ledger. A crashed helper must fail the job, not run with
-          # zero deselects (#788).
-          DESELECT=$(.venv/bin/python ../.github/ci_deselect.py)
-          echo "applying $(grep -o -- '--deselect' <<<"$DESELECT" | wc -l) known-red deselects"
-          if [ -n "$MARKERS" ]; then
-            xvfb-run -a .venv/bin/python -m pytest -n auto --dist=loadfile -m "$MARKERS" $DESELECT
-          else
-            xvfb-run -a .venv/bin/python -m pytest -n auto --dist=loadfile $DESELECT
-          fi
+          echo "shards: $RESULT"
+          [ "$RESULT" = success ]

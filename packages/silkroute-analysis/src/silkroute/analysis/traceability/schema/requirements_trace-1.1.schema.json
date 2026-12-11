@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/gchen19/SilkRoute/kicad_mcp/traceability/schema/requirements_trace-1.1.schema.json",
+  "$id": "https://github.com/gchen19/SilkRoute-public/kicad_mcp/traceability/schema/requirements_trace-1.1.schema.json",
   "title": "kicad_mcp requirements trace",
   "description": "Version 1.1 adds evidence.design_inputs (#2644); a 1.0 file is a valid 1.1 file. One canonical trace file: requirement -> check -> evidence (#2591). Requirements carry stable ids; a check is one MCP tool run with the parameters it was run with; its evidence is the verdict read out of that tool's result, the key numbers read out of the same result, and the files that back it, each with a SHA-256 (the path / size_bytes / sha256 / category row of export_fab_package's manifest.json). CSV, HTML and ReqIF are exports of this file and are never read back.",
   "type": "object",

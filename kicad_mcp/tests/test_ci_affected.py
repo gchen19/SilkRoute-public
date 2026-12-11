@@ -125,10 +125,10 @@ def test_the_selector_itself_selects_its_own_regression_tests(sel, monkeypatch):
 
 
 def test_github_helpers_select_their_tests(sel, monkeypatch):
-    """``claim.py`` and ``ci_deselect.py`` both have tests
-    that reach them by FILE PATH, not by import — the filename needle covers it."""
-    assert "tests/test_claim_liveness_1131.py" in _select(
-        sel, monkeypatch, [".github/claim.py"])
+    """``ci_deselect.py`` and ``ci_expensive.py`` have tests that reach them by
+    FILE PATH, not by import — the filename needle covers it."""
+    assert "tests/test_ci_expensive_ledger.py" in _select(
+        sel, monkeypatch, [".github/ci_expensive.py"])
     assert "tests/test_ci_deselect_ledger.py" in _select(
         sel, monkeypatch, [".github/ci_deselect.py"])
 
@@ -147,17 +147,14 @@ def test_script_root_selection_stays_narrow(sel, monkeypatch):
     """Guards the fix against the lazy version of itself.
 
     The bare module stem — what the ``tests/`` helper rule uses — would be a
-    disaster out here: ``claim``, ``grade`` and ``report`` are English words
-    that occur in a third of the suite, so a stem-only rule would turn every
-    ``.github/claim.py`` touch into a de facto FULL. Every SCRIPT_ROOTS file
-    measured under #1168 selects at most 5 files.
-
-    The ceiling is 15, not 10, since #2038: ``claim.py`` has grown one test file
-    per protocol fix (11 genuine dependants, every one a ``test_claim_*`` /
-    claim-harness file), and a stem-only rule would select hundreds — so 15
-    still catches the regression this guards against.
+    disaster out here: ``grade`` and ``report`` are English words that occur
+    in a third of the suite, so a stem-only rule would turn every
+    ``evals/grade.py`` touch into a de facto FULL. Every SCRIPT_ROOTS file
+    measured under #1168 selects at most 5 files; a stem-only rule would select
+    hundreds, so a ceiling of 15 still catches the regression this guards
+    against.
     """
-    for changed in (".github/claim.py", "evals/grade.py", "evals/report.py",
+    for changed in (".github/ci_deselect.py", "evals/grade.py", "evals/report.py",
                     "scripts/sch_gd_scorecard.py"):
         got = _select(sel, monkeypatch, [changed])
         assert len(got) <= 15, f"{changed} selected {len(got)} files: {got}"

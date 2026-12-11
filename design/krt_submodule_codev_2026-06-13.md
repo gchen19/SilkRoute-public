@@ -27,7 +27,7 @@ floating as an unversioned external clone.
 ## First-time / fresh clone
 
 ```bash
-git clone --recurse-submodules git@github.com:gchen19/SilkRoute.git
+git clone --recurse-submodules https://github.com/gchen19/SilkRoute-public.git
 # or, in an existing checkout:
 git submodule update --init --recursive       # needs auth to the private fork
 ```

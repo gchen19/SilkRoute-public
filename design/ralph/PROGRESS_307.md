@@ -36,8 +36,8 @@ the `silkroute-local` label.
 
 | Run | Date | Runner | Outcome |
 |---|---|---|---|
-| [29571812621](https://github.com/gchen19/SilkRoute/actions/runs/29571812621) | 07-17 | `silkroute-local` | Java present ⇒ routes really ran ⇒ **the symptoms the issue describes** (300 s solar timeout, bq25622 unconnected, tps61235 strategic) |
-| [29682335923](https://github.com/gchen19/SilkRoute/actions/runs/29682335923) | 07-19 | `wsl-runner` | Java 25 absent ⇒ **Freerouting unavailable ⇒ 18/23 freerouting tests silently SKIPPED**; nothing was routed |
+| 29571812621 | 07-17 | `silkroute-local` | Java present ⇒ routes really ran ⇒ **the symptoms the issue describes** (300 s solar timeout, bq25622 unconnected, tps61235 strategic) |
+| 29682335923 | 07-19 | `wsl-runner` | Java 25 absent ⇒ **Freerouting unavailable ⇒ 18/23 freerouting tests silently SKIPPED**; nothing was routed |
 
 **So the issue's evidence (07-08 … 07-17) is from `silkroute-local`, and the
 newest run measured nothing.** Any "is it still red?" question must first pin

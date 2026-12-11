@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-19 · **Branch:** `feat/596-placement-rotation-aware-packing` ·
 **Scope:** the BOUNDED slice named in the 2026-08-23 triage comment on
-[#596](https://github.com/gchen19/SilkRoute/issues/596) — *"pick ONE rotation per
+#596 — *"pick ONE rotation per
 cluster and re-measure the M1-M4 placement suite"*. Pure geometry: no router, no
 Freerouting, no sch_gd gate train, no golden re-records.
 

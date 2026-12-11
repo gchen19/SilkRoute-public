@@ -57,13 +57,15 @@ def test_gerber_inspect_layer_and_drill_sites(monkeypatch, tmp_path):
         monkeypatch.setattr(gi, "_layer_info", exc_fn)
         return gi.inspect_gerbers(tmp_path)
 
+    # Since #3397 a layer or drill file that failed inspection makes the
+    # result not ok; the copper layer still exists, so it is still counted.
     res = inspect(_raiser(ValueError("bad aperture")))
-    assert res.ok and res.layers == [] and res.copper_layer_count == 0
+    assert not res.ok and res.layers == [] and res.copper_layer_count == 1
     assert [w.split(":")[0] for w in res.warnings] == ["layer F.Cu", "drill file"]
     assert not _loud(res.warnings)
 
     res = inspect(_boom)
-    assert res.ok and res.layers == []
+    assert not res.ok and res.layers == []
     assert len(res.warnings) == 4
     assert [w.split(":")[0] for w in _loud(res.warnings)] == [
         "gerber layer F.Cu inspection", "gerber drill hit count"]
