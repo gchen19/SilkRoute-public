@@ -408,6 +408,6 @@ def test_banked_symbol_parses_via_kicad_cli(tmp_path: Path):
         [Symbol(name="MCU48DEMO", layout=layout, properties=props)], out)
     res = subprocess.run(
         ["kicad-cli", "sym", "upgrade", str(out)],
-        capture_output=True, text=True, timeout=30,
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
     )
     assert res.returncode == 0, f"kicad-cli rejected library:\n{res.stderr}\n{res.stdout}"

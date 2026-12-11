@@ -50,9 +50,9 @@ def copper_layer_metrics(gerber: Path) -> dict:
     Regions are where zone fills land in a KiCad plot; pads are flashes and tracks are
     draws, which a refill does not move, so only regions carry the comparison.
     """
-    import gerbonara
+    from silkroute.core.gerber_text import open_gerber
 
-    g = gerbonara.rs274x.GerberFile.open(gerber)
+    g = open_gerber(gerber)  # KiCad's fp_poly copper trips gerbonara's TD check (#3403)
     area = 0.0
     regions = flashes = 0
     xs: list[float] = []

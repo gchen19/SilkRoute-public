@@ -33,10 +33,12 @@ deep-parse). Only :func:`render_gerbers` hard-requires gerbonara.
 from __future__ import annotations
 
 import math
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from silkroute.core.gerber_text import drop_undefined_attribute_deletes
 from silkroute.core.unrun_check import mark
 
 #: What gerbonara raises for data it cannot make sense of (#3371). Anything
@@ -137,9 +139,44 @@ def _open_stack(d: Path):
     files = _gather_fab_files(d)
     if not files:
         raise FileNotFoundError(f"no gerber/drill files under {d}")
-    with warnings.catch_warnings():
+    with tempfile.TemporaryDirectory(prefix="gerber_text_") as tmp, \
+            warnings.catch_warnings():
         warnings.filterwarnings("ignore", category=SyntaxWarning, module="gerbonara")
-        return LayerStack.from_files(files)
+        moved = _sanitized_copies(files, Path(tmp))
+        stack = LayerStack.from_files([moved.get(p, p) for p in files])
+    _restore_original_paths(stack, {v: k for k, v in moved.items()})
+    return stack
+
+
+def _sanitized_copies(files: list[Path], tmp: Path) -> dict[Path, Path]:
+    """``{original: copy}`` for each gerber that KiCad wrote with a ``TD.<name>`` of an
+    attribute a bare ``TD`` already deleted (#3403) — gerbonara refuses those, so the
+    stack reads a same-named copy with them dropped. Every other file is read in place."""
+    moved: dict[Path, Path] = {}
+    for p in files:
+        try:
+            text = p.read_text()
+        except (OSError, UnicodeDecodeError):
+            continue  # not text: gerbonara reports it, as before
+        fixed, dropped = drop_undefined_attribute_deletes(text)
+        if dropped:
+            sub = tmp / str(len(moved))  # one dir each: two folders may share a name
+            sub.mkdir()
+            (sub / p.name).write_text(fixed)
+            moved[p] = sub / p.name
+    return moved
+
+
+def _restore_original_paths(stack, back: dict[Path, Path]) -> None:
+    """Point each layer read from a sanitized copy back at the file it came from."""
+    if not back:
+        return
+    layers = [*stack.graphic_layers.values(), stack.drill_pth, stack.drill_npth,
+              *getattr(stack, "_drill_layers", [])]
+    for layer in layers:
+        orig = back.get(Path(getattr(layer, "original_path", "") or ""))
+        if orig is not None:
+            layer.original_path = orig
 
 
 def _require_matplotlib():

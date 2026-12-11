@@ -85,7 +85,8 @@ def test_flattened_symbol_parses_via_kicad_cli(lib_id, tmp_path: Path):
     f = tmp_path / "derived.kicad_sym"
     f.write_text(lib)
     res = subprocess.run(["kicad-cli", "sym", "upgrade", str(f)],
-                         capture_output=True, text=True, timeout=30)
+                         stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                         timeout=30)
     assert res.returncode == 0, f"kicad-cli rejected {lib_id}:\n{res.stderr}\n{res.stdout}"
 
 
@@ -192,7 +193,8 @@ def _lib_symbol_mismatches(lib_id: str, tmp_path: Path) -> list[str]:
     out = tmp_path / "erc.json"
     res = subprocess.run(["kicad-cli", "sch", "erc", "--format", "json", "--severity-all",
                           "-o", str(out), str(sch)],
-                         capture_output=True, text=True, timeout=120, check=False)
+                         stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                         timeout=120, check=False)
     assert out.is_file(), f"kicad-cli wrote no ERC report:\n{res.stderr}\n{res.stdout}"
     return [v["description"] for s in json.loads(out.read_text())["sheets"]
             for v in s["violations"] if v["type"] == "lib_symbol_mismatch"]
