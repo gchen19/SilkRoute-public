@@ -65,7 +65,10 @@ jobs:
       - name: Core smoke suite
         run: |
           $env:TMPDIR = $env:RUNNER_TEMP
-          .venv\Scripts\python.exe -m pytest -p no:cacheprovider -q `
+          # The hosted runner starts this shell with an invalid stdin handle;
+          # a test's subprocess.run without stdin= inherits it and dies with
+          # WinError 6 duplicating it. Piping $null gives pytest a real pipe.
+          $null | .venv\Scripts\python.exe -m pytest -p no:cacheprovider -q `
             tests/test_cli_resolution.py `
             tests/test_symbol_lib_extends.py `
             tests/test_symbol_banking.py `
