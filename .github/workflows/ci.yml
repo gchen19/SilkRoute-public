@@ -114,6 +114,9 @@ jobs:
     timeout-minutes: 180
     env:
       SILKROUTE_NO_NICE: "1"
+      # Four workers share a 4-vCPU runner: test_perf_baseline timed diff_boards
+      # at 2.2 s there against a 2.0 s floor (0.5 s alone). See the test.
+      KICAD_MCP_PERF_SLACK: "2"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
