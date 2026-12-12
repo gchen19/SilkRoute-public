@@ -49,7 +49,7 @@ os.environ["KICAD_FOOTPRINT_DIR"] = str(SC / "lib")
 # sys.path[0] does. So insert the intended tree at position 0 BEFORE anything
 # imports kicad_mcp. Override with KICAD_MCP_CHECKOUT=<repo>/kicad_mcp.
 _CHECKOUT = Path(os.environ.get(
-    "KICAD_MCP_CHECKOUT", "~/SilkRoute/.wt-assettag/kicad_mcp"))
+    "KICAD_MCP_CHECKOUT", "/home/user/SilkRoute/.wt-assettag/kicad_mcp"))
 if (_CHECKOUT / "kicad_mcp" / "__init__.py").is_file():
     sys.path.insert(0, str(_CHECKOUT))
 else:  # fall back to the primary checkout, but say so rather than drifting

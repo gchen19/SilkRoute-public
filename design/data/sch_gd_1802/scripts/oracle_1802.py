@@ -6,7 +6,7 @@ import json, sys
 from pathlib import Path
 import numpy as np
 
-SCRIPTS = Path("~/SilkRoute/"
+SCRIPTS = Path("/home/user/SilkRoute/"
                "design/data/sch_gd_1802/scripts")
 sys.path.insert(0, str(SCRIPTS))
 from svg_ink import export_svg, parse_svg, shared_ink  # noqa: E402

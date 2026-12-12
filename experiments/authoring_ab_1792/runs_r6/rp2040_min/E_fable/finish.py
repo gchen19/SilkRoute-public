@@ -1,7 +1,7 @@
 """Post-route: DRC with parity + refill, renders of the routed board, numbers for notes.md."""
 import json, subprocess, collections, sys
 from kicad_mcp.tools import authoring
-HERE='~/SilkRoute/experiments/authoring_ab_1792/runs_r6/rp2040_min/E_fable'
+HERE='/home/user/SilkRoute/experiments/authoring_ab_1792/runs_r6/rp2040_min/E_fable'
 subprocess.run(['kicad-cli','pcb','drc','--format','json','--severity-all','--schematic-parity','--refill-zones',
                 '-o',f'{HERE}/drc.json',f'{HERE}/rp2040_min.kicad_pcb'],capture_output=True)
 d=json.load(open(f'{HERE}/drc.json'))

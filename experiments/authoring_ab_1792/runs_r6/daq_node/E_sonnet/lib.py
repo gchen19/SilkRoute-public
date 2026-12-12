@@ -1,5 +1,5 @@
 import json,sys,os
-sys.path.insert(0,'~/SilkRoute/kicad_mcp')
+sys.path.insert(0,'/home/user/SilkRoute/kicad_mcp')
 from kicad_mcp.tools import authoring
 D=os.path.dirname(os.path.abspath(__file__))
 SHEETS={

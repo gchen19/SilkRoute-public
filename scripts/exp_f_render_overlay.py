@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-REPO = Path("~/SilkRoute/.claude/worktrees/agent-a1eeb0515937017bc/kicad_mcp")
+REPO = Path("/home/user/SilkRoute/.claude/worktrees/agent-a1eeb0515937017bc/kicad_mcp")
 sys.path.insert(0, str(REPO))
 
 from kicad_mcp import rendering  # noqa: E402
@@ -20,7 +20,7 @@ from kicad_mcp.authoring.sch_gd.layer1_geometry.wire_hygiene import (  # noqa: E
 )
 
 BASE = REPO / "tests" / "datasets" / "hand_authored_references"
-OUT = Path("~/SilkRoute/.claude/worktrees/agent-a1eeb0515937017bc/"
+OUT = Path("/home/user/SilkRoute/.claude/worktrees/agent-a1eeb0515937017bc/"
            "renders/exp_f_overlay_20260528")
 OUT.mkdir(parents=True, exist_ok=True)
 

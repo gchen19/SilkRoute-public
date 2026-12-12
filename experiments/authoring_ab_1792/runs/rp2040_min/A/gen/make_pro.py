@@ -1,5 +1,5 @@
 import json, sys
-d = json.load(open('~/.local/opt/AppDir/share/kicad/demos/stickhub/StickHub.kicad_pro'))
+d = json.load(open('/home/user/.local/opt/AppDir/share/kicad/demos/stickhub/StickHub.kicad_pro'))
 sys.path.insert(0, 'gen')
 from schlib import U
 d['meta']['filename'] = 'rp2040_min.kicad_pro'

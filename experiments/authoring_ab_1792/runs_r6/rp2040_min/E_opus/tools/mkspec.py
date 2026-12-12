@@ -1,6 +1,6 @@
 """Writes rp2040_min.spec.json = original parts/nets + my draw (schematic layout) + board size."""
 import json, sys, copy
-BASE = "~/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json"
+BASE = "/home/user/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "rp2040_min.spec.json"
 spec = json.load(open(BASE))
 P = lambda **k: dict(k)

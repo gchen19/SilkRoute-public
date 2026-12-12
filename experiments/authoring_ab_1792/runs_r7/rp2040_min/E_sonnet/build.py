@@ -1,5 +1,5 @@
 import json,sys,time
-sys.path.insert(0,'~/SilkRoute/kicad_mcp')
+sys.path.insert(0,'/home/user/SilkRoute/kicad_mcp')
 from kicad_mcp.tools import authoring
 import subprocess
 subprocess.run(['python3','mkspec.py'],check=True)

@@ -1,7 +1,7 @@
 """#2460 step 1: per authored sheet, whole (auto_split=False) vs planner (default)."""
 import json, sys, time, os, re, collections
 from pathlib import Path
-W = "~/SilkRoute"
+W = "/home/user/SilkRoute"
 from kicad_mcp.authoring import build_project
 from kicad_mcp.schematic_inspect import score_schematic_report
 import kicad_mcp; assert kicad_mcp.__file__.startswith(W), kicad_mcp.__file__

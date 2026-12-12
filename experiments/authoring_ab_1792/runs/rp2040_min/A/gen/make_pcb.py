@@ -6,7 +6,7 @@ from pcblib import Board
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SPEC = '~/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
+SPEC = '/home/user/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
 spec = json.load(open(SPEC))
 PART = {p['ref']: p for p in spec['parts']}
 W, H = 46.0, 75.0

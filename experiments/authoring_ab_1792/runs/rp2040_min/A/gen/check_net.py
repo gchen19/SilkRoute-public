@@ -1,7 +1,7 @@
 import json, sys
 sys.path.insert(0, '/tmp/scratch')
 from sx import parse, find, findall
-SPEC = '~/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
+SPEC = '/home/user/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
 spec = json.load(open(SPEC))
 t = parse(open(sys.argv[1]).read())
 nets = find(t, 'nets')

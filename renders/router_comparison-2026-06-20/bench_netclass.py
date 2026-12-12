@@ -12,7 +12,7 @@ Usage: bench_netclass.py <board.kicad_pcb> [...]
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
-sys.path.insert(0, "~/SilkRoute-router-eval/kicad_mcp")
+sys.path.insert(0, "/home/user/SilkRoute-router-eval/kicad_mcp")
 from kicad_mcp.autorouter.freerouting import FreeroutingJarBackend
 from kicad_mcp.autorouter.orchestrator import autoroute
 from kicad_mcp.autorouter.cooperative import (cooperative_route,
@@ -104,7 +104,7 @@ def fmt(tag, m):
 
 
 if __name__ == "__main__":
-    outdir = Path("~/SilkRoute-router-eval/renders/router_comparison-2026-06-20/n3_boards")
+    outdir = Path("/home/user/SilkRoute-router-eval/renders/router_comparison-2026-06-20/n3_boards")
     outdir.mkdir(parents=True, exist_ok=True)
     summary = {}
     for arg in sys.argv[1:]:

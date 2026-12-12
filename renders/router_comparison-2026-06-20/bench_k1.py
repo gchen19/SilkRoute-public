@@ -11,7 +11,7 @@ Usage: python3 bench_k1.py <board.kicad_pcb> [<board2.kicad_pcb> ...]
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path("~/SilkRoute-router-eval/kicad_mcp")))
+sys.path.insert(0, str(Path("/home/user/SilkRoute-router-eval/kicad_mcp")))
 from kicad_mcp.autorouter.freerouting import FreeroutingJarBackend
 from kicad_mcp.autorouter.orchestrator import autoroute
 from kicad_mcp.cli import KiCadCli
@@ -101,7 +101,7 @@ def fmt(m: dict) -> str:
 
 
 if __name__ == "__main__":
-    outdir = Path("~/SilkRoute-router-eval/renders/router_comparison-2026-06-20/k1_boards")
+    outdir = Path("/home/user/SilkRoute-router-eval/renders/router_comparison-2026-06-20/k1_boards")
     outdir.mkdir(parents=True, exist_ok=True)
     summary = {}
     for arg in sys.argv[1:]:

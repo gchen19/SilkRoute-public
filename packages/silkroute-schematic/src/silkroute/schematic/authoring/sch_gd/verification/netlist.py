@@ -35,7 +35,7 @@ from silkroute.schematic.authoring.sch_gd.serialize import serialize
 # Resolve kicad-cli the same way cli.KiCadCli does: $KICAD_BIN override → PATH →
 # per-OS conventional install paths (macOS bundle, Linux dirs, Windows
 # Program Files\KiCad\<ver>\bin). This must NOT hardcode a machine-specific path
-# — the previous "~/.local/bin/kicad-cli" default made every
+# — the previous "/home/user/.local/bin/kicad-cli" default made every
 # kicad-cli-backed netlist check fail on any other box (notably native Windows).
 def _resolve_kicad_cli() -> str:
     from silkroute.core.cli import find_kicad_cli

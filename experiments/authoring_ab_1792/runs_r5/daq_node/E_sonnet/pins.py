@@ -1,7 +1,7 @@
 import sys,re
-sys.path.insert(0,'~/SilkRoute/kicad_mcp')
+sys.path.insert(0,'/home/user/SilkRoute/kicad_mcp')
 lib,name=sys.argv[1].split(':')
-t=open(f'~/.local/opt/AppDir/share/kicad/symbols/{lib}.kicad_symdir/{name}.kicad_sym').read()
+t=open(f'/home/user/.local/opt/AppDir/share/kicad/symbols/{lib}.kicad_symdir/{name}.kicad_sym').read()
 i=t.index(f'(symbol "{name}"')
 # find end by paren matching
 d=0;j=i

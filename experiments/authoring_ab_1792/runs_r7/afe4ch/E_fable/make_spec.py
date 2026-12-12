@@ -5,7 +5,7 @@ board pose for every footprint). Parts/nets are copied verbatim from the given s
 import json, copy, sys, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = "~/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
+SRC = "/home/user/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
 
 spec = json.load(open(SRC))
 

@@ -18,7 +18,7 @@ print(f"  Output: {output_pcb}")
 try:
     result = subprocess.run([
         'python',
-        '~/SilkRoute/experiments/authoring_ab_1792/harness/route_serial.py',
+        '/home/user/SilkRoute/experiments/authoring_ab_1792/harness/route_serial.py',
         input_pcb,
         output_pcb,
         'best'

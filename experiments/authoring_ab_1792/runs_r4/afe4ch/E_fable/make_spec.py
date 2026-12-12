@@ -4,7 +4,7 @@ import json, sys, os
 E = os.environ.get
 FB_GAP = float(E("FB_GAP", "1.27")); FB_JOG = float(E("FB_JOG", "-2.54")); OUT_GAP = float(E("OUT_GAP", "2.54")); REV = E("CH_REV") == "1"; C7_DROP = E("C7_DROP"); CH4_FB_FIRST = E("CH4_FB_FIRST") == "1"
 SPEC_OUT = E("SPEC_OUT", "afe4ch.spec.json")
-SRC = "~/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
+SRC = "/home/user/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json"
 spec = json.load(open(SRC))
 
 CAP = True  # co-place Reference/Value captions on posed parts

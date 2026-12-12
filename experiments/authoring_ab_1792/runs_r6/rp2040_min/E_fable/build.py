@@ -1,6 +1,6 @@
 import json, sys, time
 from kicad_mcp.tools import authoring
-HERE = '~/SilkRoute/experiments/authoring_ab_1792/runs_r6/rp2040_min/E_fable'
+HERE = '/home/user/SilkRoute/experiments/authoring_ab_1792/runs_r6/rp2040_min/E_fable'
 tag = sys.argv[1]
 spec = json.load(open(f'{HERE}/rp2040_min.spec.json'))
 t = time.time()

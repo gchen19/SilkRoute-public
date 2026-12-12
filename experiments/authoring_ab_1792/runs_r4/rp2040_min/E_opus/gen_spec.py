@@ -1,7 +1,7 @@
 """Arm E: generate the spec's `draw` (schematic layout) + board size. Layout decisions are hand-authored here.
 usage: gen_spec.py <out.json> [variant]"""
 import json, sys
-SRC='~/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
+SRC='/home/user/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
 OUT=sys.argv[1]; VAR=sys.argv[2] if len(sys.argv)>2 else 'B'
 spec=json.load(open(SRC))
 pin_of={}

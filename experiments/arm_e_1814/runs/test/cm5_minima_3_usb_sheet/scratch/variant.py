@@ -8,9 +8,9 @@ exec(expr)
 s['draw'] = d
 os.makedirs(f'build_{tag}', exist_ok=True)
 json.dump(s, open(f'build_{tag}/spec.json', 'w'), indent=1)
-env = dict(os.environ, PYTHONPATH='~/SilkRoute/kicad_mcp')
-out = subprocess.run(['timeout', '1200', '~/SilkRoute/kicad_mcp/.venv/bin/python',
-    '~/SilkRoute/experiments/arm_e_1814/check.py', f'build_{tag}/spec.json', f'build_{tag}', '--name', 'v'],
+env = dict(os.environ, PYTHONPATH='/home/user/SilkRoute/kicad_mcp')
+out = subprocess.run(['timeout', '1200', '/home/user/SilkRoute/kicad_mcp/.venv/bin/python',
+    '/home/user/SilkRoute/experiments/arm_e_1814/check.py', f'build_{tag}/spec.json', f'build_{tag}', '--name', 'v'],
     env=env, capture_output=True, text=True)
 txt = out.stdout; i = txt.find('{')
 try:
@@ -23,5 +23,5 @@ except Exception as ex:
 t = open(f'build_{tag}/v.kicad_sch').read()
 for m in re.finditer(r'\((label|global_label) "([^"]+)"\s*(?:\(shape \w+\)\s*)?\(at ([-\d.]+) ([-\d.]+) (\d+)\)', t):
     print('  LBL', m.groups())
-subprocess.run(['~/SilkRoute/kicad_mcp/.venv/bin/python', '-c',
+subprocess.run(['/home/user/SilkRoute/kicad_mcp/.venv/bin/python', '-c',
     f"from kicad_mcp.rendering import render_schematic; render_schematic('build_{tag}/v.kicad_sch', 'build_{tag}/v.png', crop=True, dpi=120)"], env=env)

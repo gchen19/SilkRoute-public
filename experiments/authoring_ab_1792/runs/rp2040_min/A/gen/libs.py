@@ -1,7 +1,7 @@
 import os, copy
 from sx import parse, find, findall, Sym
-SYMDIR = '~/.local/opt/AppDir/share/kicad/symbols'
-FPDIR = '~/.local/opt/AppDir/share/kicad/footprints'
+SYMDIR = '/home/user/.local/opt/AppDir/share/kicad/symbols'
+FPDIR = '/home/user/.local/opt/AppDir/share/kicad/footprints'
 
 def load_sym(libid):
     lib, name = libid.split(':')

@@ -8,7 +8,7 @@ Self-check: prints rotated courtyard pairs closer than 0.5 mm and anything off t
 KiCad's footprint rotation: x' = fx + x cos r + y sin r ; y' = fy - x sin r + y cos r)."""
 import json, math, re, sys
 from pathlib import Path
-FP = Path("~/.local/opt/AppDir/share/kicad/footprints")
+FP = Path("/home/user/.local/opt/AppDir/share/kicad/footprints")
 W, H = 70.0, 46.0
 spec = json.load(open(Path(__file__).with_name("rs485_node.spec.pristine.json")))
 fp_of = {p["ref"]: p["footprint"] for p in spec["parts"]}

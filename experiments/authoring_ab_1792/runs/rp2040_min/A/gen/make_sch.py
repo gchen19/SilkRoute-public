@@ -2,7 +2,7 @@
 import json, sys
 from schlib import Sheet
 
-SPEC = '~/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
+SPEC = '/home/user/SilkRoute/experiments/authoring_ab_1792/specs/rp2040_min.spec.json'
 OUT = sys.argv[1] if len(sys.argv) > 1 else '../rp2040_min.kicad_sch'
 spec = json.load(open(SPEC))
 PART = {p['ref']: p for p in spec['parts']}

@@ -10,7 +10,7 @@ chained off each + pin, output RC chained to the ADC with ``to``.
 """
 import json, sys
 
-SRC = "~/SilkRoute/experiments/authoring_ab_1792/specs/daq_node.spec.json"
+SRC = "/home/user/SilkRoute/experiments/authoring_ab_1792/specs/daq_node.spec.json"
 
 def place(ref, rel, side, gap, **kw):
     e = {"place": ref, "relative_to": rel, "side": side, "gap_mm": gap, "override": True}

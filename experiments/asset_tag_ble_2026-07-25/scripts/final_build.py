@@ -24,7 +24,7 @@ from kicad_mcp.authoring.pcb_writer import build_pcb  # noqa: E402
 from kicad_mcp.constraints import Constraint, Constraints  # noqa: E402
 from kicad_mcp.server import build_project, render_schematic, render_pcb  # noqa: E402
 
-KCLI = "~/.local/bin/kicad-cli"
+KCLI = "/home/user/.local/bin/kicad-cli"
 
 # --- board sizes -----------------------------------------------------------
 # The 20 mm coin cell (Keystone 3002 holder, 31.7 x 20.9 mm) sets the floor for

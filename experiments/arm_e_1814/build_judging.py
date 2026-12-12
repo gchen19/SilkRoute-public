@@ -79,7 +79,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--split", default="test")
-    ap.add_argument("--src-root", type=Path, default=Path("~/SilkRoute"))
+    ap.add_argument("--src-root", type=Path, default=Path("/home/user/SilkRoute"))
     a = ap.parse_args()
     sealed = json.loads((SL / "sealed.json").read_text())
     names = sorted(u["name"] for u in sealed["usable"] if u["split"] == a.split)

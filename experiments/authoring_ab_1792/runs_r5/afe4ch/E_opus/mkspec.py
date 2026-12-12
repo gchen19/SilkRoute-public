@@ -1,5 +1,5 @@
 import json
-spec=json.load(open('~/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json'))
+spec=json.load(open('/home/user/SilkRoute/experiments/authoring_ab_1792/specs/afe4ch.spec.json'))
 # channel table: unit, +pin, -pin, out, Rin, Cin, D, Rfb, Rg, Rout, Cout
 ch=[(1,3,2,1,'R1','C1','D2','R2','R3','R4','C2'),
     (2,5,6,7,'R5','C3','D3','R6','R7','R8','C4'),
