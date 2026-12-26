@@ -7,7 +7,8 @@ and the footprints that cannot be told apart by their reference. :func:`write_po
 a part in the file text: the footprint's own ``(at …)``, and the angle of every pad and
 text in it, because a board file stores those angles absolute
 (:mod:`silkrein.parts.authoring.pcb.text_angle`). A writer that changes only the
-footprint's ``(at …)`` leaves the pads of a turned part at the old angle.
+footprint's ``(at …)`` leaves the pads of a turned part at the old angle. :func:`without_fills`
+takes the fill out of the zones, which a moved part makes wrong.
 
 The text is read by its brackets, so a board that KiCad did not lay out is read the same.
 """
@@ -222,3 +223,17 @@ def write_poses(text: str, poses: dict[str, Pose]) -> str:
         out += [text[last:start], _posed(text, start, end, kids, poses[ref])]
         last = end
     return "".join(out) + text[last:]
+
+
+def without_fills(text: str) -> tuple[str, int]:
+    """The board ``text`` with its zones unfilled, and how many of them were filled. The
+    outlines and settings of the zones stay, so that KiCad can fill them again."""
+    out, last, zones = [], 0, 0
+    for tag, start, end in _children(text):
+        fills = [k for k in _children(text, start, end) if k[0] == "filled_polygon"
+                 ] if tag == "zone" else []
+        zones += bool(fills)
+        for _tag, at, to in fills:
+            out.append(text[last:at].rstrip())
+            last = to
+    return "".join(out) + text[last:], zones

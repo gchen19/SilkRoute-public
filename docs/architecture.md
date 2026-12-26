@@ -1549,7 +1549,8 @@ authoring and the server.
     `quench_kernels`, the rules, which are SilkRein's reading of KiCad's. KiCad has the last
     word: `route_feedback_quench` has DRC grade each new placement before it is routed, puts
     back the parts a new error names, and `route_feedback_accept` refuses a routed round
-    whose placement makes more errors of any one kind than the best board so far)
+    whose placement makes an error, of any kind and between any parts, that the best board so
+    far does not have)
   - `describe_placement_context`, `check_placement`, `report_placement_channels`,
     `report_board_craft` and `report_bga_escape`
 - `fab.py` defines these tools:

@@ -16,9 +16,10 @@ Verdict, in order (a REJECT is an exit code, a ranking is the SCORE):
    unconnected + ERROR violations. A floor above the baseline REJECTS.
 2. **The placement's own errors** (:func:`placement_errors`), of every kind DRC has: between
    parts, or between a part and an edge, a rule area or copper that was on the board before the
-   route. The router did not make them and cannot repair them. More of any one kind than on
-   the best board so far (``--best-placement-errors``) REJECTS, whatever the round closes:
-   the floor alone would let two closed nets pay for a short.
+   route. The router did not make them and cannot repair them. They are counted by kind and
+   by who is in them. A part with more of a kind against the same neighbour than on the best
+   board so far (``--best-placement-errors``) REJECTS, whatever the round closes and whatever
+   else it repairs: the floor alone would let two closed nets pay for a short.
    The loop asks the same of the placement BEFORE it routes it (:func:`placed_census`,
    :func:`at_fault`): there KiCad sees the parts alone, a pad in a pour included, and a DRC
    takes less than a second. Only a board from that check is routed and comes here.
@@ -40,7 +41,6 @@ import contextlib
 import json
 import re
 import sys
-from collections import Counter
 from collections.abc import Collection
 from pathlib import Path
 from typing import Any
@@ -55,9 +55,13 @@ REJECT_PLACEMENT = 6
 #: ``clearance`` error out of a ``shorting_items`` one. Of 129 rounds that the saved loop runs
 #: of #908 had kept, this lets 8 repairs pass that a count of each kind alone would refuse.
 _LESSER = {"clearance": ("shorting_items",)}
-# How DRC words an item that belongs to a footprint, or to the board's edge.
-_OF_A_PART = re.compile(r"^Footprint | of [^\]\s]+(?: on |$)")
 _EDGE = " on Edge.Cuts"
+# What DRC quotes in an item's words: a net's name, a text on the board.
+_QUOTED = re.compile(r"\[.*?\]|'.*?'", re.DOTALL)
+_AND = " / "
+
+#: Errors by kind and by who is in them: ``{"clearance": {"R1 / U1": 2}}``.
+Errors = dict[str, dict[str, int]]
 
 
 def census(routed: Path, rules_from: Path, cli=None) -> dict:
@@ -84,11 +88,37 @@ def census(routed: Path, rules_from: Path, cli=None) -> dict:
             "floor": len(unc) + len(errs)}
 
 
-def placement_errors(errors: list[dict], board: Path, *, routed: bool = True) -> dict[str, int]:
-    """How many of the DRC ``errors`` the placement alone makes, of each kind: a part, or
-    anything a part carries, is in it, and nothing that the router laid. No kind is left out.
-    One that a move cannot change (a ring too thin, a courtyard that does not close) is there
-    as often before a move as after it.
+def _part_of(words: str) -> str | None:
+    """The reference of the part that the item DRC words so is, or belongs to; ``None`` for
+    an item of the board itself. A reference may hold spaces ("Pad 1 [A] of TP 1 on F.Cu")."""
+    head, sep, ref = words.partition("Footprint ")
+    if sep and not head:
+        return ref
+    at = _QUOTED.sub(lambda m: "_" * len(m[0]), words).find(" of ")
+    if at < 0:
+        return None
+    rest = words[at + len(" of "):]
+    return rest.rpartition(" on ")[0] if " on " in rest else rest
+
+
+def _who(error: dict) -> str:
+    """The parts in ``error`` by their references, anything else by DRC's words for it up to
+    the first comma (a track's length changes as it is cut up), the board's edge as one."""
+    names = set()
+    for item in error.get("items") or []:
+        words = str(item.get("description", ""))
+        ref = _part_of(words)
+        if ref is None:
+            ref = "the board's edge" if words.endswith(_EDGE) else words.partition(", ")[0]
+        names.add(ref)
+    return _AND.join(sorted(names))
+
+
+def placement_errors(errors: list[dict], board: Path, *, routed: bool = True) -> Errors:
+    """The DRC ``errors`` that the placement alone makes, counted by kind and by who is in
+    them: a part, or anything a part carries, is in it, and nothing that the router laid. No
+    kind is left out. One that a move cannot change (a ring too thin, a courtyard that does not
+    close) is there as often before a move as after it.
 
     ``board`` is the board before the route: copper whose uuid it holds was there already.
     ``routed=False``: ``errors`` are of ``board`` itself, where the router has laid nothing. On
@@ -98,65 +128,59 @@ def placement_errors(errors: list[dict], board: Path, *, routed: bool = True) ->
 
     def laid(item: dict) -> bool:
         words, uuid = str(item.get("description", "")), str(item.get("uuid", ""))
-        return not (_OF_A_PART.search(words) or words.endswith(_EDGE)
+        return not (_part_of(words) is not None or words.endswith(_EDGE)
                     or (not words.startswith("Zone") and uuid and uuid in before))
-    return dict(Counter(
-        str(v.get("type")) for v in errors
-        if any(_OF_A_PART.search(str(i.get("description", ""))) for i in v.get("items") or [])
-        and not (routed and any(map(laid, v["items"])))))
-
-
-def more_errors(mine: dict[str, int], best: dict[str, int]) -> dict[str, tuple[int, int]]:
-    """The kinds of which ``mine`` has more than ``best``, ``{kind: (best, mine)}``. A kind is
-    held to its own count, so that fewer errors of one do not pay for a new one of another;
-    only the lesser half of a short may take its place (:data:`_LESSER`)."""
-    out = {}
-    for kind in sorted(mine):
-        group = (kind, *_LESSER.get(kind, ()))
-        was, now = (sum(c.get(k, 0) for k in group) for c in (best, mine))
-        if now > was:
-            out[kind] = (best.get(kind, 0), mine[kind])
+    out: Errors = {}
+    for v in errors:
+        items = v.get("items") or []
+        if (any(_part_of(str(i.get("description", ""))) is not None for i in items)
+                and not (routed and any(map(laid, items)))):
+            row = out.setdefault(str(v.get("type")), {})
+            row[_who(v)] = row.get(_who(v), 0) + 1
     return out
 
 
-def _wording(more: dict[str, tuple[int, int]]) -> str:
-    return ", ".join(f"{kind} {was} -> {now}" for kind, (was, now) in more.items())
+def more_errors(mine: Errors, best: Errors) -> dict[tuple[str, str], tuple[int, int]]:
+    """Where ``mine`` has more than ``best``, ``{(kind, who): (best, mine)}``. Each is held to
+    its own count, so that an error that goes away does not pay for a new one of another kind or
+    between other parts; only the lesser half of a short may take its place (:data:`_LESSER`)."""
+    out = {}
+    for kind, row in sorted(mine.items()):
+        for who, n in sorted(row.items()):
+            was, now = (sum(c.get(k, {}).get(who, 0) for k in (kind, *_LESSER.get(kind, ())))
+                        for c in (best, mine))
+            if now > was:
+                out[kind, who] = (best.get(kind, {}).get(who, 0), n)
+    return out
+
+
+def _wording(more: dict[tuple[str, str], tuple[int, int]], most: int = 6) -> str:
+    said = [f"{kind} {was} -> {now} ({who})" for (kind, who), (was, now) in more.items()]
+    return ", ".join(said[:most]) + (f" and {len(said) - most} more" if said[most:] else "")
 
 
 # --- the placement before its route -------------------------------------------------------
 
-def placed_census(placed: Path, rules_from: Path, cli=None) -> dict:
-    """``{kinds, errors}``: KiCad's errors on a board that is placed and not yet routed, its
-    zones filled for the check alone, as :func:`placement_errors` counts them."""
+def placed_census(placed: Path, rules_from: Path, cli=None) -> Errors:
+    """KiCad's errors on a board that is placed and not yet routed, its zones filled for the
+    check alone, as :func:`placement_errors` counts them."""
     from silkrein.core.cli import KiCadCli
     from silkrein.core.run_report import require_report
     rep = require_report((cli or KiCadCli()).drc(
         placed, report_path=placed.with_suffix(".placed.drc.json"), schematic_parity=False,
         rules_from=rules_from, refill_zones=True))
     errs = [v for v in rep.get("violations", []) if v.get("severity") == "error"]
-    return {"kinds": placement_errors(errs, placed, routed=False), "errors": errs}
+    return placement_errors(errs, placed, routed=False)
 
 
-def at_fault(new: dict, best: dict, moved: Collection[str]) -> tuple[set[str], str]:
+def at_fault(new: Errors, best: Errors, moved: Collection[str]) -> tuple[set[str], str]:
     """``(refs, why)`` of a placement by the :func:`placed_census` of it and of the best one so
     far: the ``moved`` parts that its new errors name, and what those are. ``why`` is empty
     for a placement that is no worse."""
-    more = more_errors(new["kinds"], best["kinds"])
-    if not more:
-        return set(), ""
-
-    def key(v: dict) -> tuple:
-        return v.get("type"), *sorted(str(i.get("description", "")) for i in v.get("items") or [])
-    known = Counter(map(key, best["errors"]))
-    fresh = Counter(map(key, new["errors"])) - known
-    words = [w for kind, *items in fresh if kind in more for w in items]
-    refs = {r for r in moved if any(_names(w, r) for w in words)}
-    return refs, f"KiCad finds more errors on the placed board: {_wording(more)}"
-
-
-def _names(words: str, ref: str) -> bool:
-    """Is the item that DRC words so the part ``ref`` or something it carries?"""
-    return words == f"Footprint {ref}" or words.endswith(f" of {ref}") or f" of {ref} on " in words
+    more = more_errors(new, best)
+    named = {ref for _kind, who in more for ref in who.split(_AND)}
+    return named & set(moved), (
+        f"KiCad finds more errors on the placed board: {_wording(more)}" if more else "")
 
 
 def grade(placed: Path, spec: dict, recipe: Any) -> float | None:
@@ -185,10 +209,10 @@ def route_iterations(route_json: Path | None) -> int:
 
 def verdict(placed: Path, routed: Path, route_json: Path | None, *, spec: dict, recipe: Any,
             rules_from: Path, baseline_floor: int | None, baseline_mean: float | None,
-            grade_tolerance: float, best_placement_errors: dict[str, int] | None = None,
+            grade_tolerance: float, best_placement_errors: Errors | None = None,
             cli=None) -> dict:
     """The gate as data: ``{accept, exit_code, score, floor, mean, why, census}``.
-    ``best_placement_errors``: of the best board so far, by kind."""
+    ``best_placement_errors``: the :func:`placement_errors` of the best board so far."""
     c = census(routed, rules_from, cli=cli)
     out: dict[str, Any] = {"census": c, "floor": c["floor"], "mean": None}
     if baseline_floor is not None and c["floor"] > baseline_floor:

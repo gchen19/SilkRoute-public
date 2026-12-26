@@ -27,13 +27,14 @@ mechanism works; it has no idea what a hot loop is. This module gives it one:
   loop exists to move);
 * **KiCad has the last word on a placement** — the search has a model of the rules, DRC has
   the rules. Each new placement is graded before it is routed (:func:`_settle`; a DRC takes
-  under a second, a route up to minutes): where a kind of error is there more often than on the
-  best board so far, the parts its new errors name go back, and the round goes on with the
-  other moves. A placement with nothing left is not routed, and the search asked again;
+  under a second, a route up to minutes): where two parts, or a part and its surroundings, have
+  more errors of a kind than on the best board so far, the moved ones among them go back, and
+  the round goes on with the other moves. A placement with nothing left is not routed, and the
+  search asked again;
 * **the accept gate** — :mod:`route_feedback_accept`: a round is kept only if DRC
   in place (against the ORIGINAL project rules) does not rise above the input's
-  floor, the placement makes no more errors of its own, of any kind, than the best board so
-  far, AND the recipe grade does not drop below the input's, then ranked by the
+  floor, the placement makes no error of its own that the best board so far does not have,
+  AND the recipe grade does not drop below the input's, then ranked by the
   M5 floor. The E3 L1 move is rejected by that gate;
 * **what is open** — the nets the router names, and when it names none the ones KiCad's
   DRC still finds unconnected on the routed board. ``nothing_to_repair`` means that KiCad
@@ -46,7 +47,9 @@ mechanism works; it has no idea what a hot loop is. This module gives it one:
 The board handed in is the EMITTED one (``build_project`` output, recipe copper
 stamped) because that is the board the router sees (SR-1044's finding). Placement
 moves footprints and not copper; the stamped escapes it detaches are re-stamped by
-the caller's normal route flow. A part is never set down on another net's copper
+the caller's normal route flow. When a part moved, zones that came filled go out unfilled
+(``final["zones_to_refill"]`` counts them): the old fill runs through the parts' new places,
+and KiCad reads the net of a via off a fill that it finds there. A part is never set down on another net's copper
 or too near to a hole (:mod:`quench_legality`), which the script did not check. The board
 may be laid out by another program than KiCad: it is read by its brackets.
 """
@@ -74,6 +77,7 @@ from .quench_board import (
     footprint_blocks,
     read_repair_board,
     text_pose,
+    without_fills,
     write_poses,
 )
 from .quench_moves import quench
@@ -197,7 +201,7 @@ def repair_placement_quench(
     except BoardUnreadable as exc:
         res.stopped_because, res.reason, best = "loop_error", f"cannot read the board: {exc}", None
     if best is not None:
-        _finish(res, pcb, best, out_pcb, spec, recipe, job.baseline)
+        _finish(res, job, best, out_pcb)
     res.secs = round(time.monotonic() - t0, 1)
     return res
 
@@ -519,19 +523,23 @@ def _kept(verdicts: list[dict]) -> list[dict]:
     return [v for v in verdicts if v.get("kept") and v.get("round") != 0]
 
 
-def _finish(res: QuenchRepairResult, pcb: Path, placed: Path, out_pcb: Path,
-            spec: dict, recipe: Any, baseline: dict) -> None:
+def _finish(res: QuenchRepairResult, job: _Job, placed: Path, out_pcb: Path) -> None:
     """The final placement to ``out_pcb`` (the input's own text when no round was kept),
     graded, with what moved."""
     out_pcb.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(placed, out_pcb)
-    _copy_sidecars(pcb, out_pcb)
-    before, after = footprint_poses(pcb), footprint_poses(out_pcb)
+    _copy_sidecars(job.pcb, out_pcb)
+    before, after = footprint_poses(job.pcb), footprint_poses(out_pcb)
     res.moved = {r: {"from": before[r], "to": after[r]} for r in before
                  if r in after and before[r] != after[r]}
     accepted = _kept(res.verdicts)
-    res.final = {"placement_mean": accept.grade(out_pcb, spec, recipe),
-                 "floor": (accepted[-1]["floor"] if accepted else baseline["floor"]),
+    res.final = {"placement_mean": accept.grade(out_pcb, job.spec, job.recipe),
+                 "floor": (accepted[-1]["floor"] if accepted else job.baseline["floor"]),
                  "moved_refs": sorted(res.moved)}
+    if res.moved:
+        text, emptied = without_fills(out_pcb.read_text(encoding="utf-8"))
+        res.final["zones_to_refill"] = emptied
+        if emptied:
+            out_pcb.write_text(text, encoding="utf-8")
     res.out_pcb = str(out_pcb)
     res.ok = res.stopped_because != "loop_error"

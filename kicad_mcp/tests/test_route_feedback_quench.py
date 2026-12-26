@@ -163,7 +163,8 @@ class _Router:
 
 
 def _kinds(own):
-    return own if isinstance(own, dict) else {"shorting_items": own}
+    own = own if isinstance(own, dict) else {"shorting_items": own}
+    return {kind: {"R1 / U1": n} for kind, n in own.items()}
 
 
 def _repair(tmp_path, monkeypatch, router, floors, *, means=(1.0,), unconnected=None,
@@ -190,7 +191,7 @@ def _repair(tmp_path, monkeypatch, router, floors, *, means=(1.0,), unconnected=
 
     def placed_census(placed, _rules_from, cli=None):
         errors = kicad(q.footprint_poses(placed)) if kicad else []
-        return {"kinds": acc.placement_errors(errors, placed, routed=False), "errors": errors}
+        return acc.placement_errors(errors, placed, routed=False)
 
     monkeypatch.setattr(acc, "census", census)
     monkeypatch.setattr(acc, "placed_census", placed_census)
@@ -395,6 +396,11 @@ def _violation(kind, *items):
             "items": [{"description": d, "uuid": u} for d, u in items]}
 
 
+def _total(errors):
+    """By kind alone, whoever is in them."""
+    return {kind: sum(row.values()) for kind, row in errors.items()}
+
+
 def test_an_error_is_the_placements_when_the_router_laid_nothing_of_it(tmp_path):
     board_file = tmp_path / "in.kicad_pcb"
     board_file.write_text('(kicad_pcb (segment (uuid "old-track")) (zone (uuid "z")))')
@@ -415,14 +421,17 @@ def test_an_error_is_the_placements_when_the_router_laid_nothing_of_it(tmp_path)
     mine += [_violation("solder_mask_bridge", pad, hole), _violation("items_not_allowed", pad),
              _violation("items_not_allowed", ("Footprint R1", "f1")),
              _violation("silk_overlap", text, pad), _violation("a_kind_of_kicad_11", pad)]
-    assert [acc.placement_errors([v], board_file) for v in mine] == [{v["type"]: 1} for v in mine]
+    assert [_total(acc.placement_errors([v], board_file)) for v in mine] == [
+        {v["type"]: 1} for v in mine]
     assert [acc.placement_errors([v], board_file) for v in routers] == [{}] * len(routers)
-    assert sum(acc.placement_errors(mine + routers, board_file).values()) == len(mine)
-    assert sum(acc.placement_errors(mine, tmp_path / "gone.kicad_pcb").values()) == len(mine) - 1
+    assert sum(_total(acc.placement_errors(mine + routers, board_file)).values()) == len(mine)
+    gone = tmp_path / "gone.kicad_pcb"
+    assert sum(_total(acc.placement_errors(mine, gone)).values()) == len(mine) - 1
     # before the route the fill of a zone is the placement's too
     starved = _violation("starved_thermal", ("Zone [A] on F.Cu", "z"), pad)
     assert acc.placement_errors([starved], board_file) == {}
-    assert acc.placement_errors([starved], board_file, routed=False) == {"starved_thermal": 1}
+    assert acc.placement_errors([starved], board_file, routed=False) == {
+        "starved_thermal": {"R1 / Zone [A] on F.Cu": 1}}
     assert not acc.placement_errors([_violation("clearance", old, old)], board_file, routed=False)
 
 
@@ -446,9 +455,11 @@ def test_the_census_counts_what_kicads_own_words_say(tmp_path):
     laid = tmp_path / "routed.kicad_pcb"
     laid.write_text(pcb.read_text().replace(old, new))
     # as the router's own the same track is no fault of the placement
-    then, now = (sum(c["placement_errors"].values()) for c in (kinds, acc.census(laid, pcb)))
+    then, now = (sum(_total(c["placement_errors"]).values())
+                 for c in (kinds, acc.census(laid, pcb)))
     assert 1 <= now < then
-    assert acc.placed_census(pcb, pcb)["kinds"] == kinds["placement_errors"]
+    assert acc.placed_census(pcb, pcb) == kinds["placement_errors"]
+    assert "R1 / R2" in kinds["placement_errors"]["shorting_items"]
 
 
 def test_one_kind_of_error_does_not_pay_for_another(tmp_path, monkeypatch):
@@ -462,10 +473,44 @@ def test_one_kind_of_error_does_not_pay_for_another(tmp_path, monkeypatch):
 
 
 def test_a_short_may_become_a_clearance_error_and_not_the_other_way_round():
-    short, near = {"shorting_items": 1}, {"clearance": 1}
+    short, near = {"shorting_items": {"R1 / R2": 1}}, {"clearance": {"R1 / R2": 1}}
     assert not acc.more_errors(near, short) and acc.more_errors(short, near)
-    assert acc.more_errors({"clearance": 2}, short) == {"clearance": (0, 2)}
+    assert acc.more_errors({"clearance": {"R1 / R2": 2}}, short) == {
+        ("clearance", "R1 / R2"): (0, 2)}
     assert not acc.more_errors({}, short) and not acc.more_errors(short, short)
+    # and only between the same two
+    assert acc.more_errors({"clearance": {"R1 / R3": 1}}, short)
+
+
+# KiCad's words for what belongs to a part called REF
+_WORDS = ["Footprint REF", "Pad 1 [A] of REF on F.Cu", "PTH pad 2 [GND] of REF", "NPTH pad of REF",
+          "Reference field of REF", "Segment of REF on F.Silkscreen", "Pad 1 [N of X] of REF on B.Cu",
+          "Pad 1 [D[0]] of REF on F.Cu", "Pad 5' [A'] of REF on In1.Cu"]
+
+
+def test_a_part_is_known_by_its_reference_whatever_that_holds():
+    for ref in ("R1", "TP 1", "R[1]", "J 2 of 4", "", "<no reference>"):
+        assert [acc._part_of(w.replace("REF", ref)) for w in _WORDS] == [ref] * len(_WORDS), ref
+    for words in ("Track [B of C] on F.Cu, length 3 mm", "Via [B] on F.Cu - B.Cu",
+                  "Segment on Edge.Cuts", "PCB text 'bill of R1' on F.Cu", "Zone [B] on F.Cu",
+                  "Rule Area 'north of J1' on F.Cu", ""):
+        assert acc._part_of(words) is None, words
+
+
+def test_an_error_that_goes_away_does_not_pay_for_one_between_others(tmp_path):
+    pad = ("Pad 1 [A] of %s on F.Cu", "p")
+
+    def barred(ref):
+        return acc.placement_errors([_violation("items_not_allowed", (pad[0] % ref, "p"))],
+                                    tmp_path / "none.kicad_pcb", routed=False)
+    assert acc.at_fault(barred("TP 1"), barred("R1"), ["TP 1", "R1"]) == (
+        {"TP 1"}, "KiCad finds more errors on the placed board: items_not_allowed 0 -> 1 (TP 1)")
+    # a track that was cut up is the same neighbour, and so is any piece of the outline
+    old, new = (acc.placement_errors(
+        [_violation("clearance", (pad[0] % "R1", "p"), (f"Track [B] on F.Cu, length {n} mm", "t")),
+         _violation("copper_edge_clearance", (pad[0] % "R1", "p"), (f"{edge} on Edge.Cuts", "e"))],
+        tmp_path / "none.kicad_pcb", routed=False) for n, edge in ((3, "Segment"), (1, "Arc")))
+    assert old == new and set(old) == {"clearance", "copper_edge_clearance"}
 
 
 # --- KiCad grades a placement before it is routed ------------------------------------------------
@@ -526,16 +571,15 @@ def test_a_placement_kicad_cannot_grade_is_not_routed(tmp_path, monkeypatch):
 
 
 def test_the_part_at_fault_is_the_one_that_moved():
-    errors = [_overlap("R1", "R10"), _overlap("R2", "U1")]
-    new = {"kinds": {"courtyards_overlap": 2}, "errors": errors}
-    best = {"kinds": {"courtyards_overlap": 1}, "errors": errors[1:]}
+    def count(*errors):
+        return acc.placement_errors(list(errors), Path("none.kicad_pcb"), routed=False)
+    new = count(_overlap("R1", "R10"), _overlap("R2", "U1"))
+    best = count(_overlap("R2", "U1"))
     assert acc.at_fault(new, best, ["R1", "R2"])[0] == {"R1"}
     assert acc.at_fault(new, best, ["R10", "R2"])[0] == {"R10"}
     assert acc.at_fault(best, new, ["R1"]) == (set(), "") == acc.at_fault(new, new, ["R1"])
-    pad = [_violation("clearance", ("Pad 1 [N of R3] of R4 on B.Cu", "p"),
-                      ("PTH pad 2 of J1", "q"))]
-    got = acc.at_fault({"kinds": {"clearance": 1}, "errors": pad}, {"kinds": {}, "errors": []},
-                       ["R3", "R4", "J1"])
+    pad = _violation("clearance", ("Pad 1 [N of R3] of R4 on B.Cu", "p"), ("PTH pad 2 of J1", "q"))
+    got = acc.at_fault(count(pad), {}, ["R3", "R4", "J1"])
     assert got[0] == {"R4", "J1"} and "clearance 0 -> 1" in got[1]
 
 
@@ -557,6 +601,22 @@ def test_a_net_that_drc_spells_otherwise_still_finds_its_parts(tmp_path):
     read = qb.read_repair_board(pcb)
     best = q._Routed(pcb, open_nets=("/A/B",))
     assert q._aim(best, read, []) == (["R1"], {"/A{slash}B"})
+
+
+def test_a_moved_part_leaves_no_old_fill_behind(tmp_path, monkeypatch):
+    zone = ('\t(zone (net "A") (layer "F.Cu") (uuid "z")\n\t\t(polygon (pts (xy 1 1) (xy 9 1) (xy 9 9)))'
+            '\n\t\t(filled_polygon (layer "F.Cu") (pts (xy 1 1) (xy 9 1) (xy 9 9)))\n\t)\n')
+    after = {}
+    for name, floors in {"moved": [1, 0], "kept": [1, 1]}.items():
+        (tmp_path / name).mkdir()
+        res, before, out = _repair(
+            tmp_path / name, monkeypatch, _Router(_summary("A")), floors, rounds=1,
+            relaid=lambda s: s.rstrip()[:-1] + zone + zone.replace('"z"', '"y"') + ")\n")
+        after[name] = out.read_text()
+        assert bool(res.moved) == (name == "moved")
+    assert before.decode() == after["kept"]                    # nothing moved: the file as it was
+    assert "filled_polygon" not in after["moved"] and after["moved"].count("(polygon") == 2
+    assert qb.without_fills(before.decode())[1] == 2
 
 
 # --- a board KiCad did not lay out ---------------------------------------------------------
