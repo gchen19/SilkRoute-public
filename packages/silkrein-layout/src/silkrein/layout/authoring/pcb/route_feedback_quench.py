@@ -25,10 +25,15 @@ mechanism works; it has no idea what a hot loop is. This module gives it one:
   caller names, plus what the board file itself pins (:mod:`quench_board`); the
   recipe's rules are NOT turned into locks (that would freeze the very caps the
   loop exists to move);
+* **KiCad has the last word on a placement** — the search has a model of the rules, DRC has
+  the rules. Each new placement is graded before it is routed (:func:`_settle`; a DRC takes
+  under a second, a route up to minutes): where a kind of error is there more often than on the
+  best board so far, the parts its new errors name go back, and the round goes on with the
+  other moves. A placement with nothing left is not routed, and the search asked again;
 * **the accept gate** — :mod:`route_feedback_accept`: a round is kept only if DRC
   in place (against the ORIGINAL project rules) does not rise above the input's
-  floor, the placement makes no more errors of its own (a short, a courtyard overlap) than
-  the best board so far, AND the recipe grade does not drop below the input's, then ranked by the
+  floor, the placement makes no more errors of its own, of any kind, than the best board so
+  far, AND the recipe grade does not drop below the input's, then ranked by the
   M5 floor. The E3 L1 move is rejected by that gate;
 * **what is open** — the nets the router names, and when it names none the ones KiCad's
   DRC still finds unconnected on the routed board. ``nothing_to_repair`` means that KiCad
@@ -228,6 +233,7 @@ class _Routed:
     ran: bool = False               # the router wrote a board
     reason: str | None = None       # why there is no route to judge
     open_nets: tuple[str, ...] = ()     # what KiCad finds unconnected on the routed board
+    own: dict = field(default_factory=dict)     # accept.placed_census of ``placed``
 
     @property
     def failed(self) -> list[str]:
@@ -310,6 +316,7 @@ def _baseline(job: _Job) -> _Routed:
     got = _route(job, job.staged, routed)
     census = accept.census(routed, job.pcb, cli=job.cli) if got.ran else None
     got.open_nets = _open_nets(census)
+    got.own = accept.placed_census(job.staged, job.pcb, cli=job.cli) if census else {}
     job.baseline = {"placement_mean": mean,
                     "floor": census["floor"] if census else None,
                     "census": census,
@@ -387,23 +394,24 @@ def _rounds(job: _Job, res: QuenchRepairResult, start: _Routed, board: RepairBoa
             res.reason = ("every part on the open nets is locked, pinned or too big to move: "
                           + ", ".join(sorted({*best.failed, *best.open_nets})))
             break
-        poses, cap = _new_placement(job, targets, nets, board, cap, refused)
-        if poses is None:
-            break
         placed = job.work / "rounds" / f"loop_round{n}.kicad_pcb"
+        _copy_sidecars(job.staged, placed)
         try:
-            text = write_poses(best.placed.read_text(encoding="utf-8"), poses)
+            new, cap = _new_placement(job, (targets, nets), board, cap, refused, best, placed)
         except (KeyError, ValueError) as exc:        # the reader and the writer disagree
             res.stopped_because, res.reason = "loop_error", f"cannot move the parts: {exc}"
             break
-        placed.write_text(text, encoding="utf-8")
-        _copy_sidecars(job.staged, placed)
+        if not new.poses:
+            res.reason = new.why
+            break
+        poses = new.poses
         got = _route(job, placed, placed.with_name(placed.stem + "_routed.kicad_pcb"))
+        got.own = new.own
         v = _judge(job, got, next(v for v in reversed(res.verdicts)
                                   if v.get("kept") or v["round"] == 0)["census"])
         got.open_nets = _open_nets(v.get("census"))
         v.update(round=n, placed=str(placed), moved=sorted(poses), cap_mm=round(cap, 3),
-                 kept=bool(v["accept"] and v["score"] < best_score))
+                 undone=new.undone, kept=bool(v["accept"] and v["score"] < best_score))
         res.verdicts.append(v)
         if v["kept"]:
             res.log_tail = got.log[-1500:]
@@ -436,22 +444,58 @@ def _aim(best: _Routed, board: RepairBoard, locked: list[str]) -> tuple[list[str
     return [], set()
 
 
-def _new_placement(job: _Job, targets: list[str], nets: set[str], board: RepairBoard, cap: float,
-                   refused: list[dict[str, Pose]]) -> tuple[dict[str, Pose] | None, float]:
-    """The poses that a search changes, and the cap that gave them. A search that moves
-    nothing, or finds a placement the gate has already turned down, is repeated with a wider
-    cap: routing the same board again would give the same answer. ``None`` when no cap up to
-    the size of the board gives a new one, or the time is up."""
+@dataclass
+class _Settled:
+    """What KiCad's DRC leaves of a placement the search found."""
+    poses: dict[str, Pose] = field(default_factory=dict)    # empty: nothing to route
+    undone: list[str] = field(default_factory=list)         # the parts put back
+    own: dict = field(default_factory=dict)                 # accept.placed_census of it
+    why: str | None = None                                  # the last errors it made
+
+
+def _new_placement(job: _Job, aim: tuple[list[str], set[str]], board: RepairBoard, cap: float,
+                   refused: list[dict[str, Pose]], best: _Routed,
+                   placed: Path) -> tuple[_Settled, float]:
+    """The poses that a search for ``aim``, ``(targets, nets)``, changes and KiCad accepts, which
+    ``placed`` then holds, and the cap that gave them. A search that moves nothing, or finds a
+    placement that has already been turned down, is repeated with a wider cap: routing the
+    same board again would give the same answer. No poses when no cap up to the size of the
+    board gives a new one, or the time is up."""
     x0, y0, x1, y1 = board.placed.outline
+    why = None
     while job.left_s > 0:
-        got = quench(board, movable=targets, failed_nets=nets, cap_mm=cap,
+        got = quench(board, movable=aim[0], failed_nets=aim[1], cap_mm=cap,
                      swap_cap_mm=job.cap_mm, deadline=job.deadline)
         if got.poses and got.poses not in refused:
-            return got.poses, cap
+            new = _settle(job, best, got.poses, placed)
+            if new.poses and new.poses not in refused:
+                return new, cap
+            why = new.why or why
         if cap >= math.hypot(x1 - x0, y1 - y0):
             break
         cap *= _WIDEN
-    return None, cap
+    return _Settled(why=why), cap
+
+
+def _settle(job: _Job, best: _Routed, poses: dict[str, Pose], placed: Path) -> _Settled:
+    """Writes the best board so far with ``poses`` to ``placed`` and has KiCad grade it. While it
+    has more errors of a kind than the best one, the moved parts that the new errors name go
+    back, and it is graded again: a part that is put back may meet another that came to
+    its place. Every turn puts at least one back, or gives up."""
+    out, text = _Settled(dict(poses)), best.placed.read_text(encoding="utf-8")
+    while out.poses:
+        placed.write_text(write_poses(text, out.poses), encoding="utf-8")
+        try:
+            out.own = accept.placed_census(placed, job.pcb, cli=job.cli)
+        except Exception as exc:                     # no word from KiCad is not a yes
+            out.poses, out.why = {}, str(exc)
+            break
+        refs, why = accept.at_fault(out.own, best.own, out.poses)
+        if not why:
+            break
+        out.why, out.undone = why, sorted({*out.undone, *refs})
+        out.poses = {r: p for r, p in out.poses.items() if r not in refs} if refs else {}
+    return out
 
 
 def _judge(job: _Job, got: _Routed, best: dict) -> dict:

@@ -162,13 +162,18 @@ class _Router:
         return SimpleNamespace(ok=True, reason=None, stats={"summary": got}, log="the log")
 
 
+def _kinds(own):
+    return own if isinstance(own, dict) else {"shorting_items": own}
+
+
 def _repair(tmp_path, monkeypatch, router, floors, *, means=(1.0,), unconnected=None,
-            open_nets=(), own_errors=None, relaid=str, **kw):
+            open_nets=(), own_errors=None, kicad=None, relaid=str, **kw):
     """The loop on a board whose nets A and B cross because R1 is the wrong way round, and
     whose R1 has a way to go, so that each wider cap gives a new placement.
     ``floors``: what DRC finds on each routed board, in order (an exception: it fails), and
     ``open_nets`` the nets it names where any are open; ``own_errors``: how many errors of
-    each the placement makes itself; ``relaid``: rewrites the board's text."""
+    each the placement makes itself, shorts or ``{kind: count}``; ``kicad``: its errors on a
+    board before the route, from the poses; ``relaid``: rewrites the board's text."""
     pcb = board(tmp_path, part("U1", 10, 5, ("A", "B")), part("R1", 10, 18, ("B", "A")),
                 part("U2", 16, 5, ("C", "D")), part("R2", 16, 14, ("C", "D"), name="lib:C"))
     pcb.write_text(relaid(pcb.read_text()))
@@ -181,9 +186,14 @@ def _repair(tmp_path, monkeypatch, router, floors, *, means=(1.0,), unconnected=
         n = floor if unconnected is None else unconnected
         return {"unconnected": n, "open_nets": sorted(open_nets) if n else [], "drc_errors": 0,
                 "drc_kinds": {}, "floor": floor,
-                **({"placement_errors": own.pop(0)} if own else {})}
+                **({"placement_errors": _kinds(own.pop(0))} if own else {})}
+
+    def placed_census(placed, _rules_from, cli=None):
+        errors = kicad(q.footprint_poses(placed)) if kicad else []
+        return {"kinds": acc.placement_errors(errors, placed, routed=False), "errors": errors}
 
     monkeypatch.setattr(acc, "census", census)
+    monkeypatch.setattr(acc, "placed_census", placed_census)
     grades = list(means)
     monkeypatch.setattr(acc, "grade", lambda *_a: grades.pop(0) if len(grades) > 1 else grades[0])
     before = pcb.read_bytes()
@@ -368,7 +378,7 @@ def test_closed_nets_do_not_pay_for_a_short_the_placement_makes(tmp_path, monkey
     res, before, out = _repair(tmp_path, monkeypatch, _Router(_summary("A")), [3, 1],
                                own_errors=[0, 1], rounds=1)
     assert res.verdicts[1]["exit_code"] == acc.REJECT_PLACEMENT and not res.verdicts[1]["kept"]
-    assert "1 error(s) made by the placement > 0" in res.verdicts[1]["why"]
+    assert "shorting_items 0 -> 1" in res.verdicts[1]["why"]
     assert res.stopped_because == "no_round_accepted" and out.read_bytes() == before
 
 
@@ -399,11 +409,21 @@ def test_an_error_is_the_placements_when_the_router_laid_nothing_of_it(tmp_path)
                _violation("hole_clearance", via, pad), _violation("clearance", old, old),
                _violation("clearance", pad, ("Zone [B] on F.Cu", "z")),
                _violation("copper_edge_clearance", ("Segment on Edge.Cuts", "e"), new),
-               _violation("solder_mask_bridge", pad, hole), _violation("silk_overlap", pad, pad)]
-    assert [acc.placement_errors([v], board_file) for v in mine] == [1] * len(mine)
-    assert [acc.placement_errors([v], board_file) for v in routers] == [0] * len(routers)
-    assert acc.placement_errors(mine + routers, board_file) == len(mine)
-    assert acc.placement_errors(mine, tmp_path / "gone.kicad_pcb") == len(mine) - 1
+               _violation("solder_mask_bridge", via, pad)]
+    # no kind is left out: neither one for a part alone, nor one nobody has thought of
+    text = ("Reference field of R1", "r")
+    mine += [_violation("solder_mask_bridge", pad, hole), _violation("items_not_allowed", pad),
+             _violation("items_not_allowed", ("Footprint R1", "f1")),
+             _violation("silk_overlap", text, pad), _violation("a_kind_of_kicad_11", pad)]
+    assert [acc.placement_errors([v], board_file) for v in mine] == [{v["type"]: 1} for v in mine]
+    assert [acc.placement_errors([v], board_file) for v in routers] == [{}] * len(routers)
+    assert sum(acc.placement_errors(mine + routers, board_file).values()) == len(mine)
+    assert sum(acc.placement_errors(mine, tmp_path / "gone.kicad_pcb").values()) == len(mine) - 1
+    # before the route the fill of a zone is the placement's too
+    starved = _violation("starved_thermal", ("Zone [A] on F.Cu", "z"), pad)
+    assert acc.placement_errors([starved], board_file) == {}
+    assert acc.placement_errors([starved], board_file, routed=False) == {"starved_thermal": 1}
+    assert not acc.placement_errors([_violation("clearance", old, old)], board_file, routed=False)
 
 
 def test_the_census_counts_what_kicads_own_words_say(tmp_path):
@@ -426,7 +446,97 @@ def test_the_census_counts_what_kicads_own_words_say(tmp_path):
     laid = tmp_path / "routed.kicad_pcb"
     laid.write_text(pcb.read_text().replace(old, new))
     # as the router's own the same track is no fault of the placement
-    assert 1 <= acc.census(laid, pcb)["placement_errors"] < kinds["placement_errors"]
+    then, now = (sum(c["placement_errors"].values()) for c in (kinds, acc.census(laid, pcb)))
+    assert 1 <= now < then
+    assert acc.placed_census(pcb, pcb)["kinds"] == kinds["placement_errors"]
+
+
+def test_one_kind_of_error_does_not_pay_for_another(tmp_path, monkeypatch):
+    # a courtyard overlap less and a pad in a rule area more: as many as before
+    res, before, out = _repair(
+        tmp_path, monkeypatch, _Router(_summary("A")), [5, 1], rounds=1,
+        own_errors=[{"courtyards_overlap": 2}, {"courtyards_overlap": 1, "items_not_allowed": 1}])
+    assert res.verdicts[1]["exit_code"] == acc.REJECT_PLACEMENT
+    assert "items_not_allowed 0 -> 1" in res.verdicts[1]["why"]
+    assert "courtyards" not in res.verdicts[1]["why"] and out.read_bytes() == before
+
+
+def test_a_short_may_become_a_clearance_error_and_not_the_other_way_round():
+    short, near = {"shorting_items": 1}, {"clearance": 1}
+    assert not acc.more_errors(near, short) and acc.more_errors(short, near)
+    assert acc.more_errors({"clearance": 2}, short) == {"clearance": (0, 2)}
+    assert not acc.more_errors({}, short) and not acc.more_errors(short, short)
+
+
+# --- KiCad grades a placement before it is routed ------------------------------------------------
+
+def _overlap(a, b):
+    return _violation("courtyards_overlap", (f"Footprint {a}", a), (f"Footprint {b}", b))
+
+
+def test_only_the_parts_kicad_names_go_back_and_the_round_goes_on(tmp_path, monkeypatch):
+    """The search moves R1 and R2, and KiCad finds R2 at fault wherever it goes."""
+    start = {}
+
+    def kicad(poses):
+        start.setdefault("R2", poses["R2"])
+        return [_overlap("U2", "U1")] + [_overlap("U2", "R2")] * (poses["R2"] != start["R2"])
+    router = _Router(_summary("A", "C"), _summary())
+    res, _before, _out = _repair(tmp_path, monkeypatch, router, [2, 0], rounds=3, kicad=kicad)
+    assert set(res.moved) == {"R1"} and res.verdicts[1]["undone"] == ["R2"]
+    assert res.verdicts[1]["moved"] == ["R1"] and res.verdicts[1]["kept"]
+    assert len(router.boards) == 2                          # only what KiCad let through
+
+
+def test_a_placement_kicad_turns_down_is_not_routed(tmp_path, monkeypatch):
+    start = {}
+
+    def anywhere_else(poses):
+        start.setdefault("R1", poses["R1"])
+        return [_violation("a_new_kind", ("Pad 1 [B] of R1 on F.Cu", "p"))] * (
+            poses["R1"] != start["R1"])
+    router = _Router(_summary("A"))
+    res, before, out = _repair(tmp_path, monkeypatch, router, [2, 0], kicad=anywhere_else)
+    assert len(router.boards) == 1 and res.rounds_run == 1 and out.read_bytes() == before
+    assert res.stopped_because == "no_round_accepted" and "a_new_kind 0 -> 1" in res.reason
+
+
+def test_an_error_that_names_no_moved_part_refuses_the_whole_placement(tmp_path, monkeypatch):
+    start = {}
+
+    def starved(poses):
+        start.setdefault("R1", poses["R1"])
+        return [_violation("starved_thermal", ("Zone [G] on F.Cu", "z"),
+                           ("Pad 1 [G] of U2 on F.Cu", "p"))] * (poses["R1"] != start["R1"])
+    router = _Router(_summary("A"))
+    res, _before, _out = _repair(tmp_path, monkeypatch, router, [2, 0], kicad=starved)
+    assert len(router.boards) == 1 and "starved_thermal" in res.reason and not res.moved
+
+
+def test_a_placement_kicad_cannot_grade_is_not_routed(tmp_path, monkeypatch):
+    answers = iter([[], *[RuntimeError("no report")] * 50])
+
+    def kicad(_poses):
+        if isinstance(got := next(answers), Exception):
+            raise got
+        return got
+    router = _Router(_summary("A"))
+    res, _before, _out = _repair(tmp_path, monkeypatch, router, [2, 0], kicad=kicad)
+    assert len(router.boards) == 1 and res.reason == "no report" and not res.moved
+
+
+def test_the_part_at_fault_is_the_one_that_moved():
+    errors = [_overlap("R1", "R10"), _overlap("R2", "U1")]
+    new = {"kinds": {"courtyards_overlap": 2}, "errors": errors}
+    best = {"kinds": {"courtyards_overlap": 1}, "errors": errors[1:]}
+    assert acc.at_fault(new, best, ["R1", "R2"])[0] == {"R1"}
+    assert acc.at_fault(new, best, ["R10", "R2"])[0] == {"R10"}
+    assert acc.at_fault(best, new, ["R1"]) == (set(), "") == acc.at_fault(new, new, ["R1"])
+    pad = [_violation("clearance", ("Pad 1 [N of R3] of R4 on B.Cu", "p"),
+                      ("PTH pad 2 of J1", "q"))]
+    got = acc.at_fault({"kinds": {"clearance": 1}, "errors": pad}, {"kinds": {}, "errors": []},
+                       ["R3", "R4", "J1"])
+    assert got[0] == {"R4", "J1"} and "clearance 0 -> 1" in got[1]
 
 
 def test_the_census_names_the_open_nets_as_drc_prints_them(tmp_path):
