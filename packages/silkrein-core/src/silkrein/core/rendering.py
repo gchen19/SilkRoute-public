@@ -1,8 +1,8 @@
 """Render KiCad schematics and PCBs to PNG for visual inspection.
 
 Pipeline: ``kicad-cli {sch,pcb} export pdf`` → ``pdftoppm`` → PNG. ``pdftoppm``
-ships with poppler (``brew install poppler`` on macOS); the tool is cheap and
-widely available. Rendering is the main loop for iterating on schematic
+ships with poppler (``brew install poppler`` on macOS); where it is missing,
+``pdf_png`` does the same with PDFium. Rendering is the main loop for iterating on schematic
 aesthetics — emit, render, inspect, adjust, repeat.
 
 MCP tools ``render_schematic`` and ``render_pcb`` wrap this so agents can
@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 from typing import Optional
 
+from . import pdf_png
 from .cli import KiCadCli
 
 # Wall-clock ceiling for a single render/crop helper subprocess (pdftoppm /
@@ -46,13 +47,15 @@ class RenderError(RuntimeError):
     pass
 
 
-def _require_pdftoppm() -> str:
-    path = shutil.which("pdftoppm")
-    if path is None:
+def _require_pdftoppm() -> list[str]:
+    """``pdftoppm``, or our own stand-in with the same arguments (``pdf_png``)."""
+    found = pdf_png.command()
+    if found is None:
         raise RenderError(
-            "pdftoppm not found on PATH. Install poppler: `brew install poppler` on macOS."
+            "no PDF renderer: pdftoppm is not on PATH (`brew install poppler` on macOS) "
+            "and the pypdfium2 package is not installed."
         )
-    return path
+    return found
 
 
 def render_schematic(
@@ -105,7 +108,7 @@ def render_schematic(
         prefix = workdir / sch.stem
         try:
             pp = subprocess.run(
-                [pdftoppm, "-r", str(dpi), "-png", str(pdf_path), str(prefix)],
+                [*pdftoppm, "-r", str(dpi), "-png", str(pdf_path), str(prefix)],
                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=_RENDER_TIMEOUT_S,
             )
         except subprocess.TimeoutExpired as exc:
@@ -507,7 +510,7 @@ class _PcbPlotter:
         prefix = self.workdir / f"page{self._n}"
         try:
             pp = subprocess.run(
-                [self.pdftoppm, "-r", str(self.dpi), "-png", str(pdf_path), str(prefix)],
+                [*self.pdftoppm, "-r", str(self.dpi), "-png", str(pdf_path), str(prefix)],
                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=_RENDER_TIMEOUT_S,
             )
         except subprocess.TimeoutExpired as exc:
