@@ -58,7 +58,11 @@ _LESSER = {"clearance": ("shorting_items",)}
 _EDGE = " on Edge.Cuts"
 # What DRC quotes in an item's words: a net's name, a text on the board.
 _QUOTED = re.compile(r"\[.*?\]|'.*?'", re.DOTALL)
+# The words for a text that a part carries, which end in the text itself: "Value field of R1 (10k)".
+_TEXT_OF = re.compile(r"^(?!Reference )(?:.* field|Footprint text) of ")
 _AND = " / "
+#: kicad-cli (10.0.9) lists no more errors of a kind than this, and not the same ones each run.
+_LISTED = 199
 
 #: Errors by kind and by who is in them: ``{"clearance": {"R1 / U1": 2}}``.
 Errors = dict[str, dict[str, int]]
@@ -91,6 +95,8 @@ def census(routed: Path, rules_from: Path, cli=None) -> dict:
 def _part_of(words: str) -> str | None:
     """The reference of the part that the item DRC words so is, or belongs to; ``None`` for
     an item of the board itself. A reference may hold spaces ("Pad 1 [A] of TP 1 on F.Cu")."""
+    if text := _TEXT_OF.match(words):
+        return words[text.end():].partition(" (")[0]
     head, sep, ref = words.partition("Footprint ")
     if sep and not head:
         return ref
@@ -123,7 +129,9 @@ def placement_errors(errors: list[dict], board: Path, *, routed: bool = True) ->
     ``board`` is the board before the route: copper whose uuid it holds was there already.
     ``routed=False``: ``errors`` are of ``board`` itself, where the router has laid nothing. On
     a routed board a zone counts as the router's: its fill goes round the new tracks, and a
-    pad's thermal spokes with it."""
+    pad's thermal spokes with it.
+
+    Two items at odds in one way count once: DRC names some pairs once or twice at random."""
     before = board.read_text(errors="replace") if routed and board.is_file() else ""
 
     def laid(item: dict) -> bool:
@@ -131,8 +139,14 @@ def placement_errors(errors: list[dict], board: Path, *, routed: bool = True) ->
         return not (_part_of(words) is not None or words.endswith(_EDGE)
                     or (not words.startswith("Zone") and uuid and uuid in before))
     out: Errors = {}
+    seen: set[tuple] = set()
     for v in errors:
         items = v.get("items") or []
+        ids = (v.get("type"), *sorted(str(i.get("uuid") or "") for i in items))
+        if len(items) > 1 and all(ids):
+            if ids in seen:
+                continue
+            seen.add(ids)
         if (any(_part_of(str(i.get("description", ""))) is not None for i in items)
                 and not (routed and any(map(laid, items)))):
             row = out.setdefault(str(v.get("type")), {})
@@ -143,8 +157,12 @@ def placement_errors(errors: list[dict], board: Path, *, routed: bool = True) ->
 def more_errors(mine: Errors, best: Errors) -> dict[tuple[str, str], tuple[int, int]]:
     """Where ``mine`` has more than ``best``, ``{(kind, who): (best, mine)}``. Each is held to
     its own count, so that an error that goes away does not pay for a new one of another kind or
-    between other parts; only the lesser half of a short may take its place (:data:`_LESSER`)."""
+    between other parts; only the lesser half of a short may take its place (:data:`_LESSER`).
+    A kind that DRC did not list to the end is held to its total: who is on the list is chance."""
     out = {}
+    for kind in {k for c in (mine, best) for k, row in c.items() if sum(row.values()) >= _LISTED}:
+        mine, best = ({**c, kind: {"any parts": sum(c.get(kind, {}).values())}}
+                      for c in (mine, best))
     for kind, row in sorted(mine.items()):
         for who, n in sorted(row.items()):
             was, now = (sum(c.get(k, {}).get(who, 0) for k in (kind, *_LESSER.get(kind, ())))
@@ -178,8 +196,8 @@ def at_fault(new: Errors, best: Errors, moved: Collection[str]) -> tuple[set[str
     far: the ``moved`` parts that its new errors name, and what those are. ``why`` is empty
     for a placement that is no worse."""
     more = more_errors(new, best)
-    named = {ref for _kind, who in more for ref in who.split(_AND)}
-    return named & set(moved), (
+    named = [f"{_AND}{who}{_AND}" for _kind, who in more]
+    return {ref for ref in moved if any(f"{_AND}{ref}{_AND}" in who for who in named)}, (
         f"KiCad finds more errors on the placed board: {_wording(more)}" if more else "")
 
 

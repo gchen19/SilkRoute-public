@@ -498,6 +498,33 @@ def test_a_part_is_known_by_its_reference_whatever_that_holds():
         assert acc._part_of(words) is None, words
 
 
+def test_a_text_of_a_part_is_that_part():
+    for words in ("Value field of TP 1 (10k)", "Footprint text of TP 1 (CE (2) of 3)",
+                  "Reference field of TP 1", "Mfr (old) field of TP 1 (ACME)"):
+        assert acc._part_of(words) == "TP 1", words
+
+
+def test_a_list_that_kicad_cuts_off_is_held_to_its_total():
+    """DRC names 199 errors of a kind and not always the same ones."""
+    def bridges(**row):
+        return {"solder_mask_bridge": row}
+    one, two = bridges(U1=150, U2=49), bridges(U1=49, U2=150)
+    assert not acc.more_errors(one, two) and not acc.more_errors(two, one)
+    assert acc.more_errors(one, bridges(U1=150)) == {
+        ("solder_mask_bridge", "any parts"): (150, 199)}
+    # one less is a whole list, and other kinds are held to theirs
+    assert acc.more_errors(bridges(U1=149, U2=49), bridges(U1=150, U2=48))
+    short = {"shorting_items": {"R1 / R2": 1}}
+    assert set(acc.more_errors({**one, **short}, two)) == {("shorting_items", "R1 / R2")}
+
+
+def test_an_error_that_drc_names_twice_is_one(tmp_path):
+    via = _violation("hole_clearance", ("NPTH pad of H1", "h"), ("Via [B] on F.Cu - B.Cu", "v"))
+    pad = _violation("items_not_allowed", ("Pad 1 [A] of R1 on F.Cu", "p"))
+    got = acc.placement_errors([via, via, pad, pad], tmp_path / "none.kicad_pcb", routed=False)
+    assert _total(got) == {"hole_clearance": 1, "items_not_allowed": 2}    # two areas, one pad
+
+
 def test_an_error_that_goes_away_does_not_pay_for_one_between_others(tmp_path):
     pad = ("Pad 1 [A] of %s on F.Cu", "p")
 
@@ -581,6 +608,8 @@ def test_the_part_at_fault_is_the_one_that_moved():
     assert acc.at_fault(best, new, ["R1"]) == (set(), "") == acc.at_fault(new, new, ["R1"])
     pad = _violation("clearance", ("Pad 1 [N of R3] of R4 on B.Cu", "p"),
                      ("PTH pad 2 of J1", "q"))
+    slash = count(_overlap("A / B", "U1"))
+    assert acc.at_fault(slash, {}, ["A / B", "R1"])[0] == {"A / B"}
     got = acc.at_fault(count(pad), {}, ["R3", "R4", "J1"])
     assert got[0] == {"R4", "J1"} and "clearance 0 -> 1" in got[1]
 
