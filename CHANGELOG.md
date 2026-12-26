@@ -4,6 +4,62 @@ What changed in each SilkRein release. The number is the version of the `silkrei
 bundle, which names one exact set of packages; how versions move is in
 [`packages/VERSIONING.md`](packages/VERSIONING.md).
 
+## [0.0.3] - 2026-12-26
+
+Fixes two installs that could not start, and adds two ways to install.
+
+**Alpha.** As for 0.0.2: tools can change in any release, and a passing check is not proof
+that a board is right.
+
+### New
+
+- **A desktop extension** for the Claude app, chat and Cowork: `silkrein-0.0.3.mcpb`, below.
+  It needs KiCad 10 and nothing else
+  ([guide](https://github.com/gchen19/SilkRein/blob/main/docs/desktop_extension.md)).
+- **An entry in the [MCP Registry](https://registry.modelcontextprotocol.io)**,
+  `io.github.gchen19/silkrein`.
+- **A tool profile `design`:** the tools to take one board from a description to fab files.
+  `KICAD_MCP_TOOL_PROFILE=design`.
+- **Every tool that works on files is a shell command:** `silkrein verify board.kicad_pro`,
+  with exit codes for scripts and CI. `silkrein` alone still starts the server
+  ([#875](https://github.com/gchen19/SilkRein/issues/875)).
+
+### Fixed
+
+- `mcp` below 1.22 is no longer accepted: the server did not start on 1.0.0
+  ([#903](https://github.com/gchen19/SilkRein/issues/903)).
+- A tool profile works in an installed copy. It stopped the server
+  ([#950](https://github.com/gchen19/SilkRein/issues/950)).
+- Pictures of schematics and boards no longer need poppler. It is still used where it is
+  installed.
+- `silkrein` with arguments no longer ignores them and exits 0
+  ([#856](https://github.com/gchen19/SilkRein/issues/856)).
+- A Mouser call that failed is an error, not a missing part. `price_bom_mouser` lists such
+  parts in the new `not_checked`.
+- An interrupted build no longer leaves a stale rule set behind, and a land-pattern check can
+  remove a wrong solder mask opening.
+
+### Behaviour changes
+
+- A check that the project sets to `ignore` is no longer passed over: `design_review` reports
+  the row as `partly_assessed`, `verify` says `clean: false`, and the fab package's DRC
+  verdict is `incomplete`. Each lists `project_ignored_checks`.
+- Ground stitching stays inside the real board outline, cutouts and arcs included.
+- A few schematics come out in an earlier, cleaner arrangement
+  ([#428](https://github.com/gchen19/SilkRein/issues/428)).
+
+### Packages
+
+All at 0.0.3, except `silkrein-analysis` and `silkrein-firmware`, which did not change and
+stay at 0.0.2. The tools and their arguments are those of 0.0.2.
+
+### Known limits
+
+- Some checks pass on a faulty design; tracked in
+  [#843](https://github.com/gchen19/SilkRein/issues/843).
+- The scripts that set up Freerouting, the optional routers and openEMS are in the
+  repository, not in the packages or the extension.
+
 ## [0.0.2] - 2026-12-26
 
 The first release with code in it. The 0.0.1 packages on PyPI only held the names.
@@ -43,4 +99,5 @@ yourself before you order it.
 - `silkrein` takes no command line arguments yet and ignores any it is given
   ([#856](https://github.com/gchen19/SilkRein/issues/856)).
 
+[0.0.3]: https://github.com/gchen19/SilkRein/releases/tag/v0.0.3
 [0.0.2]: https://github.com/gchen19/SilkRein/releases/tag/v0.0.2
