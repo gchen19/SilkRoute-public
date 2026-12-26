@@ -273,8 +273,8 @@ class Legality:
                 gap = gaps(self._drawn, mine, self._drawn, self._drawn_now,
                            (np.array([me]), np.array([yard])), np.zeros(len(n), int), at)
             else:
-                gap = self._drilled_gap(ref, rot, at, holed, mine if yard == me else self._drawn_now,
-                                        yard)
+                yards = mine if yard == me else self._drawn_now
+                gap = self._drilled_gap(ref, rot, at, holed, yards, yard)
             deep[n, col] = np.maximum(0.0, -gap)
         return deep, pairs
 
