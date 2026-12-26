@@ -78,7 +78,7 @@ jobs:
         run: python .github/check_standalone_install.py dist/*.whl
 
       - name: Build the desktop extension and the registry entry
-        run: python .github/build_mcpb.py --out extension --validate
+        run: python .github/build_mcpb.py --out extension
 
       - name: Start the extension the way the desktop app does
         run: python .github/check_mcpb.py extension/*.mcpb --find-links dist
@@ -97,6 +97,11 @@ jobs:
             extension/*
             notes.md
           if-no-files-found: error
+
+      - name: The official validator takes the extension's manifest
+        # After the upload: npx runs packages nobody pinned, and nothing they change here
+        # can reach what is published. A failure still stops the release.
+        run: python .github/build_mcpb.py --out "$RUNNER_TEMP/validated" --validate
 
   publish:
     name: publish to PyPI
