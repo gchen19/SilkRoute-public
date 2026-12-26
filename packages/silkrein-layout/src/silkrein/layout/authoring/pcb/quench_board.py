@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -162,10 +162,16 @@ def footprint_blocks(text: str) -> Iterator[tuple[str, int, int, list[tuple[str,
             yield ref, start, end, kids
 
 
+def _own_at(text: str, kids: Iterable[tuple[str, int, int]]) -> re.Match | None:
+    """The ``(at …)`` among the children ``kids`` of a list, which is that list's own: one
+    in a string, or further down, is not."""
+    own = next((k for k in kids if k[0] == "at"), None)
+    return _AT.fullmatch(text, own[1], own[2]) if own else None
+
+
 def text_pose(text: str, kids: list[tuple[str, int, int]]) -> Pose | None:
     """The ``(at …)`` among a footprint's ``kids``, as it is written."""
-    own = next((k for k in kids if k[0] == "at"), None)
-    at = _AT.fullmatch(text, own[1], own[2]) if own else None
+    at = _own_at(text, kids)
     return (float(at.group(1)), float(at.group(2)), float(at.group(3) or 0.0)) if at else None
 
 
@@ -188,7 +194,7 @@ def _posed(text: str, start: int, end: int, kids: list, pose: Pose) -> str:
         if tag == "at":
             m = _AT.fullmatch(text, at, to)
             new = f"(at {pose[0]:.4f} {pose[1]:.4f}{_angle(pose[2])}{m.group(4)})"
-        elif tag in _TURNED and turn % 360.0 and (m := _AT.search(text, at, to)):
+        elif tag in _TURNED and turn % 360.0 and (m := _own_at(text, _children(text, at, to))):
             ang = _angle(float(m.group(3) or 0.0) + turn)
             new = f"(at {m.group(1)} {m.group(2)}{ang}{m.group(4)})"
         else:
