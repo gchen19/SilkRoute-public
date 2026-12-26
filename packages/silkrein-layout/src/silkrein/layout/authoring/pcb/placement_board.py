@@ -87,6 +87,9 @@ class BoardPad:
     # ``rect`` and ``core`` are already the copper's; ``at`` / ``local_at``
     # stay the position.
     shape_offset_local: tuple[float, float] = (0.0, 0.0)
+    # #908: a slot is a hole of width ``2 * hole_radius`` whose centre line runs
+    # this far to both sides of ``local_at`` (footprint frame); (0, 0) for a round one.
+    slot_local: tuple[float, float] = (0.0, 0.0)
 
     @property
     def copper_local_at(self) -> tuple[float, float]:
@@ -101,6 +104,11 @@ class BoardPad:
     @property
     def through(self) -> bool:
         return self.drill_mm > 0.0
+
+    @property
+    def hole_radius(self) -> float:
+        """Half the hole's width; ``drill_mm`` is its longer side."""
+        return self.drill_mm / 2 - math.hypot(*self.slot_local)
 
     def gap_to(self, other: BoardPad) -> float:
         """Copper-to-copper distance (mm); negative = overlap depth."""
@@ -362,6 +370,15 @@ def _rotated_size(w: float, h: float, deg: float) -> tuple[float, float]:
     return (w * c + h * s, w * s + h * c)
 
 
+def _slot(nums: list[float], turn: float) -> tuple[float, float]:
+    """:attr:`BoardPad.slot_local` of a ``(drill oval w h)``, ``turn`` degrees from the
+    footprint's own axes."""
+    if len(nums) < 2 or nums[0] == nums[1]:
+        return (0.0, 0.0)
+    half = abs(nums[0] - nums[1]) / 2
+    return _rotate2(*((half, 0.0) if nums[0] > nums[1] else (0.0, half)), turn)
+
+
 def _read_pad(pad, part: BoardPart, net_names, name_to_id) -> BoardPad | None:
     if len(pad) < 3:
         return None
@@ -369,10 +386,11 @@ def _read_pad(pad, part: BoardPart, net_names, name_to_id) -> BoardPad | None:
     size = sexpr.first(pad, "size")
     w, h = (_num(size[1]), _num(size[2])) if size is not None and len(size) >= 3 else (0.0, 0.0)
     drill = sexpr.first(pad, "drill")
-    drill_mm = 0.0
+    drill_mm, slot = 0.0, (0.0, 0.0)
     if drill is not None:
         nums = [_num(v) for v in drill[1:] if isinstance(v, (int, float))]
         drill_mm = max(nums) if nums else 0.0
+        slot = _slot(nums, prot - part.rot)
     layers = tuple(ly if ly != "*.Cu" else "*.Cu"
                    for ly in _layer_names(pad) if ly.endswith(".Cu"))
     nid = _extract_net_id(pad, name_to_id)
@@ -411,15 +429,17 @@ def _read_pad(pad, part: BoardPart, net_names, name_to_id) -> BoardPad | None:
         core=(sx - hx, sy - hy, sx + hx, sy + hy), radius=radius,
         ref=part.ref, num=str(pad[1]), net=net_names.get(nid or 0, "") if nid else "",
         at=(cx, cy), rect=(sx - ww / 2, sy - wh / 2, sx + ww / 2, sy + wh / 2),
-        shape_offset_local=local_off,
+        shape_offset_local=local_off, slot_local=slot,
         local_at=(px, py), local_size=(lw, lh), layers=layers, drill_mm=drill_mm,
         kind=str(sexpr._sym(pad[2]) or pad[2]),
         pintype=str(sexpr.value_of(pad, "pintype", "") or ""),
         pinfunction=str(sexpr.value_of(pad, "pinfunction", "") or ""))
 
 
-def _read_part(fp, net_names, name_to_id) -> BoardPart | None:
-    ref = _footprint_ref(fp)
+def _read_part(fp, net_names, name_to_id, ref: str | None = None) -> BoardPart | None:
+    """``ref``: the name to file the part under; its own reference when not given, and
+    ``None`` for a footprint that has none."""
+    ref = _footprint_ref(fp) if ref is None else ref
     if ref is None:
         return None
     x, y, rot = _parse_at(fp)

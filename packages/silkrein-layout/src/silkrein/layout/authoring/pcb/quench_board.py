@@ -1,56 +1,57 @@
 """What the placement repair loop reads off a board, and how it writes poses back (#908).
 
-:func:`read_repair_board` is :func:`placement_board.read_placed_board` plus the three
-things a repair needs that a placement check does not: the tracks and vias already on
-the board, the parts the file itself says not to move, and which footprint names occur
-twice. :func:`write_poses` turns a part in the file text: the footprint's own ``(at …)``,
-and the angle of every pad and text in it, because a board file stores those angles
-absolute (:mod:`silkrein.parts.authoring.pcb.text_angle`). A writer that changes only
-the footprint's ``(at …)`` leaves the pads of a turned part at the old angle.
+:func:`read_repair_board` is :func:`placement_board.read_placed_board` plus what a repair
+needs and a placement check does not: the copper that is on the board already
+(:mod:`quench_copper`), the board's hole rules, the parts the file itself says not to move,
+and the footprints that cannot be told apart by their reference. :func:`write_poses` turns
+a part in the file text: the footprint's own ``(at …)``, and the angle of every pad and
+text in it, because a board file stores those angles absolute
+(:mod:`silkrein.parts.authoring.pcb.text_angle`). A writer that changes only the
+footprint's ``(at …)`` leaves the pads of a turned part at the old angle.
+
+The text is read by its brackets, so a board that KiCad did not lay out is read the same.
 """
 from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from itertools import pairwise
 from pathlib import Path
 
 from silkrein.core import sexpr
-from silkrein.core.analysis.pdn_parse import (
-    _extract_net_id,
-    _footprint_ref,
-    _net_tables,
-    _num,
-)
+from silkrein.core.analysis.pdn_parse import _footprint_ref, _net_tables
+from silkrein.core.authoring.hole_room import dru_minima, largest_minima
 
-from .footprint_attrs import _footprint_spans
-from .placement_board import PlacedBoard, _layer_names, read_placed_board_doc
+from .bga_escape import _board_floors
+from .placement_board import PlacedBoard, _layer_names, _read_part, read_placed_board_doc
+from .quench_copper import Area, Track, draws_copper, read_drawings
+from .quench_copper import read_tracks as _tracks
 
 Pose = tuple[float, float, float]        # x mm, y mm, rotation deg
 
 # One piece of the text that can open or close a list, strings taken whole.
 _TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[()]')
-_AT = re.compile(r"\(at\s+([^\s()]+)\s+([^\s()]+)(?:\s+([-+.\d]+))?([^()]*)\)")
+_HEAD = re.compile(r"\(\s*([^\s()]+)")
+_AT = re.compile(r"\(\s*at\s+([^\s()]+)\s+([^\s()]+)(?:\s+([-+.\deE]+))?([^()]*)\)")
 _TURNED = ("pad", "property", "fp_text", "gr_text")
 
-
-@dataclass(frozen=True)
-class Track:
-    """A track or a via on the board: a line grown by ``half_width``."""
-    net: str
-    start: tuple[float, float]
-    end: tuple[float, float]
-    half_width: float
-    layers: tuple[str, ...]              # ("*.Cu",) for a via through the board
+# The rules between holes and copper, KiCad's own values (Board Setup).
+_FLOORS = {"min_hole_clearance": 0.25, "via_hole_clearance": 0.25,
+           "pad_hole_to_hole": 0.25, "via_hole_to_hole": 0.25}
 
 
 @dataclass
 class RepairBoard:
     placed: PlacedBoard
     tracks: list[Track] = field(default_factory=list)
+    areas: list[Area] = field(default_factory=list)
     # ref -> why the file itself keeps this part where it is
     pinned: dict[str, str] = field(default_factory=dict)
+    # The parts of ``placed`` that no reference leads to -> why. The names are made up
+    # here. They stay, and everything else keeps off them.
+    obstacles: dict[str, str] = field(default_factory=dict)
+    floors: dict[str, float] = field(default_factory=lambda: dict(_FLOORS))
 
     @property
     def poses(self) -> dict[str, Pose]:
@@ -62,51 +63,57 @@ def read_repair_board(pcb: Path | str) -> RepairBoard:
     placed, doc = read_placed_board_doc(pcb)
     nested = isinstance(doc[0], list) and sexpr.tag_of(doc[0]) == "kicad_pcb"
     root = doc[0] if nested else doc
-    return RepairBoard(placed, _tracks(root, *_net_tables(doc)), _pinned(root))
+    nets = _net_tables(doc)
+    drawn, areas = read_drawings(root, *nets)
+    return RepairBoard(placed, [*_tracks(root, *nets), *drawn], areas, _pinned(root),
+                       _obstacles(placed, root, nets), _hole_floors(placed.path))
 
 
-def _tracks(root: list, net_names: dict, name_to_id: dict) -> list[Track]:
-    out: list[Track] = []
-    for node in root:
-        tag = sexpr.tag_of(node) if isinstance(node, list) else None
-        if tag not in ("segment", "arc", "via"):
+def _hole_floors(pcb: Path) -> dict[str, float]:
+    """The board's hole rules, from its ``.kicad_pro`` and the ``.kicad_dru`` a build
+    writes. KiCad has one distance between holes; a rule of the ``.kicad_dru`` can ask more
+    of two pads than of a pad and a via."""
+    floors = _board_floors(pcb)[0]
+    dru, apart = pcb.with_suffix(".kicad_dru"), floors["min_hole_to_hole"]
+    text = dru.read_text(errors="replace") if dru.is_file() else ""
+    floors["pad_hole_to_hole"] = max(apart, largest_minima(text).get("hole_to_hole", 0.0))
+    floors["via_hole_to_hole"] = max(apart, dru_minima(dru)[0].get("hole_to_hole", 0.0))
+    return floors
+
+
+def _footprints(root: list) -> list[list]:
+    return [n for n in root if isinstance(n, list) and sexpr.tag_of(n) == "footprint"]
+
+
+def _obstacles(placed: PlacedBoard, root: list, nets: tuple[dict, dict]) -> dict[str, str]:
+    """Adds to ``placed`` the footprints that a table by reference has no room for. A board
+    can hold several ``REF**`` or unnamed mounting holes, and each is in the way."""
+    footprints = _footprints(root)
+    refs = [_footprint_ref(fp) for fp in footprints]
+    kept = {ref: i for i, ref in enumerate(refs) if ref}        # the reader keeps the last
+    placed.parts.pop("", None)
+    out: dict[str, str] = {}
+    for i, (fp, ref) in enumerate(zip(footprints, refs, strict=True)):
+        if ref and kept[ref] == i:
             continue
-        nid = _extract_net_id(node, name_to_id)
-        net = net_names.get(nid or 0, "") if nid else ""
-        if tag == "via":
-            at = _xy(node, "at")
-            size = _num(sexpr.value_of(node, "size", 0.0))
-            ends = tuple(ly for ly in _layer_names(node) if ly.endswith(".Cu"))
-            # a blind via names its two ends; what lies between is not worth guessing
-            through = not ends or {"F.Cu", "B.Cu"} <= set(ends)
-            if at:
-                out.append(Track(net, at, at, size / 2, ("*.Cu",) if through else ends))
-            continue
-        width = _num(sexpr.value_of(node, "width", 0.0))
-        # an arc is taken as its two chords
-        pts = [p for k in ("start", "mid", "end") if (p := _xy(node, k))]
-        layers = tuple(_layer_names(node))
-        out.extend(Track(net, a, b, width / 2, layers)
-                   for a, b in pairwise(pts))
+        n, base = 1, f"another {ref}" if ref else "footprint without a reference"
+        while (name := f"{base} ({n})") in placed.parts:
+            n += 1
+        placed.parts[name] = _read_part(fp, *nets, name)
+        out[name] = "two footprints carry this reference" if ref else "it has no reference"
     return out
-
-
-def _xy(node: list, key: str) -> tuple[float, float] | None:
-    v = sexpr.first(node, key)
-    return (_num(v[1]), _num(v[2])) if v is not None and len(v) >= 3 else None
 
 
 def _pinned(root: list) -> dict[str, str]:
     """The parts the file keeps in place: locked in KiCad, or carrying something a move
-    of the footprint alone would spoil — part of the board's outline, or a zone or rule
-    area (the file stores its corners in board coordinates, SR-3511)."""
+    of the footprint alone would spoil — part of the board's outline, a zone or rule area
+    (the file stores its corners in board coordinates, SR-3511) — or that the legality
+    rules do not carry along: copper drawn in the footprint."""
     out: dict[str, str] = {}
     seen: Counter = Counter()
-    for fp in root:
-        if not isinstance(fp, list) or sexpr.tag_of(fp) != "footprint":
-            continue
+    for fp in _footprints(root):
         ref = _footprint_ref(fp)
-        if ref is None:
+        if not ref:
             continue
         seen[ref] += 1
         locked = sexpr.first(fp, "locked")
@@ -118,61 +125,87 @@ def _pinned(root: list) -> dict[str, str]:
             out[ref] = "draws part of the board outline"
         elif any(isinstance(n, list) and sexpr.tag_of(n) == "zone" for n in fp):
             out[ref] = "carries a zone or rule area of its own"
+        elif any(map(draws_copper, fp)):
+            out[ref] = "draws copper outside its pads"
     out.update({r: "two footprints carry this reference" for r, n in seen.items() if n > 1})
     return out
 
 
-# --- writing ----------------------------------------------------------------
+# --- the file's text ----------------------------------------------------------
 
-def _children(block: str):
-    """``(tag, start, end)`` of each direct child list of the footprint ``block``."""
-    depth, start = 0, 0
-    for m in _TOKEN.finditer(block):
+def _children(text: str, start: int = 0, end: int | None = None) -> Iterator[tuple[str, int, int]]:
+    """``(tag, start, end)`` of each direct child list of the list ``text[start:end]``."""
+    depth, at = 0, start
+    for m in _TOKEN.finditer(text, start, len(text) if end is None else end):
         ch = m.group()
         if ch == "(":
             depth += 1
             if depth == 2:
-                start = m.start()
+                at = m.start()
         elif ch == ")":
             if depth == 2:
-                tag = re.match(r"\(\s*([^\s()]+)", block[start:m.end()])
-                yield (tag.group(1) if tag else ""), start, m.end()
+                tag = _HEAD.match(text, at)
+                yield (tag.group(1) if tag else ""), at, m.end()
             depth -= 1
 
+
+def footprint_blocks(text: str) -> Iterator[tuple[str, int, int, list[tuple[str, int, int]]]]:
+    """``(ref, start, end, children)`` of each footprint of a board's ``text`` that has a
+    reference; ``children`` as :func:`_children` gives them."""
+    for tag, start, end in _children(text):
+        if tag != "footprint":
+            continue
+        kids = list(_children(text, start, end))
+        ref = next((r for t, s, e in kids if t == "property"
+                    and (r := _footprint_ref([sexpr.loads(text[s:e])]))), None)
+        if ref:
+            yield ref, start, end, kids
+
+
+def text_pose(text: str, kids: list[tuple[str, int, int]]) -> Pose | None:
+    """The ``(at …)`` among a footprint's ``kids``, as it is written."""
+    own = next((k for k in kids if k[0] == "at"), None)
+    at = _AT.fullmatch(text, own[1], own[2]) if own else None
+    return (float(at.group(1)), float(at.group(2)), float(at.group(3) or 0.0)) if at else None
+
+
+# --- writing ----------------------------------------------------------------
 
 def _angle(a: float) -> str:
     a = round(a % 360.0, 6) % 360.0
     return f" {a:g}" if a else ""
 
 
-def _posed(block: str, pose: Pose) -> str:
-    kids = list(_children(block))
-    own = next((k for k in kids if k[0] == "at"), None)
-    at = _AT.fullmatch(block, own[1], own[2]) if own else None
-    if at is None:
+def _posed(text: str, start: int, end: int, kids: list, pose: Pose) -> str:
+    """The footprint ``text[start:end]`` at ``pose``."""
+    was = text_pose(text, kids)
+    if was is None:
         msg = "a footprint has no readable (at …)"
         raise ValueError(msg)
-    turn = pose[2] - float(at.group(3) or 0.0)
-    out, last = [], 0
-    for tag, start, end in kids:
+    turn = pose[2] - was[2]
+    out, last = [], start
+    for tag, at, to in kids:
         if tag == "at":
-            m, new = at, f"(at {pose[0]:.4f} {pose[1]:.4f}{_angle(pose[2])}{at.group(4)})"
-        elif tag in _TURNED and turn % 360.0 and (m := _AT.search(block, start, end)):
+            m = _AT.fullmatch(text, at, to)
+            new = f"(at {pose[0]:.4f} {pose[1]:.4f}{_angle(pose[2])}{m.group(4)})"
+        elif tag in _TURNED and turn % 360.0 and (m := _AT.search(text, at, to)):
             ang = _angle(float(m.group(3) or 0.0) + turn)
             new = f"(at {m.group(1)} {m.group(2)}{ang}{m.group(4)})"
         else:
             continue
-        out += [block[last:m.start()], new]
+        out += [text[last:m.start()], new]
         last = m.end()
-    return "".join(out) + block[last:]
+    return "".join(out) + text[last:end]
 
 
 def write_poses(text: str, poses: dict[str, Pose]) -> str:
     """The board ``text`` with each part of ``poses`` moved and turned; everything else
     byte for byte. Raises ``KeyError`` for a part the text does not hold."""
-    spans = {ref: (s, e) for ref, s, e in _footprint_spans(text) if ref in poses}
-    if missing := sorted(set(poses) - set(spans)):
+    blocks = {ref: rest for ref, *rest in footprint_blocks(text) if ref in poses}
+    if missing := sorted(set(poses) - set(blocks)):
         raise KeyError(", ".join(missing))
-    for ref, (s, e) in sorted(spans.items(), key=lambda kv: -kv[1][0]):
-        text = text[:s] + _posed(text[s:e], poses[ref]) + text[e:]
-    return text
+    out, last = [], 0
+    for ref, (start, end, kids) in sorted(blocks.items(), key=lambda kv: kv[1][0]):
+        out += [text[last:start], _posed(text, start, end, kids, poses[ref])]
+        last = end
+    return "".join(out) + text[last:]
