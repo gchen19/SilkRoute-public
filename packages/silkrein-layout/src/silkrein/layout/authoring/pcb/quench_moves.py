@@ -23,7 +23,8 @@ import numpy as np
 
 from .footprint_geom import _rotate2
 from .quench_board import Pose, RepairBoard
-from .quench_legality import Box, Legality, _shift, box_gap, box_line_distance
+from .quench_kernels import _shift, box_gap, box_line_distance
+from .quench_legality import Legality
 
 _EPS = 1e-6
 
@@ -58,25 +59,32 @@ class QuenchReport:
 
 # --- the ratsnest -----------------------------------------------------------
 
-def spanning_lines(pts: np.ndarray) -> np.ndarray:
-    """The shortest tree over each of ``n`` point sets, ``(n, k, 2)`` in and
-    ``(n, k - 1, 4)`` lines out (Prim, all sets in step)."""
+def spanning_tree(pts: np.ndarray) -> np.ndarray:
+    """The shortest tree over each of ``n`` point sets ``(n, k, 2)``, as the two points each
+    of its lines joins: ``(n, k - 1, 2)`` (Prim, all sets in step)."""
     n, k, _ = pts.shape
     rows = np.arange(n)
     done = np.zeros((n, k), bool)
     done[:, 0] = True
     dist = np.hypot(pts[..., 0] - pts[:, :1, 0], pts[..., 1] - pts[:, :1, 1])
     link = np.zeros((n, k), int)
-    out = np.empty((n, k - 1, 4))
+    out = np.empty((n, k - 1, 2), int)
     for i in range(k - 1):
         nxt = np.argmin(np.where(done, np.inf, dist), axis=1)
         done[rows, nxt] = True
         new = pts[rows, nxt]
-        out[:, i, :2], out[:, i, 2:] = pts[rows, link[rows, nxt]], new
+        out[:, i, 0], out[:, i, 1] = link[rows, nxt], nxt
         d = np.hypot(pts[..., 0] - new[:, None, 0], pts[..., 1] - new[:, None, 1])
         closer = d < dist
         dist, link = np.where(closer, d, dist), np.where(closer, nxt[:, None], link)
     return out
+
+
+def spanning_lines(pts: np.ndarray, tree: np.ndarray | None = None) -> np.ndarray:
+    """The lines ``x1 y1 x2 y2`` of :func:`spanning_tree`: ``(n, k - 1, 4)``."""
+    tree = spanning_tree(pts) if tree is None else tree
+    row = np.arange(len(pts))[:, None]
+    return np.concatenate([pts[row, tree[..., 0]], pts[row, tree[..., 1]]], axis=2)
 
 
 def crossings(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -91,6 +99,15 @@ def crossings(a: np.ndarray, b: np.ndarray) -> np.ndarray:
             & (side(b1, b2, a1) * side(b1, b2, a2) < -_EPS))
 
 
+def _boxes_meet(lines: np.ndarray, others: np.ndarray) -> np.ndarray:
+    """Which of ``lines`` reach into the box round all of ``others``; no other can cross one."""
+    x, y = others[:, [0, 2]], others[:, [1, 3]]
+    return ((np.maximum(lines[:, 0], lines[:, 2]) >= x.min())
+            & (np.minimum(lines[:, 0], lines[:, 2]) <= x.max())
+            & (np.maximum(lines[:, 1], lines[:, 3]) >= y.min())
+            & (np.minimum(lines[:, 1], lines[:, 3]) <= y.max()))
+
+
 # --- the cost ---------------------------------------------------------------
 
 class QuenchState:
@@ -102,7 +119,7 @@ class QuenchState:
         self.legality = Legality(board, self.poses)
         parts = board.placed.parts
         # most pads first: the small parts then settle round the big ones
-        self.movable = sorted((r for r in movable if r in parts),
+        self.movable = sorted((r for r in movable if r in parts and r not in board.obstacles),
                               key=lambda r: (-self._wired(r), r))
         self.nets: dict[str, list[tuple[str, tuple[float, float]]]] = {}
         for ref, part in parts.items():
@@ -115,19 +132,56 @@ class QuenchState:
                         for r, part in parts.items()}
         self.halo = {r: self.w.halo_base_mm + self.w.halo_coef_mm * math.sqrt(self._wired(r))
                      for r in parts}
-        self.lines = {n: self._lines(n, {}, 1)[0] for n in self.nets}
+        # what a part feels round itself: the parts of its side, and all where one is drilled
+        self._index = {r: i for i, r in enumerate(parts)}
+        self._halos = np.array([self.halo[r] for r in parts])
+        self._sides = np.array([p.side == "F" for p in parts.values()])
+        self._drilled = np.array([p.through_hole for p in parts.values()])
+        self._bodies = np.array([r not in self.legality.frames for r in parts])
+        self.lines = {n: self._lines(n, {}, 1)[0][0] for n in self.nets}
+        self._stack()
+
+    def _stack(self) -> None:
+        """All of the ratsnest in one array, with the net and the weight of each line."""
+        self._number = {n: i for i, n in enumerate(self.lines)}
+        self._all = np.concatenate([np.zeros((0, 4)), *self.lines.values()])
+        long = [len(ln) for ln in self.lines.values()]
+        self._net = np.repeat(np.arange(len(long)), long)
+        self._share = np.repeat([self.weight[n] for n in self.lines], long)
 
     def _wired(self, ref: str) -> int:
         return sum(1 for p in self.board.placed.parts[ref].pads if p.net)
 
-    def _lines(self, net: str, moved: dict[str, tuple], n: int) -> np.ndarray:
-        """The net's ratsnest with the parts of ``moved`` at ``(xs, ys, rot)``."""
-        pts = np.empty((n, len(self.nets[net]), 2))
-        for i, (ref, at) in enumerate(self.nets[net]):
+    def _lines(self, net: str, moved: dict[str, tuple], n: int) -> tuple[np.ndarray, np.ndarray]:
+        """The net's ratsnest with the parts of ``moved`` at ``(xs, ys, rot)``:
+        ``(n, lines, 4)``, and which line it is, ``(n, lines)``: the same number for a line
+        between the same two pads that stay, -1 for one that moves."""
+        pads = self.nets[net]
+        pts = np.empty((n, len(pads), 2))
+        for i, (ref, at) in enumerate(pads):
             x, y, rot = moved.get(ref) or self.poses[ref]
             dx, dy = _rotate2(*at, rot)
             pts[:, i, 0], pts[:, i, 1] = x + dx, y + dy
-        return spanning_lines(pts)
+        tree = spanning_tree(pts)
+        stays = np.array([ref not in moved for ref, _at in pads])[tree].all(axis=2)
+        return spanning_lines(pts, tree), np.where(
+            stays, tree[..., 0] * len(pads) + tree[..., 1], -1)
+
+    def _hits(self, lines: np.ndarray, which: np.ndarray, weight: float,
+              others: np.ndarray, shares: np.ndarray) -> np.ndarray:
+        """The weighted crossings of each candidate's ``lines`` with ``others``. A line
+        between two pads that stay is the same for all candidates and is looked at once."""
+        n = len(lines)
+        flat, which = lines.reshape(-1, 4), which.ravel()
+        once = np.nonzero(which < 0)[0]
+        _names, first, back = np.unique(which, return_index=True, return_inverse=True)
+        back = back.reshape(-1)
+        look = np.concatenate([once, first])
+        hit = crossings(flat[look][:, None], others[None])
+        cost = (hit * np.maximum(shares, weight)).sum(axis=1)
+        each = cost[len(once):][back]
+        each[once] = cost[:len(once)]
+        return each.reshape(n, -1).sum(axis=1)
 
     def net_cost(self, moved: dict[str, tuple], n: int) -> np.ndarray:
         """Length and crossings of every net the ``moved`` parts are on, at each of ``n``
@@ -136,26 +190,22 @@ class QuenchState:
         cost = np.zeros(n)
         if not nets:
             return cost
-        mine = [self._lines(net, moved, n) for net in nets]
+        mine, which = zip(*(self._lines(net, moved, n) for net in nets), strict=True)
         for net, ln in zip(nets, mine, strict=True):
             length = np.hypot(ln[..., 2] - ln[..., 0], ln[..., 3] - ln[..., 1]).sum(axis=1)
             cost += self.w.length * self.weight[net] * length
-        for i, net in enumerate(nets):
-            wide = np.concatenate([np.zeros((n, 0, 4)), *mine[i + 1:]], axis=1)
-            share = np.array([max(self.weight[net], self.weight[o])
-                              for o, ln in zip(nets[i + 1:], mine[i + 1:], strict=True)
-                              for _ in range(ln.shape[1])])
-            if len(share):
-                hit = crossings(mine[i][:, :, None], wide[:, None])
-                cost += self.w.crossing * (hit * share).sum(axis=(1, 2))
-        rest = [o for o in self.lines if o not in set(nets)]
-        if rest:
-            fixed = np.concatenate([self.lines[o] for o in rest])
-            other = np.concatenate([np.full(len(self.lines[o]), self.weight[o]) for o in rest])
-            for net, ln in zip(nets, mine, strict=True):
-                share = np.maximum(other, self.weight[net])
-                hit = crossings(ln[:, :, None], fixed[None, None])
-                cost += self.w.crossing * (hit * share).sum(axis=(1, 2))
+        for i, net in enumerate(nets[:-1]):
+            wide = np.concatenate(mine[i + 1:], axis=1)
+            share = np.repeat([max(self.weight[net], self.weight[o]) for o in nets[i + 1:]],
+                              [ln.shape[1] for ln in mine[i + 1:]])
+            hit = crossings(mine[i][:, :, None], wide[:, None])
+            cost += self.w.crossing * (hit * share).sum(axis=(1, 2))
+        rest = ~np.isin(self._net, [self._number[net] for net in nets])
+        for net, ln, names in zip(nets, mine, which, strict=True):
+            near = rest & _boxes_meet(self._all, ln.reshape(-1, 4))
+            if near.any():
+                cost += self.w.crossing * self._hits(
+                    ln, names, self.weight[net], self._all[near], self._share[near])
         return cost
 
     def room_cost(self, ref: str, xs, ys, rot: float, exclude: Collection[str] = ()) -> np.ndarray:
@@ -164,22 +214,17 @@ class QuenchState:
         legal = self.legality
         yard = _shift(legal.local_courtyard(ref, rot), xs, ys)
         cost = np.zeros(len(xs))
-        part = legal.part(ref)
-        near: list[Box] = []
-        want: list[float] = []
-        for other, o in self.board.placed.parts.items():
-            if other == ref or other in exclude or other in legal.frames:
-                continue
-            if o.side == part.side or o.through_hole or part.through_hole:
-                near.append(legal.courtyard(other))
-                want.append(self.halo[ref] + self.halo[other])
-        if near and ref not in legal.frames:
-            short = np.maximum(np.array(want) - box_gap(yard, np.array(near)), 0.0)
+        if ref not in legal.frames:
+            me = self._index[ref]
+            near = self._bodies & ((self._sides == self._sides[me]) | self._drilled
+                                   | self._drilled[me])
+            near[[me, *(self._index[r] for r in exclude)]] = False
+            short = np.maximum(self._halos[me] + self._halos[near]
+                               - box_gap(yard, legal.yards()[near]), 0.0)
             cost += self.w.halo * (short ** 2).sum(axis=1)
         x0, y0, x1, y1 = legal.outline
-        if legal._walls:
-            lines = np.concatenate(legal._walls)
-            gaps = [box_line_distance(yard, lines).min(axis=1)]
+        if legal.walls:
+            gaps = [box_line_distance(yard, np.concatenate(legal.walls)).min(axis=1)]
         else:
             gaps = [yard[:, 0] - x0, yard[:, 1] - y0, x1 - yard[:, 2], y1 - yard[:, 3]]
         for gap in gaps:
@@ -218,7 +263,8 @@ class QuenchState:
     def move(self, poses: dict[str, Pose]) -> None:
         self.poses.update(poses)          # the same dict the legality rules read
         for net in {n for r in poses for n in self.of_part[r]}:
-            self.lines[net] = self._lines(net, {}, 1)[0]
+            self.lines[net] = self._lines(net, {}, 1)[0][0]
+        self._stack()
 
 
 # --- the moves --------------------------------------------------------------
