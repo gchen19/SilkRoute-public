@@ -36,22 +36,32 @@ that a board is right.
   ([#856](https://github.com/gchen19/SilkRein/issues/856)).
 - A Mouser call that failed is an error, not a missing part. `price_bom_mouser` lists such
   parts in the new `not_checked`.
-- An interrupted build no longer leaves a stale rule set behind, and a land-pattern check can
-  remove a wrong solder mask opening.
+- An interrupted build no longer leaves a stale rule set behind, and the next build no longer
+  takes its files for hand edits ([#895](https://github.com/gchen19/SilkRein/issues/895)). A
+  land-pattern check can remove a wrong solder mask opening.
+- A keep-out area with `allow_nets` builds without DRC errors on KiCad 10.0.4 and later
+  ([#897](https://github.com/gchen19/SilkRein/issues/897)).
+- Fiducials land inside the real board outline, and a feature that is off the board is
+  reported ([#901](https://github.com/gchen19/SilkRein/issues/901)).
+- More of the tools that place vias keep them clear of component holes
+  ([#904](https://github.com/gchen19/SilkRein/issues/904)).
 
 ### Behaviour changes
 
-- A check that the project sets to `ignore` is no longer passed over: `design_review` reports
-  the row as `partly_assessed`, `verify` says `clean: false`, and the fab package's DRC
-  verdict is `incomplete`. Each lists `project_ignored_checks`.
+- A check that the project sets to `ignore`, or lowers to `warning`, is no longer passed over:
+  `design_review` reports the row as `partly_assessed`, `verify` says `clean: false`, and the
+  fab package's DRC verdict is `incomplete`. The same for a custom rule that is silenced. There
+  is no waiver yet ([#900](https://github.com/gchen19/SilkRein/issues/900)).
+- With a keep-out's `allow_nets`, the zone in the board file is open and the rules file beside
+  it bars the other nets. `autoroute` obeys that; a router started from KiCad reads only the
+  zone.
 - Ground stitching stays inside the real board outline, cutouts and arcs included.
 - A few schematics come out in an earlier, cleaner arrangement
   ([#428](https://github.com/gchen19/SilkRein/issues/428)).
 
 ### Packages
 
-All at 0.0.3, except `silkrein-analysis` and `silkrein-firmware`, which did not change and
-stay at 0.0.2. The tools and their arguments are those of 0.0.2.
+All at 0.0.3, except `silkrein-firmware`, which did not change and stays at 0.0.2. The tools and their arguments are those of 0.0.2.
 
 ### Known limits
 

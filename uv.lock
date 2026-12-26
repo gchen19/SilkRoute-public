@@ -4241,7 +4241,7 @@ provides-extras = ["ipc", "extract", "gerber", "lcsc", "solids", "plot"]
 
 [[package]]
 name = "silkrein-analysis"
-version = "0.0.2"
+version = "0.0.3"
 source = { editable = "packages/silkrein-analysis" }
 dependencies = [
     { name = "jsonschema" },
