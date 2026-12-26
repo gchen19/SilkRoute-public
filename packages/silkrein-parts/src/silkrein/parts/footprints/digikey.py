@@ -921,7 +921,8 @@ class DigiKeyBackend:
         ``SortOptions`` (``{"Field": "Price", "SortOrder": "Ascending"}``).
 
         ``meta`` carries diagnostics: ``total`` (DigiKey's ProductsCount),
-        ``returned`` (len after limit), ``exact_matches``, and — when the
+        ``returned`` (len after limit), ``exact_matches``, ``categories`` (the
+        last category of the hits, commonest first), and — when the
         response carries a parametric ``FilterOptions`` block — ``filter_options``
         (the normalized parameter/value buckets a parametric push-down resolves
         its ParameterId/ValueId from). On failure an ``error`` string. Never
@@ -963,10 +964,16 @@ class DigiKeyBackend:
         # Surface the parametric filter buckets (SR-368) so the parametric adapter
         # can resolve ParameterId/ValueId without a second discovery contract.
         # Only when present — keeps meta unchanged for non-parametric responses.
-        from silkrein.parts.footprints.digikey_parametric import parse_filter_options
+        from silkrein.parts.footprints.digikey_parametric import (
+            hit_categories,
+            parse_filter_options,
+        )
+
         fo = parse_filter_options(raw)
         if fo:
             meta["filter_options"] = fo
+        if categories := hit_categories(raw):
+            meta["categories"] = categories
         return (listings, meta)
 
     def _fetch_media_links(self, digikey_pn: str) -> list[_MediaLink]:

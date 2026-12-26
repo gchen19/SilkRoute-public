@@ -44,7 +44,8 @@ def search_listings(backend: Any, req: PartRequirement, keywords: str, *, source
     sort, sorted_by = _SORTS.get(source, {}).get(first_priority or "", (None, None))
     if source == "digikey" and req.constraints:
         found = filtered_search(backend, keywords, part_class=req.part_class,
-                                constraints=req.constraints, limit=limit, sort=sort)
+                                constraints=req.constraints,
+                                operating_point=req.operating_point, limit=limit, sort=sort)
     else:
         listings, meta = backend.search_parts(keywords, limit=limit)
         found = FilteredSearch(listings, meta, keyword_total=meta.get("total"))
@@ -85,6 +86,7 @@ def search_listings(backend: Any, req: PartRequirement, keywords: str, *, source
         "calls": calls, "max_calls": MAX_SEARCH_CALLS,
         **({"keyword_total": found.keyword_total, "filtered": found.filtered}
            if found.request else {}),
+        **({"category": found.category} if found.request and found.category else {}),
         **({"parametric_pushdown": {"pushed": found.pushed if found.request else [],
                                     "residual": [c.field for c in req.constraints]
                                     if not found.request else found.residual}}
@@ -115,9 +117,16 @@ def coverage_warnings(meta: dict) -> list[str]:
         out.append(f"best is the best of {read} of {total} listings that {what}, read {order}, "
                    f"in {meta['calls']} of at most {meta['max_calls']} search calls: a better "
                    f"part may be among the rest. {_advice(meta)}")
-    if "filtered" in meta and total and total >= (meta.get("keyword_total") or total + 1):
-        out.append("the pushed-down filters left as many listings as the keywords alone: the "
+    inside = meta.get("category") or {}
+    before = inside.get("total") or meta.get("keyword_total")
+    if "filtered" in meta and total and total >= (before or total + 1):
+        out.append("the pushed-down filters left as many listings as the "
+                   f"{'category' if inside.get('total') else 'keywords'} alone: the "
                    "distributor may have ignored them")
+    if inside and inside["first_hits"] < inside["of"]:
+        out.append(f"the filtered search looked in one category only, {inside['name']!r}, which "
+                   f"had {inside['first_hits']} of the first {inside['of']} hits: of the other "
+                   f"categories, only those first hits were judged")
     if "problem" in meta:
         out.append(f"a search call failed, and what the others read was judged: "
                    f"{meta['problem']}")

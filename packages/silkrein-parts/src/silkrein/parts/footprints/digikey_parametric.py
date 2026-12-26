@@ -6,18 +6,20 @@ parameter name/value — its filter API keys on numeric ``ParameterId`` +
 triage ``Constraint``s into a DigiKey ``ParameterFilterRequest``.
 
 The insight that avoids a fabricated id table: DigiKey returns a
-``FilterOptions`` block on any keyword call, listing each parameter (with its
+``FilterOptions`` block, listing each parameter (with its
 ``ParameterId`` + display name) and the value *buckets* available for the
-result set (each with a ``ValueId`` + display text). Our triage
+result set (each with a ``ValueId`` + display text) — but only for a search inside
+one category (#886, seen live: a plain keyword search lists the makers alone). Our triage
 ``CLASS_ATTRIBUTE_MAPS`` already records, per canonical field, the DigiKey
 parameter *display names* (``flash_kb`` → ``"Program Memory Size"``) and a
 parser. So the flow is:
 
-    keyword call → read FilterOptions → for each Constraint, match its field's
+    keyword call → the category that most hits are in → the same call inside that
+    category → read FilterOptions → for each Constraint, match its field's
     DigiKey parameter name against the returned parameters, then pick the
     value buckets that SATISFY the constraint (reusing triage's own evaluator,
     so the server-side selection is identical to the client-side pass) →
-    submit a second keyword call with those ParameterId/ValueId selections.
+    submit another keyword call with those ParameterId/ValueId selections.
 
 No ``ParameterId``/``ValueId`` is hardcoded — every id is read live from the
 FilterOptions of the same query, so nothing goes stale. The only "curated
@@ -33,15 +35,16 @@ every constraint client-side over the merged candidates, so residuals are
 enforced regardless.
 
 The FilterOptions response schema is parsed defensively (several key spellings
-tolerated) because it is captured from DigiKey docs, not a live round-trip in
-CI — the live path carries a deselected marker like ``freerouting``/``openems``
-(same convention as SR-331's UNVERIFIED parametric classes). The request's shape is
+tolerated); no live round-trip runs in CI. The request's shape is
 the one of DigiKey's published OpenAPI document (Product Search v4): one
 ``ParameterFilterRequest`` object with the category the parameters belong to and
-their ``ParameterFilters``. It has not been sent to the live service from here.
+their ``ParameterFilters``. One live LDO search (#886) confirmed both: the category
+listed 19 parameters, all read here, and the filter took its 67,426 hits to 10,375. That
+the parts left do meet the limits was not looked at.
 """
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -50,7 +53,7 @@ from silkrein.core.pin_limits import normalize_mpn
 # --- FilterOptions parsing ---------------------------------------------------
 
 # Tolerated key spellings for the DigiKey V4 keyword-response FilterOptions
-# block (UNVERIFIED against live — pinned fixtures drive the tests).
+# block. The first of each is the one a live response had (#886).
 _FILTEROPTS_KEYS = ("FilterOptions", "filterOptions")
 _PARAMFILTER_KEYS = ("ParametricFilters", "ParameterFilters", "Parameters")
 _PARAM_ID_KEYS = ("ParameterId", "Id", "ParameterID")
@@ -58,6 +61,7 @@ _PARAM_NAME_KEYS = ("ParameterName", "Parameter", "Name")
 _VALUES_KEYS = ("FilterValues", "Buckets", "Values")
 _VALUE_ID_KEYS = ("ValueId", "Id", "ValueID")
 _VALUE_TEXT_KEYS = ("ValueName", "ParameterValue", "Value", "ValueText")
+_CATEGORY_ID_KEYS = ("CategoryId", "Id")
 
 
 def _first(d: dict, keys: tuple[str, ...]) -> Any:
@@ -114,22 +118,72 @@ def parse_filter_options(raw: dict) -> list[dict]:
     return out
 
 
+def hit_categories(raw: dict) -> list[dict]:
+    """``[{"id", "name", "hits"}, ...]``: the last category of each product of a response,
+    commonest first. A product names its top category, which holds the one below it."""
+    counts: Counter[tuple[str, str]] = Counter()
+    for product in (raw.get("Products") or []) if isinstance(raw, dict) else []:
+        node = product.get("Category") if isinstance(product, dict) else None
+        last = None
+        while isinstance(node, dict):
+            if _first(node, _CATEGORY_ID_KEYS) is not None:
+                last = str(_first(node, _CATEGORY_ID_KEYS)), str(node.get("Name") or "")
+            node = next(iter(node.get("ChildCategories") or []), None)
+        if last:
+            counts[last] += 1
+    return [{"id": cid, "name": name, "hits": n} for (cid, name), n in counts.most_common()]
+
+
 # --- constraint → ParameterFilterRequest -------------------------------------
 
 def _norm(s: str) -> str:
     return str(s).strip().casefold()
 
 
+#: What a bucket is judged with, beside its own text: nothing, and an adjustable output. A
+#: bucket shows one parameter, and "0.6V" may be an adjustable part's reference, or a
+#: dropout one that an adjustable part gives at an output voltage it does not name.
+_UNSEEN: tuple[dict[str, str], ...] = ({}, {
+    "Voltage - Output (Min/Fixed)": "0.1V", "Voltage - Output (Max)": "1000V",
+    "Output Type": "Adjustable"})
+
+
+def _attributes(part_class: str, constraints: list) -> dict[str, tuple[str, ...]]:
+    """The DigiKey parameter names that triage reads for each constrained field."""
+    from silkrein.parts.footprints import triage
+
+    asked = {str(getattr(c, "field", "?")) for c in constraints}
+    fields = (triage.CLASS_ATTRIBUTE_MAPS.get(part_class) or {"fields": ()})["fields"]
+    return {spec.field: tuple(spec.attributes) for spec in fields if spec.field in asked}
+
+
+def _kept_values(req: Any, field: str, param: dict) -> list[str]:
+    """The ids of ``param``'s values that do not rule a part out on ``field``.
+
+    ``req`` is the whole requirement, as the triage of a part reads it: a dropout given at
+    1 A does not fail a part for a project that takes 0.5 A (#886)."""
+    from silkrein.parts.footprints import triage
+
+    def fails(seen: dict[str, str]) -> bool:
+        checks = triage.evaluate_candidate(req, {"mpn": "?", "parameters": seen}).checks
+        return any(c.field == field and c.status == "fails" for c in checks)
+
+    return [v["id"] for v in param["values"]
+            if not all(fails({**beside, param["name"]: v["text"]}) for beside in _UNSEEN)]
+
+
 def build_parameter_filter_requests(
-    part_class: str, constraints: list, filter_options: list[dict],
+    part_class: str, constraints: list, filter_options: list[dict], operating_point: Any = None,
 ) -> tuple[list[dict], list[str], list[str]]:
     """Translate triage ``Constraint``s → DigiKey ``ParameterFilters``.
 
     ``filter_options`` is the output of :func:`parse_filter_options` for the
-    same keyword query. Returns ``(requests, pushed, residual)``:
+    same keyword query, ``operating_point`` the requirement's. Returns
+    ``(requests, pushed, residual)``:
 
     - ``requests`` — DigiKey ``ParameterFilters`` entries
-      (``{"ParameterId", "FilterValues": [{"Id"}, …]}``), one per pushed field.
+      (``{"ParameterId", "FilterValues": [{"Id"}, …]}``), one per parameter: the
+      values that every field read from it keeps.
     - ``pushed`` — canonical field names filtered server-side.
     - ``residual`` — canonical field names left to the client-side pass (no
       matching DigiKey parameter, or the filter wouldn't strictly narrow).
@@ -139,72 +193,40 @@ def build_parameter_filter_requests(
     narrows the offered buckets — so a push never over-drops.
     """
     from silkrein.parts.footprints import triage
-    from silkrein.parts.footprints.triage_directions import SETTABLE_FIELDS
 
-    cmap = triage.CLASS_ATTRIBUTE_MAPS.get(part_class)
-    if not cmap:
-        # Unknown class: nothing to map — everything is client-side.
-        return [], [], [str(getattr(c, "field", "?")) for c in constraints]
-
-    # canonical field -> the DigiKey parameter display names triage expects.
-    field_attrs: dict[str, tuple[str, ...]] = {
-        spec.field: tuple(spec.attributes) for spec in cmap["fields"]
-    }
+    field_attrs = _attributes(part_class, constraints)
+    req = triage.PartRequirement(part_class=part_class, constraints=list(constraints),
+                                 operating_point=operating_point) if field_attrs else None
     # normalized DigiKey parameter name -> the FilterOptions entry.
     by_name: dict[str, dict] = {_norm(p["name"]): p for p in filter_options}
 
-    requests: list[dict] = []
+    kept: dict[Any, list[str]] = {}         # parameter id -> its values to ask for
     pushed: list[str] = []
     residual: list[str] = []
-
-    for con in constraints:
-        field = getattr(con, "field", None)
-        attrs = field_attrs.get(field)
-        param = None
-        if attrs:
-            for a in attrs:
-                param = by_name.get(_norm(a))
-                if param is not None:
-                    break
+    for name in dict.fromkeys(str(getattr(c, "field", "?")) for c in constraints):
+        param = next((by_name[_norm(a)] for a in field_attrs.get(name, ())
+                      if _norm(a) in by_name), None)
         if param is None:
-            residual.append(str(field))
+            residual.append(name)
             continue
-
-        # Pick the value buckets that satisfy THIS constraint, reusing triage's
-        # own evaluator so server selection == client selection. A bucket is
-        # kept unless triage says it fails (meets|marginal both survive).
-        req = triage.PartRequirement(part_class=part_class, constraints=[con])
-        keep_ids: list[str] = []
-        for v in param["values"]:
-            # A bucket shows one parameter, so "0.6V" may be an adjustable
-            # part's reference: only a voltage above the rail rules a part out.
-            fake = {"mpn": "?", "parameters": {
-                param["name"]: v["text"],
-                **({"Output Type": "Adjustable"} if field in SETTABLE_FIELDS else {})}}
-            if triage.evaluate_candidate(req, fake).status != "fails":
-                keep_ids.append(v["id"])
-
+        ids = _kept_values(req, name, param)
+        both = [i for i in kept.get(param["parameter_id"], ids) if i in set(ids)]
         # Push only when the filter strictly narrows (some fail, ≥1 passes).
-        if keep_ids and len(keep_ids) < len(param["values"]):
-            requests.append({
-                "ParameterId": param["parameter_id"],
-                "FilterValues": [{"Id": vid} for vid in keep_ids],
-            })
-            pushed.append(str(field))
+        if both and len(ids) < len(param["values"]):
+            kept[param["parameter_id"]] = both
+            pushed.append(name)
         else:
-            residual.append(str(field))
-
-    return requests, pushed, residual
+            residual.append(name)
+    return [{"ParameterId": pid, "FilterValues": [{"Id": i} for i in ids]}
+            for pid, ids in kept.items()], pushed, residual
 
 
 def _one_category(part_class: str, constraints: list, filter_options: list[dict]) -> list[dict]:
     """The parameters of the one category that has most of the constrained fields. A
     request names a single category, and two may each have a ``Voltage - Supply`` with
     ids of its own."""
-    from silkrein.parts.footprints import triage
-
-    wanted = {_norm(a) for spec in triage.CLASS_ATTRIBUTE_MAPS[part_class]["fields"]
-              if spec.field in {c.field for c in constraints} for a in spec.attributes}
+    wanted = {_norm(a) for names in _attributes(part_class, constraints).values()
+              for a in names}
     groups: dict[str | None, list[dict]] = {}
     for p in filter_options:
         groups.setdefault(p.get("category_id"), []).append(p)
@@ -213,13 +235,13 @@ def _one_category(part_class: str, constraints: list, filter_options: list[dict]
 
 
 def build_filter_request(
-    part_class: str, constraints: list, filter_options: list[dict],
+    part_class: str, constraints: list, filter_options: list[dict], operating_point: Any = None,
 ) -> tuple[dict | None, list[str], list[str]]:
     """``(FilterOptionsRequest or None, pushed, residual)`` for the constraints: what
     :func:`build_parameter_filter_requests` finds, in the shape DigiKey takes."""
     options = _one_category(part_class, constraints, filter_options)
     filters, pushed, residual = build_parameter_filter_requests(
-        part_class, constraints, options)
+        part_class, constraints, options, operating_point)
     if not filters:
         return None, pushed, residual
     category = options[0].get("category_id")
@@ -240,28 +262,53 @@ class FilteredSearch:
     residual: list[str] = field(default_factory=list)
     request: dict | None = None     # the FilterOptionsRequest that is in force
     keyword_total: int | None = None
+    category: dict | None = None    # the one asked inside: name, total, first_hits, of
     calls: int = 1
     problem: str | None = None      # why the filtered call was not used
 
 
-def filtered_search(backend: Any, keywords: str, *, part_class: str, constraints: list,
-                    **ask: Any) -> FilteredSearch:
-    """Search DigiKey by keyword, then again with every constraint it can filter on.
+def _inside_category(backend: Any, keywords: str, out: FilteredSearch, ask: dict) -> list[dict]:
+    """The parameters DigiKey lists for the search inside the category that most of the
+    first hits are in. A plain keyword search lists none (#886)."""
+    categories = out.meta.get("categories") or []
+    if not categories:
+        return []
+    top = categories[0]
+    out.calls += 1
+    _, meta = backend.search_parts(
+        keywords, **{**ask, "limit": 1},
+        filter_request={"CategoryFilter": [{"Id": top["id"]}]})
+    if meta.get("error"):
+        out.problem = str(meta["error"])
+        return []
+    out.category = {"name": top["name"], "total": meta.get("total"), "first_hits": top["hits"],
+                    "of": sum(c["hits"] for c in categories)}
+    return meta.get("filter_options") or []
 
+
+def filtered_search(backend: Any, keywords: str, *, part_class: str, constraints: list,
+                    operating_point: Any = None, **ask: Any) -> FilteredSearch:
+    """Search DigiKey by keyword, then again with every constraint it can filter on. In
+    between, where the first reply lists no parameters, ask for those of one category.
+
+    ``operating_point`` is the requirement's: a value given at another point rules no part out.
     The one push-down of ``find_parts_all`` and of ``triage_parts``' own search. ``ask``
     goes to both calls (``limit``, ``manufacturer``), but ``sort`` only to the filtered
-    one. When the second call fails the first one's listings stand; when the first fails
+    one. When a later call fails the first one's listings stand; when the first fails
     its ``meta`` has the ``error``."""
     sort = ask.pop("sort", None)
     listings, meta = backend.search_parts(keywords, **ask)
     out = FilteredSearch(listings, meta, keyword_total=meta.get("total"))
     if meta.get("error"):
         return out
+    options = meta.get("filter_options") or []
+    if not options and _attributes(part_class, constraints):
+        options = _inside_category(backend, keywords, out, ask)
     request, out.pushed, out.residual = build_filter_request(
-        part_class, constraints, meta.get("filter_options") or [])
+        part_class, constraints, options, operating_point)
     if request is None:
         return out
-    out.calls = 2
+    out.calls += 1
     found, found_meta = backend.search_parts(
         keywords, **ask, filter_request=request, **({"sort": sort} if sort else {}))
     if found_meta.get("error"):
@@ -279,4 +326,4 @@ def _mpn(listing: Any) -> str:
 
 
 __all__ = ["FilteredSearch", "build_filter_request", "build_parameter_filter_requests",
-           "filtered_search", "parse_filter_options"]
+           "filtered_search", "hit_categories", "parse_filter_options"]

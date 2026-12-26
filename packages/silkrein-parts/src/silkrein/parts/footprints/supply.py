@@ -729,6 +729,10 @@ class _DigiKeySearchBackend(_DistributorSearchBackend):
             # still enforces the constraints over the merged set.
             return _cands(found.listings), {**out, "error": found.meta["error"]}
         out["parametric_pushdown"] = {"pushed": found.pushed, "residual": found.residual}
+        if found.request and found.category:
+            out["category"] = found.category
+        if found.problem:       # the filter was not used, and why
+            out["problem"] = found.problem
         if found.meta.get("rate_limited"):
             out["rate_limited"] = True
         # What DigiKey filtered out still goes to the merge, as evidence only: a part
