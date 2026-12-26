@@ -14,11 +14,16 @@ Verdict, in order (a REJECT is an exit code, a ranking is the SCORE):
    (``--rules-from``), after a zone refill — never the loop's staged copy,
    which the router may have written down (SR-1108/SR-1455). ``floor`` =
    unconnected + ERROR violations. A floor above the baseline REJECTS.
-2. **The recipe grade** (:func:`authoring.recipes.considerations_report.grade_considerations`, the
+2. **The placement's own errors** (:func:`placement_errors`): shorts, too small distances and
+   overlapping courtyards between parts, or between a part and copper that was on the board
+   before the route. The router did not make them and cannot repair them. More of them than on
+   the best board so far (``--best-placement-errors``) REJECTS, whatever the round closes:
+   the floor alone would let two closed nets pay for a short.
+3. **The recipe grade** (:func:`authoring.recipes.considerations_report.grade_considerations`, the
    body of the ``grade_layout_considerations`` tool)
    on the placed board. A ``placement_mean`` below the baseline minus
    ``--grade-tolerance`` REJECTS — the E3 regression is exactly this.
-3. Otherwise ``SCORE = floor + 1e-9 · router_iterations`` (from the
+4. Otherwise ``SCORE = floor + 1e-9 · router_iterations`` (from the
    route.json when present): fewer open nets / errors first, cheaper route as
    the tie-break — the M5 key with the grade as a hard constraint rather than
    a weighted term (no measured exchange rate exists between them).
@@ -30,6 +35,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -37,12 +43,21 @@ from typing import Any
 REJECT_FLOOR = 3
 REJECT_GRADE = 4
 REJECT_ERROR = 5
+REJECT_PLACEMENT = 6
+
+#: DRC kinds that a part's place alone can cause. ``solder_mask_bridge`` is left out: with a
+#: short it says the same thing a second time.
+PLACEMENT_KINDS = frozenset({"shorting_items", "clearance", "hole_clearance", "hole_to_hole",
+                             "courtyards_overlap", "copper_edge_clearance"})
+# How DRC words an item that belongs to a footprint, or to the board's edge.
+_OF_A_PART = re.compile(r"^Footprint |\bpad\b.* of ", re.IGNORECASE)
+_EDGE = " on Edge.Cuts"
 
 
 def census(routed: Path, rules_from: Path, cli=None) -> dict:
-    """``{unconnected, open_nets, drc_errors, drc_kinds, floor}`` for ``routed`` graded in
-    place against ``rules_from``'s project, refilled first when it has zones.
-    ``open_nets``: the nets of the unconnected items, as DRC prints them."""
+    """``{unconnected, open_nets, drc_errors, drc_kinds, placement_errors, floor}`` for
+    ``routed`` graded in place against ``rules_from``'s project, refilled first when it has
+    zones. ``open_nets``: the nets of the unconnected items, as DRC prints them."""
     from silkrein.core.cli import KiCadCli
     from silkrein.core.run_report import require_report
     from silkrein.route.explain_board import nets_of
@@ -59,7 +74,26 @@ def census(routed: Path, rules_from: Path, cli=None) -> dict:
         kinds[str(v.get("type"))] = kinds.get(str(v.get("type")), 0) + 1
     return {"unconnected": len(unc), "open_nets": sorted({n for v in unc for n in nets_of(v, {})}),
             "drc_errors": len(errs), "drc_kinds": kinds,
+            "placement_errors": placement_errors(errs, rules_from),
             "floor": len(unc) + len(errs)}
+
+
+def placement_errors(errors: list[dict], board: Path) -> int:
+    """How many of the DRC ``errors`` the placement alone makes: of :data:`PLACEMENT_KINDS`,
+    with a part in it, and with nothing in it that the router laid. ``board`` is the board
+    before the route: copper whose uuid it holds was there already."""
+    before = board.read_text(errors="replace") if board.is_file() else ""
+
+    def laid(item: dict) -> bool:
+        words, uuid = str(item.get("description", "")), str(item.get("uuid", ""))
+        return not (_OF_A_PART.search(words) or words.endswith(_EDGE)
+                    or (not words.startswith("Zone") and uuid and uuid in before))
+    n = 0
+    for v in errors:
+        items = v.get("items") or []
+        n += (v.get("type") in PLACEMENT_KINDS and not any(map(laid, items))
+              and any(_OF_A_PART.search(str(i.get("description", ""))) for i in items))
+    return n
 
 
 def grade(placed: Path, spec: dict, recipe: Any) -> float | None:
@@ -88,14 +122,22 @@ def route_iterations(route_json: Path | None) -> int:
 
 def verdict(placed: Path, routed: Path, route_json: Path | None, *, spec: dict, recipe: Any,
             rules_from: Path, baseline_floor: int | None, baseline_mean: float | None,
-            grade_tolerance: float, cli=None) -> dict:
-    """The gate as data: ``{accept, exit_code, score, floor, mean, why, census}``."""
+            grade_tolerance: float, best_placement_errors: int | None = None,
+            cli=None) -> dict:
+    """The gate as data: ``{accept, exit_code, score, floor, mean, why, census}``.
+    ``best_placement_errors``: of the best board so far."""
     c = census(routed, rules_from, cli=cli)
     out: dict[str, Any] = {"census": c, "floor": c["floor"], "mean": None}
     if baseline_floor is not None and c["floor"] > baseline_floor:
         out.update(accept=False, exit_code=REJECT_FLOOR, score=None,
                    why=f"floor {c['floor']} > baseline {baseline_floor} "
                        f"({c['unconnected']}u + {c['drc_errors']}e: {c['drc_kinds']})")
+        return out
+    mine = c.get("placement_errors")
+    if mine is not None and best_placement_errors is not None and mine > best_placement_errors:
+        out.update(accept=False, exit_code=REJECT_PLACEMENT, score=None,
+                   why=f"{mine} error(s) made by the placement > {best_placement_errors} on the "
+                       f"best board so far ({c['drc_kinds']})")
         return out
     mean = grade(placed, spec, recipe)
     out["mean"] = mean
@@ -141,6 +183,7 @@ def main(argv=None) -> int:
                     help="the ORIGINAL board (its .kicad_pro is the ruler)")
     ap.add_argument("--baseline-floor", type=int, default=None)
     ap.add_argument("--baseline-mean", type=float, default=None)
+    ap.add_argument("--best-placement-errors", type=int, default=None)
     ap.add_argument("--grade-tolerance", type=float, default=0.005)
     ap.add_argument("--log", type=Path, default=None, help="append the verdict as one JSON line")
     a = ap.parse_args(argv)
@@ -151,7 +194,8 @@ def main(argv=None) -> int:
             recipe = json.loads(Path(a.recipe).read_text())
         v = judge(a.placed, a.routed, a.route_json, spec=spec, recipe=recipe,
                   rules_from=a.rules_from, baseline_floor=a.baseline_floor,
-                  baseline_mean=a.baseline_mean, grade_tolerance=a.grade_tolerance)
+                  baseline_mean=a.baseline_mean, grade_tolerance=a.grade_tolerance,
+                  best_placement_errors=a.best_placement_errors)
     except (OSError, ValueError) as exc:              # an unreadable spec or recipe
         v = refusal(f"{type(exc).__name__}: {exc}")
     v["placed"] = str(a.placed)

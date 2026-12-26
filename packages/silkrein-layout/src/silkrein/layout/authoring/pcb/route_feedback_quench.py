@@ -27,7 +27,8 @@ mechanism works; it has no idea what a hot loop is. This module gives it one:
   loop exists to move);
 * **the accept gate** — :mod:`route_feedback_accept`: a round is kept only if DRC
   in place (against the ORIGINAL project rules) does not rise above the input's
-  floor AND the recipe grade does not drop below the input's, then ranked by the
+  floor, the placement makes no more errors of its own (a short, a courtyard overlap) than
+  the best board so far, AND the recipe grade does not drop below the input's, then ranked by the
   M5 floor. The E3 L1 move is rejected by that gate;
 * **what is open** — the nets the router names, and when it names none the ones KiCad's
   DRC still finds unconnected on the routed board. ``nothing_to_repair`` means that KiCad
@@ -398,7 +399,8 @@ def _rounds(job: _Job, res: QuenchRepairResult, start: _Routed, board: RepairBoa
         placed.write_text(text, encoding="utf-8")
         _copy_sidecars(job.staged, placed)
         got = _route(job, placed, placed.with_name(placed.stem + "_routed.kicad_pcb"))
-        v = _judge(job, got)
+        v = _judge(job, got, next(v for v in reversed(res.verdicts)
+                                  if v.get("kept") or v["round"] == 0)["census"])
         got.open_nets = _open_nets(v.get("census"))
         v.update(round=n, placed=str(placed), moved=sorted(poses), cap_mm=round(cap, 3),
                  kept=bool(v["accept"] and v["score"] < best_score))
@@ -452,8 +454,9 @@ def _new_placement(job: _Job, targets: list[str], nets: set[str], board: RepairB
     return None, cap
 
 
-def _judge(job: _Job, got: _Routed) -> dict:
-    """The accept gate on one round; a round that could not be routed or graded is refused."""
+def _judge(job: _Job, got: _Routed, best: dict) -> dict:
+    """The accept gate on one round; a round that could not be routed or graded is refused.
+    ``best``: the census of the best board so far."""
     base = job.baseline
     if got.reason is not None:
         return {**accept.refusal(got.reason), "routed": None}
@@ -461,7 +464,7 @@ def _judge(job: _Job, got: _Routed) -> dict:
     v = accept.judge(got.placed, routed, routed.with_name(routed.stem + ".json"), spec=job.spec,
                      recipe=job.recipe, rules_from=job.pcb, baseline_floor=base["floor"],
                      baseline_mean=base["placement_mean"], grade_tolerance=job.grade_tolerance,
-                     cli=job.cli)
+                     best_placement_errors=best.get("placement_errors"), cli=job.cli)
     return {**v, "routed": str(routed)}
 
 

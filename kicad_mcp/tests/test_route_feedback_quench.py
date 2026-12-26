@@ -163,16 +163,16 @@ class _Router:
 
 
 def _repair(tmp_path, monkeypatch, router, floors, *, means=(1.0,), unconnected=None,
-            open_nets=(), relaid=str, **kw):
+            open_nets=(), own_errors=None, relaid=str, **kw):
     """The loop on a board whose nets A and B cross because R1 is the wrong way round, and
     whose R1 has a way to go, so that each wider cap gives a new placement.
     ``floors``: what DRC finds on each routed board, in order (an exception: it fails), and
-    ``open_nets`` the nets it names where any are open; ``relaid``: rewrites the board's
-    text."""
+    ``open_nets`` the nets it names where any are open; ``own_errors``: how many errors of
+    each the placement makes itself; ``relaid``: rewrites the board's text."""
     pcb = board(tmp_path, part("U1", 10, 5, ("A", "B")), part("R1", 10, 18, ("B", "A")),
                 part("U2", 16, 5, ("C", "D")), part("R2", 16, 14, ("C", "D"), name="lib:C"))
     pcb.write_text(relaid(pcb.read_text()))
-    todo = list(floors)
+    todo, own = list(floors), list(own_errors or [])
 
     def census(_routed, _rules_from, cli=None):
         floor = todo.pop(0) if len(todo) > 1 else todo[0]
@@ -180,7 +180,8 @@ def _repair(tmp_path, monkeypatch, router, floors, *, means=(1.0,), unconnected=
             raise floor
         n = floor if unconnected is None else unconnected
         return {"unconnected": n, "open_nets": sorted(open_nets) if n else [], "drc_errors": 0,
-                "drc_kinds": {}, "floor": floor}
+                "drc_kinds": {}, "floor": floor,
+                **({"placement_errors": own.pop(0)} if own else {})}
 
     monkeypatch.setattr(acc, "census", census)
     grades = list(means)
@@ -358,6 +359,74 @@ def test_nothing_to_repair_is_said_only_when_kicad_finds_nothing_open(tmp_path, 
     res, _before, _out = _repair(tmp_path, monkeypatch, _Router(_summary()), [4], unconnected=0,
                                  open_nets=("A",))
     assert res.stopped_because == "nothing_to_repair" and res.reason is None
+
+
+# --- errors the placement makes itself ------------------------------------------------------
+
+def test_closed_nets_do_not_pay_for_a_short_the_placement_makes(tmp_path, monkeypatch):
+    # floor 3 -> 1: three nets closed, one short of two parts gained
+    res, before, out = _repair(tmp_path, monkeypatch, _Router(_summary("A")), [3, 1],
+                               own_errors=[0, 1], rounds=1)
+    assert res.verdicts[1]["exit_code"] == acc.REJECT_PLACEMENT and not res.verdicts[1]["kept"]
+    assert "1 error(s) made by the placement > 0" in res.verdicts[1]["why"]
+    assert res.stopped_because == "no_round_accepted" and out.read_bytes() == before
+
+
+def test_the_best_board_so_far_is_what_counts_not_the_input(tmp_path, monkeypatch):
+    # the input has two such errors, the first round leaves none: from there one is too many
+    res, _before, _out = _repair(tmp_path, monkeypatch, _Router(_summary("A")), [5, 3, 1, 2],
+                                 own_errors=[2, 0, 1, 0], rounds=3)
+    assert [v["kept"] for v in res.verdicts] == [False, True, False, True]
+    assert res.verdicts[2]["exit_code"] == acc.REJECT_PLACEMENT and res.final["floor"] == 2
+
+
+def _violation(kind, *items):
+    return {"type": kind, "severity": "error",
+            "items": [{"description": d, "uuid": u} for d, u in items]}
+
+
+def test_an_error_is_the_placements_when_the_router_laid_nothing_of_it(tmp_path):
+    board_file = tmp_path / "in.kicad_pcb"
+    board_file.write_text('(kicad_pcb (segment (uuid "old-track")) (zone (uuid "z")))')
+    pad, hole = ("Pad 1 [A] of R1 on F.Cu", "p1"), ("PTH pad 2 [GND] of J2", "p2")
+    peg, old = ("NPTH pad of H1", "h"), ("Track [B] on F.Cu, length 3 mm", "old-track")
+    new, via = ("Track [B] on F.Cu, length 3 mm", "new"), ("Via [B] on F.Cu - B.Cu", "v")
+    mine = [_violation("shorting_items", pad, hole), _violation("clearance", pad, old),
+            _violation("hole_clearance", peg, pad), _violation("hole_to_hole", hole, peg),
+            _violation("courtyards_overlap", ("Footprint R1", "f1"), ("Footprint U1", "f2")),
+            _violation("copper_edge_clearance", ("Segment on Edge.Cuts", "e"), pad)]
+    routers = [_violation("clearance", pad, new), _violation("shorting_items", new, old),
+               _violation("hole_clearance", via, pad), _violation("clearance", old, old),
+               _violation("clearance", pad, ("Zone [B] on F.Cu", "z")),
+               _violation("copper_edge_clearance", ("Segment on Edge.Cuts", "e"), new),
+               _violation("solder_mask_bridge", pad, hole), _violation("silk_overlap", pad, pad)]
+    assert [acc.placement_errors([v], board_file) for v in mine] == [1] * len(mine)
+    assert [acc.placement_errors([v], board_file) for v in routers] == [0] * len(routers)
+    assert acc.placement_errors(mine + routers, board_file) == len(mine)
+    assert acc.placement_errors(mine, tmp_path / "gone.kicad_pcb") == len(mine) - 1
+
+
+def test_the_census_counts_what_kicads_own_words_say(tmp_path):
+    """R1 and R2 are set on each other, and R3 on a track that was there before."""
+    import shutil
+
+    import pytest
+    if shutil.which("kicad-cli") is None:
+        pytest.skip("needs kicad-cli")
+    track = ('\t(segment (start 3 15) (end 17 15) (width 0.2) (layer "F.Cu") (net "Z")'
+             ' (uuid "%s"))\n')
+    old, new = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"
+    ends = [part(f"Z{x}", x, 15, ("Z",), pads=[(0, 0)], body=(0.3, 0.3)) for x in (3, 17)]
+    pcb = board(tmp_path, part("R1", 8, 5, ("A", "B")), part("R2", 9, 5, ("C", "D")),
+                part("R3", 10, 15, ("E", "Z")), *ends, extra=track % old)
+    pcb.with_suffix(".kicad_pro").write_text(json.dumps({"board": {"design_settings": {
+        "rules": {"min_clearance": 0.1}}}, "meta": {"version": 1}}))
+    kinds = acc.census(pcb, pcb)
+    assert kinds["drc_kinds"]["shorting_items"] >= 2
+    laid = tmp_path / "routed.kicad_pcb"
+    laid.write_text(pcb.read_text().replace(old, new))
+    # as the router's own the same track is no fault of the placement
+    assert 1 <= acc.census(laid, pcb)["placement_errors"] < kinds["placement_errors"]
 
 
 def test_the_census_names_the_open_nets_as_drc_prints_them(tmp_path):
