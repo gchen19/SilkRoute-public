@@ -40,10 +40,12 @@ REJECT_ERROR = 5
 
 
 def census(routed: Path, rules_from: Path, cli=None) -> dict:
-    """``{unconnected, drc_errors, drc_kinds, floor}`` for ``routed`` graded in
-    place against ``rules_from``'s project, refilled first when it has zones."""
+    """``{unconnected, open_nets, drc_errors, drc_kinds, floor}`` for ``routed`` graded in
+    place against ``rules_from``'s project, refilled first when it has zones.
+    ``open_nets``: the nets of the unconnected items, as DRC prints them."""
     from silkrein.core.cli import KiCadCli
     from silkrein.core.run_report import require_report
+    from silkrein.route.explain_board import nets_of
     cli = cli or KiCadCli()
     with contextlib.suppress(Exception):               # a refill that cannot run is not a verdict
         if "(zone" in routed.read_text(errors="replace"):
@@ -55,7 +57,8 @@ def census(routed: Path, rules_from: Path, cli=None) -> dict:
     kinds: dict[str, int] = {}
     for v in errs:
         kinds[str(v.get("type"))] = kinds.get(str(v.get("type")), 0) + 1
-    return {"unconnected": len(unc), "drc_errors": len(errs), "drc_kinds": kinds,
+    return {"unconnected": len(unc), "open_nets": sorted({n for v in unc for n in nets_of(v, {})}),
+            "drc_errors": len(errs), "drc_kinds": kinds,
             "floor": len(unc) + len(errs)}
 
 

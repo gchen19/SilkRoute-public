@@ -162,19 +162,24 @@ class _Router:
         return SimpleNamespace(ok=True, reason=None, stats={"summary": got}, log="the log")
 
 
-def _repair(tmp_path, monkeypatch, router, floors, *, means=(1.0,), unconnected=None, **kw):
+def _repair(tmp_path, monkeypatch, router, floors, *, means=(1.0,), unconnected=None,
+            open_nets=(), relaid=str, **kw):
     """The loop on a board whose nets A and B cross because R1 is the wrong way round, and
     whose R1 has a way to go, so that each wider cap gives a new placement.
-    ``floors``: what DRC finds on each routed board, in order (an exception: it fails)."""
+    ``floors``: what DRC finds on each routed board, in order (an exception: it fails), and
+    ``open_nets`` the nets it names where any are open; ``relaid``: rewrites the board's
+    text."""
     pcb = board(tmp_path, part("U1", 10, 5, ("A", "B")), part("R1", 10, 18, ("B", "A")),
                 part("U2", 16, 5, ("C", "D")), part("R2", 16, 14, ("C", "D"), name="lib:C"))
+    pcb.write_text(relaid(pcb.read_text()))
     todo = list(floors)
 
     def census(_routed, _rules_from, cli=None):
         floor = todo.pop(0) if len(todo) > 1 else todo[0]
         if isinstance(floor, Exception):
             raise floor
-        return {"unconnected": floor if unconnected is None else unconnected, "drc_errors": 0,
+        n = floor if unconnected is None else unconnected
+        return {"unconnected": n, "open_nets": sorted(open_nets) if n else [], "drc_errors": 0,
                 "drc_kinds": {}, "floor": floor}
 
     monkeypatch.setattr(acc, "census", census)
@@ -312,3 +317,92 @@ def test_the_loop_gives_the_same_answer_twice(tmp_path, monkeypatch):
         res, _before, out = _repair(tmp_path / name, monkeypatch, router, [2, 1, 1, 0], rounds=3)
         runs.append((res.moved, [v["kept"] for v in res.verdicts], out.read_bytes(), router.boards))
     assert runs[0] == runs[1] and "R2" in runs[0][0]           # a part on a blocker net moves too
+
+
+# --- what is open is KiCad's to say ------------------------------------------------------
+
+def test_nets_only_kicad_finds_open_are_repaired(tmp_path, monkeypatch):
+    """The router calls every net done, KiCad finds A and B in pieces: a round moves their
+    parts, and once nothing is open the loop ends."""
+    router = _Router(_summary())
+    res, _before, _out = _repair(tmp_path, monkeypatch, router, [2, 0], open_nets=("A", "B"))
+    assert res.stopped_because == "converged" and res.rounds_run == 2 and set(res.moved) == {"R1"}
+    assert res.failed_before == []                             # the router's own list, as it was
+    assert res.baseline["census"]["open_nets"] == ["A", "B"]
+
+
+def test_the_loop_goes_on_when_the_router_stops_naming_nets(tmp_path, monkeypatch):
+    router = _Router(_summary("A"), _summary())
+    res, _before, _out = _repair(tmp_path, monkeypatch, router, [3, 2, 2, 0], rounds=5,
+                                 open_nets=("C",), max_displacement_mm=1.0)
+    assert res.stopped_because == "converged" and res.rounds_run == 4
+    assert [v["kept"] for v in res.verdicts] == [False, True, False, True]
+    assert set(res.verdicts[1]["moved"]) == {"R1"} and "R2" in res.verdicts[2]["moved"]
+
+
+def test_open_nets_with_no_part_to_move_are_not_called_repaired(tmp_path, monkeypatch):
+    locked = ["U1", "U2", "R1", "R2"]
+    for name, kw in {"named": {"open_nets": ("A",)}, "unnamed": {}}.items():
+        (tmp_path / name).mkdir()
+        res, before, out = _repair(tmp_path / name, monkeypatch, _Router(_summary()), [3],
+                                   lock_refs=locked, **kw)
+        assert res.ok and res.stopped_because == "no_movable_target" and res.rounds_run == 1
+        assert ("A" if kw else "3 open") in res.reason and out.read_bytes() == before
+    # the same for a net the router names itself
+    res, _before, _out = _repair(tmp_path, monkeypatch, _Router(_summary("A")), [3],
+                                 lock_refs=locked)
+    assert res.stopped_because == "no_movable_target"
+
+
+def test_nothing_to_repair_is_said_only_when_kicad_finds_nothing_open(tmp_path, monkeypatch):
+    res, _before, _out = _repair(tmp_path, monkeypatch, _Router(_summary()), [4], unconnected=0,
+                                 open_nets=("A",))
+    assert res.stopped_because == "nothing_to_repair" and res.reason is None
+
+
+def test_the_census_names_the_open_nets_as_drc_prints_them(tmp_path):
+    def item(text):
+        return {"items": [{"description": text}, {"description": text}]}
+    routed = tmp_path / "r.kicad_pcb"
+    routed.write_text("(kicad_pcb)")
+    report = {"violations": [], "unconnected_items": [
+        item("Pad 1 [D[0]] of R1 on F.Cu"), item("Track [/A/B] on F.Cu, length 1 mm"),
+        item("Pad 2 [D[0]] of R2 on F.Cu")]}
+    cli = SimpleNamespace(drc=lambda *_a, **_k: SimpleNamespace(report=report))
+    got = acc.census(routed, routed, cli=cli)
+    assert got["unconnected"] == 3 and got["open_nets"] == ["/A/B", "D[0]"]
+
+
+def test_a_net_that_drc_spells_otherwise_still_finds_its_parts(tmp_path):
+    pcb = board(tmp_path, part("R1", 5, 5, ("/A{slash}B", "C")), part("R2", 9, 9, ("C", "D")))
+    read = qb.read_repair_board(pcb)
+    best = q._Routed(pcb, open_nets=("/A/B",))
+    assert q._aim(best, read, []) == (["R1"], {"/A{slash}B"})
+
+
+# --- a board KiCad did not lay out ---------------------------------------------------------
+
+def test_a_board_without_tabs_is_repaired_and_its_ics_are_locked(tmp_path, monkeypatch):
+    runs = {}
+    for name, relaid in {"tabs": str, "spaces": lambda s: s.replace("\t", "  "),
+                         "none": lambda s: s.replace("\t", "")}.items():
+        (tmp_path / name).mkdir()
+        res, _before, _out = _repair(
+            tmp_path / name, monkeypatch, _Router(_summary("A")), [1, 0], rounds=1, relaid=relaid,
+            lock_refs=None, lock_min_pads=2)
+        assert res.locked_refs == ["R1", "R2", "U1", "U2"], name
+        (tmp_path / name / "b").mkdir()
+        res, _before, _out = _repair(tmp_path / name / "b", monkeypatch, _Router(_summary("A")),
+                                     [1, 0], rounds=1, relaid=relaid)
+        assert res.stopped_because == "converged", name
+        runs[name] = res.moved
+    assert runs["tabs"] and runs["tabs"] == runs["spaces"] == runs["none"]
+
+
+def test_a_move_that_cannot_be_written_is_a_result_with_a_reason(tmp_path, monkeypatch):
+    def broken(_text, poses):
+        raise KeyError(", ".join(poses))
+    monkeypatch.setattr(q, "write_poses", broken)
+    res, before, out = _repair(tmp_path, monkeypatch, _Router(_summary("A")), [1])
+    assert not res.ok and res.stopped_because == "loop_error" and "R1" in res.reason
+    assert out.read_bytes() == before

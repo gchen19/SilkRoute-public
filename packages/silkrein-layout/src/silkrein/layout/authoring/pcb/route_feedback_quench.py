@@ -29,6 +29,10 @@ mechanism works; it has no idea what a hot loop is. This module gives it one:
   in place (against the ORIGINAL project rules) does not rise above the input's
   floor AND the recipe grade does not drop below the input's, then ranked by the
   M5 floor. The E3 L1 move is rejected by that gate;
+* **what is open** — the nets the router names, and when it names none the ones KiCad's
+  DRC still finds unconnected on the routed board. ``nothing_to_repair`` means that KiCad
+  finds none; ``no_movable_target`` that every part on the open nets is locked, pinned or
+  too big (``reason`` names the nets);
 * **bounds** — rounds, displacement cap, time budget; reported as ``rounds_run`` /
   ``stopped_because`` / per-round verdicts. When the time runs out the best round
   so far is the result.
@@ -37,13 +41,13 @@ The board handed in is the EMITTED one (``build_project`` output, recipe copper
 stamped) because that is the board the router sees (SR-1044's finding). Placement
 moves footprints and not copper; the stamped escapes it detaches are re-stamped by
 the caller's normal route flow. A part is never set down on another net's copper
-(:mod:`quench_legality`), which the script did not check.
+or too near to a hole (:mod:`quench_legality`), which the script did not check. The board
+may be laid out by another program than KiCad: it is read by its brackets.
 """
 from __future__ import annotations
 
 import json
 import math
-import re
 import shutil
 import time
 from dataclasses import dataclass, field
@@ -55,9 +59,17 @@ from silkrein.core.escape_plan import BoardUnreadable
 from silkrein.core.run_report import NoReportError
 from silkrein.route.autorouter.krt_edge import krt_edge_options
 from silkrein.route.autorouter.routability import KiCadRoutingToolsBackend
+from silkrein.route.explain_board import net_table
 
 from . import route_feedback_accept as accept
-from .quench_board import Pose, RepairBoard, read_repair_board, write_poses
+from .quench_board import (
+    Pose,
+    RepairBoard,
+    footprint_blocks,
+    read_repair_board,
+    text_pose,
+    write_poses,
+)
 from .quench_moves import quench
 
 #: ``KiCadRoutingToolsBackend.route_pcb`` options, the same for every round.
@@ -97,31 +109,15 @@ class QuenchRepairResult:
 # board readers (text-level; the board is the truth, not the spec)
 # --------------------------------------------------------------------------
 
-_FP_RE = re.compile(r'\(footprint "[^"]*"(.*?)\n\t\)\n', re.DOTALL)
-_REF_RE = re.compile(r'\(property "Reference" "([^"]+)"')
-_AT_RE = re.compile(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)')
-
-
-def footprint_poses(pcb: Path) -> dict[str, tuple[float, float, float]]:
-    out: dict[str, tuple[float, float, float]] = {}
-    for m in _FP_RE.finditer(pcb.read_text(errors="replace")):
-        blk = m.group(1)
-        ref = _REF_RE.search(blk)
-        at = _AT_RE.search(blk)
-        if ref and at:
-            out[ref.group(1)] = (float(at.group(1)), float(at.group(2)),
-                                 float(at.group(3)) if at.group(3) else 0.0)
-    return out
+def footprint_poses(pcb: Path) -> dict[str, Pose]:
+    text = pcb.read_text(errors="replace")
+    poses = {ref: text_pose(text, kids) for ref, _start, _end, kids in footprint_blocks(text)}
+    return {ref: pose for ref, pose in poses.items() if pose is not None}
 
 
 def pad_counts(pcb: Path) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for m in _FP_RE.finditer(pcb.read_text(errors="replace")):
-        blk = m.group(1)
-        ref = _REF_RE.search(blk)
-        if ref:
-            out[ref.group(1)] = len(re.findall(r'\n\t\t\(pad "', blk))
-    return out
+    return {ref: sum(tag == "pad" for tag, _start, _end in kids)
+            for ref, _start, _end, kids in footprint_blocks(pcb.read_text(errors="replace"))}
 
 
 def lock_set(pcb: Path, *, lock_min_pads: int, extra: list[str] | None) -> list[str]:
@@ -230,6 +226,7 @@ class _Routed:
     log: str = ""
     ran: bool = False               # the router wrote a board
     reason: str | None = None       # why there is no route to judge
+    open_nets: tuple[str, ...] = ()     # what KiCad finds unconnected on the routed board
 
     @property
     def failed(self) -> list[str]:
@@ -244,6 +241,12 @@ class _Routed:
         """The nets whose copper stood in a failed net's way."""
         return {b["net"] for e in self.summary.get("blockers") or [] if isinstance(e, dict)
                 for b in e.get("blocked_by") or [] if isinstance(b, dict) and b.get("net")}
+
+    @property
+    def wanted(self) -> list[str]:
+        """The nets a round is for: the ones the router names, or, when it names none, the
+        ones KiCad still finds in pieces."""
+        return self.failed or sorted(self.open_nets)
 
     @property
     def iterations(self) -> int | None:
@@ -294,6 +297,10 @@ def _route(job: _Job, placed: Path, routed: Path) -> _Routed:
     return out
 
 
+def _open_nets(census: dict | None) -> tuple[str, ...]:
+    return tuple((census or {}).get("open_nets") or ())
+
+
 def _baseline(job: _Job) -> _Routed:
     """Round 0: the INPUT's grade, and its floor under the same route options as every
     round — so the gate compares like with like (KRT rounds against a KRT baseline)."""
@@ -301,6 +308,7 @@ def _baseline(job: _Job) -> _Routed:
     routed = job.work / f"{job.pcb.stem}.baseline_routed.kicad_pcb"
     got = _route(job, job.staged, routed)
     census = accept.census(routed, job.pcb, cli=job.cli) if got.ran else None
+    got.open_nets = _open_nets(census)
     job.baseline = {"placement_mean": mean,
                     "floor": census["floor"] if census else None,
                     "census": census,
@@ -310,9 +318,16 @@ def _baseline(job: _Job) -> _Routed:
 
 # --- the rounds -------------------------------------------------------------
 
+def _on_board(board: RepairBoard, nets) -> set[str]:
+    """``nets`` as the board file spells them; DRC and the router write some otherwise."""
+    table = net_table({p.net for p in board.placed.pads if p.net})
+    return {table.get(n, n) for n in nets}
+
+
 def _targets(board: RepairBoard, nets: set[str], locked: list[str]) -> list[str]:
     """The parts a round may move: unlocked, not too big, with a pad on one of ``nets``."""
     out = []
+    locked = {*locked, *board.obstacles}
     for ref, part in board.placed.parts.items():
         wired = [p.net for p in part.pads if p.net]
         if ref not in locked and len(wired) <= _MAX_TARGET_PINS and nets & set(wired):
@@ -341,18 +356,20 @@ def _run_loop(job: _Job, res: QuenchRepairResult, start: _Routed,
                      "mean": base["placement_mean"], "census": base["census"], "why": "the input",
                      "score": accept.score(base["floor"], start.iterations), "exit_code": 0}]
     best = start
-    if start.failed:
+    if start.wanted:
         best = _rounds(job, res, start, board)
     res.rounds_run = len(res.verdicts)
     res.failed_after, res.iterations_after = best.failed, best.iterations
     kept = _kept(res.verdicts)
-    if not res.failed_before:
-        res.stopped_because = "nothing_to_repair"
+    if not start.wanted:
+        n = base["census"].get("unconnected")
+        res.stopped_because = "no_movable_target" if n else "nothing_to_repair"
+        res.reason = f"KiCad finds {n} open connection(s) and names no net" if n else None
     elif kept and (kept[-1].get("census") or {}).get("unconnected") == 0:
         # KiCad's DRC after a refill is the verdict, not KRT's own `failed`
         # list (measured: SDA "failed" for KRT, connected for KiCad).
         res.stopped_because = "converged"
-    elif res.stopped_because != "time_budget":
+    elif res.stopped_because not in ("time_budget", "no_movable_target", "loop_error"):
         res.stopped_because = "rounds_exhausted" if kept else "no_round_accepted"
     return best.placed
 
@@ -361,17 +378,28 @@ def _rounds(job: _Job, res: QuenchRepairResult, start: _Routed, board: RepairBoa
     best, best_score, cap = start, res.verdicts[0]["score"], job.cap_mm
     refused: list[dict[str, Pose]] = []             # placements the gate has turned down
     for n in range(1, job.rounds + 1):
-        if not best.failed or not _time_left(job, res):
+        if not best.wanted or not _time_left(job, res):
             break
-        poses, cap = _new_placement(job, best, board, res.locked_refs, cap, refused)
+        targets, nets = _aim(best, board, res.locked_refs)
+        if not targets:
+            res.stopped_because = "no_movable_target"
+            res.reason = ("every part on the open nets is locked, pinned or too big to move: "
+                          + ", ".join(sorted({*best.failed, *best.open_nets})))
+            break
+        poses, cap = _new_placement(job, targets, nets, board, cap, refused)
         if poses is None:
             break
         placed = job.work / "rounds" / f"loop_round{n}.kicad_pcb"
-        placed.write_text(write_poses(best.placed.read_text(encoding="utf-8"), poses),
-                          encoding="utf-8")
+        try:
+            text = write_poses(best.placed.read_text(encoding="utf-8"), poses)
+        except (KeyError, ValueError) as exc:        # the reader and the writer disagree
+            res.stopped_because, res.reason = "loop_error", f"cannot move the parts: {exc}"
+            break
+        placed.write_text(text, encoding="utf-8")
         _copy_sidecars(job.staged, placed)
         got = _route(job, placed, placed.with_name(placed.stem + "_routed.kicad_pcb"))
         v = _judge(job, got)
+        got.open_nets = _open_nets(v.get("census"))
         v.update(round=n, placed=str(placed), moved=sorted(poses), cap_mm=round(cap, 3),
                  kept=bool(v["accept"] and v["score"] < best_score))
         res.verdicts.append(v)
@@ -382,7 +410,7 @@ def _rounds(job: _Job, res: QuenchRepairResult, start: _Routed, board: RepairBoa
         else:
             refused.append(poses)
             cap *= _WIDEN
-    if best.failed:
+    if best.wanted and res.stopped_because == "not_run":
         _time_left(job, res)                      # did the clock end it?
     return best
 
@@ -395,16 +423,26 @@ def _time_left(job: _Job, res: QuenchRepairResult) -> bool:
     return True
 
 
-def _new_placement(job: _Job, best: _Routed, board: RepairBoard, locked: list[str], cap: float,
+def _aim(best: _Routed, board: RepairBoard, locked: list[str]) -> tuple[list[str], set[str]]:
+    """``(the parts to move, the nets it is for)``. The router's own list comes first; the
+    nets KiCad finds open serve when that is empty or leads to no part that may move."""
+    for nets, near in ((best.failed, best.blockers), (best.open_nets, ())):
+        aim = _on_board(board, nets)
+        targets = _targets(board, aim | _on_board(board, near), locked) if aim else []
+        if targets:
+            return targets, aim
+    return [], set()
+
+
+def _new_placement(job: _Job, targets: list[str], nets: set[str], board: RepairBoard, cap: float,
                    refused: list[dict[str, Pose]]) -> tuple[dict[str, Pose] | None, float]:
-    """The poses that a search from ``best`` changes, and the cap that gave them. A search
-    that moves nothing, or finds a placement the gate has already turned down, is repeated
-    with a wider cap: routing the same board again would give the same answer. ``None``
-    when no cap up to the size of the board gives a new one, or the time is up."""
-    targets = _targets(board, {*best.failed, *best.blockers}, locked)
+    """The poses that a search changes, and the cap that gave them. A search that moves
+    nothing, or finds a placement the gate has already turned down, is repeated with a wider
+    cap: routing the same board again would give the same answer. ``None`` when no cap up to
+    the size of the board gives a new one, or the time is up."""
     x0, y0, x1, y1 = board.placed.outline
-    while targets and job.left_s > 0:
-        got = quench(board, movable=targets, failed_nets=best.failed, cap_mm=cap,
+    while job.left_s > 0:
+        got = quench(board, movable=targets, failed_nets=nets, cap_mm=cap,
                      swap_cap_mm=job.cap_mm, deadline=job.deadline)
         if got.poses and got.poses not in refused:
             return got.poses, cap
@@ -449,4 +487,4 @@ def _finish(res: QuenchRepairResult, pcb: Path, placed: Path, out_pcb: Path,
                  "floor": (accepted[-1]["floor"] if accepted else baseline["floor"]),
                  "moved_refs": sorted(res.moved)}
     res.out_pcb = str(out_pcb)
-    res.ok = True
+    res.ok = res.stopped_because != "loop_error"
