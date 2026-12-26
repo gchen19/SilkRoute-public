@@ -286,6 +286,11 @@ Twenty sheets of the six projects at full effort. Four were called good or accep
 - Found on the way: the repair of a division broke a tie by the order of a set, so three of the rule's divisions came out differently from run to run. It no
   longer does; two hash seeds give the same answer on all 73 stored divisions.
 - Also mended: a port's name with its own wire running through it, a net's name written twice side by side, and a name that ran into the port above it.
+- A part's words, or a comment, that touch a name or a symbol move a little (`captions_apart`, `notes_apart`).
+- Drawn again with all of it: the twenty projects and the twenty divisions accepted before. Every netlist is still the circuit's. The accepted
+  divisions have the same ERC errors and warnings as before. Of the twenty projects, `hdev006` lost its wire-end warning and `hdev019` gained one: a
+  wire that runs on only to underline its name (`after_the_critique` in `unseen_results.json`).
+- Still open: one resistor on the `hdev007` Config sheet has a wire around its chip, because no straight row beside it is free.
 - **These rules were written on the very sheets they are shown on.** How often they help or harm on other circuits is not measured.
 
 ## The outside baseline: `schematizer` 0.3.0
