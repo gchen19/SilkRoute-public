@@ -93,6 +93,17 @@ def search_listings(backend: Any, req: PartRequirement, keywords: str, *, source
         **({"problem": problem} if problem else {})}
 
 
+def _advice(meta: dict) -> str:
+    """What brings up more of what matches. One more constraint does so only where the
+    distributor filters: without that it judges the same listings (#886)."""
+    if "filtered" in meta:
+        return "Constrain more, or raise limit (50 at most)"
+    judged_here = ", ".join((meta.get("parametric_pushdown") or {}).get("residual") or [])
+    return ("No filter was in force at the distributor"
+            + (f", so {judged_here} only judged the listings that were read" if judged_here else "")
+            + ". Raise limit (50 at most), or pass candidates from a narrower search")
+
+
 def coverage_warnings(meta: dict) -> list[str]:
     """Say that ``best`` is the best of a part of what matches, where it is."""
     out = []
@@ -103,7 +114,7 @@ def coverage_warnings(meta: dict) -> list[str]:
             else "in the distributor's order, not the ranking's"
         out.append(f"best is the best of {read} of {total} listings that {what}, read {order}, "
                    f"in {meta['calls']} of at most {meta['max_calls']} search calls: a better "
-                   f"part may be among the rest. Constrain more, or raise limit (50 at most)")
+                   f"part may be among the rest. {_advice(meta)}")
     if "filtered" in meta and total and total >= (meta.get("keyword_total") or total + 1):
         out.append("the pushed-down filters left as many listings as the keywords alone: the "
                    "distributor may have ignored them")

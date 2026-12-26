@@ -3956,7 +3956,9 @@ Part *search* is a registry (`footprints/supply_backends.py`) that
   `price` or `stock`, sorted on it (DigiKey), then the next pages. Mouser takes neither a
   filter nor a sort and is only paged. On any other first priority the pages come in the
   distributor's order. `source` has `total`, `returned`, `calls` and `sorted_by`, and a
-  warning says "best of N of M" when more listings match than were read. The result lists the
+  warning says "best of N of M" when more listings match than were read, and that no filter
+  was in force where none was (#886). A live DigiKey reply to a plain keyword search listed
+  only makers, no parameters, so today no constraint is pushed down there. The result lists the
   `limit` best parts; `counts` has all that were judged. DigiKey's filter, sort and
   paging, and Mouser's paging, are tested against fakes only: a refused filter or
   sort falls back to relevance order and is named in a warning. DigiKey may list parts
