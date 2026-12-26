@@ -46,9 +46,10 @@ under their own terms. SilkRein starts Freerouting with its telemetry turned off
 | Schematics, boards, pictures, reports and other output | the folder given to the tool |
 | Records of a design's builds and checks | beside the design, named `<project>.kicad_mcp.*` |
 | Supplier keys you store with the `credentials` command | `~/.config/silkrein/credentials/`, readable by your user only |
+| The sign-in token DigiKey gives for your key | `~/.kicad_mcp_digikey_token.json` |
 | Supplier keys you type into the extension's settings | your AI client's own secure storage |
 | Downloaded parts lists, quotes, models and indexes | `~/.cache/` and `~/.local/share/`, in `silkrein`, `silkroute` and `kicad_mcp` folders | <!-- legacy-name -->
-| A log of tool calls, only if you set `KICAD_MCP_CALL_LOG` | the file you name; argument names and types, never their values |
+| A log of tool calls, only if you set `KICAD_MCP_CALL_LOG` | the file you name; argument names and types, a checksum of their values, and the text of an error, which can name a file or a part |
 
 Delete any of it whenever you like. To have the tools refuse paths outside one folder, set it in the
 extension's settings, or as `KICAD_MCP_WORKSPACE_ROOT`.

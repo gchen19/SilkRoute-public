@@ -7,8 +7,8 @@
 Unpacks the bundle into an empty folder, fills in the manifest's command as the host does,
 and starts it in ``/`` with a desktop app's short ``PATH``. Two starts: with the dialog
 untouched, and with every tool set off but one, by a host that leaves empty settings as
-``${user_config.x}``. Each must serve exactly the tools of its sets and answer
-``server_info``. ``--kicad`` also has it draw a schematic, where KiCad is installed.
+``${user_config.x}``. Each must serve exactly the tools of its sets, work outside the
+extension's own folder and answer ``server_info``. ``--kicad`` also has it draw a schematic, where KiCad is installed.
 
 ``--find-links`` takes the release's packages from a folder, for a check before they are
 on PyPI. Needs ``uv`` and the network. About 30 s with a warm cache.
@@ -31,7 +31,7 @@ SCHEMATIC = REPO / "kicad_mcp/examples/phase_4b_2/rc_filter.kicad_sch"
 
 # Runs in the bundle's own environment, which has the `mcp` client.
 CLIENT = """
-import asyncio, json, sys
+import asyncio, json, re, sys, tempfile
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 job = json.loads(sys.argv[1])
@@ -39,7 +39,8 @@ job = json.loads(sys.argv[1])
 async def main():
     server = StdioServerParameters(command=job["command"], args=job["args"], env=job["env"],
                                    cwd=job["cwd"])
-    async with stdio_client(server) as (r, w), ClientSession(r, w) as s:
+    said = tempfile.TemporaryFile("w+")
+    async with stdio_client(server, errlog=said) as (r, w), ClientSession(r, w) as s:
         await s.initialize()
         tools = [t.name for t in (await s.list_tools()).tools]
         info = await s.call_tool("server_info", {})
@@ -48,6 +49,9 @@ async def main():
         if job["render"]:
             got = await s.call_tool("render_schematic", job["render"])
             out["render"] = json.loads(got.content[0].text)
+    said.seek(0)
+    folder = re.search("working folder (.*)", said.read())
+    out["folder"] = folder and folder[1]
     print(json.dumps(out))
 
 asyncio.run(asyncio.wait_for(main(), 170))
@@ -130,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
             if want != have:
                 wrong.append(f"{name}: tools missing {sorted(want - have)}, "
                              f"unexpected {sorted(have - want)}")
+            if not got["folder"] or Path(got["folder"]).resolve().is_relative_to(folder):
+                wrong.append(f"{name}: relative paths would land in {got['folder']}")
             if got["info_failed"]:
                 wrong.append(f"{name}: server_info failed")
             release = got["info"].get("release", {}).get("release")

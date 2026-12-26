@@ -60,10 +60,14 @@ def add_program_dirs(env: MutableMapping[str, str], dirs=PROGRAM_DIRS) -> None:
                                             if d not in have and Path(d).is_dir())])
 
 
-def leave_system_folder() -> None:
-    """Claude Desktop starts servers in ``/`` (Windows: a program folder). A relative path
-    from the agent would fail there, so start from the user's home folder."""
-    if not os.access(Path.cwd(), os.W_OK) or Path.cwd() == Path(Path.cwd().anchor):
+def leave_own_folder(own: Path = Path(__file__).resolve().parents[1]) -> None:
+    """Work from the user's home folder, not from the extension's.
+
+    ``uv run --directory`` starts this script in the unpacked bundle. A relative path from
+    the agent would land there, where nobody looks and an update deletes it. A host that
+    starts the script itself does so in ``/`` or a program folder: the same."""
+    here = Path.cwd()
+    if here.is_relative_to(own) or here == Path(here.anchor) or not os.access(here, os.W_OK):
         os.chdir(Path.home())
 
 
@@ -73,8 +77,8 @@ def main() -> None:
                             "DIGIKEY_CLIENT_ID", "DIGIKEY_CLIENT_SECRET", "MOUSER_API_KEY"])
     tools = choose_tools(os.environ)
     add_program_dirs(os.environ)
-    leave_system_folder()
-    print(f"silkrein extension: tool sets {tools}", file=sys.stderr)
+    leave_own_folder()
+    print(f"silkrein extension: tool sets {tools}; working folder {Path.cwd()}", file=sys.stderr)
     # Imported here: the server reads its variables at import.
     from silkrein.server.server import main as serve
     sys.argv[1:] = []

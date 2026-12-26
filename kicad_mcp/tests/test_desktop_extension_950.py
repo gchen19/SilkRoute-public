@@ -130,15 +130,23 @@ def test_program_folders_go_behind_the_path(start, tmp_path):
     assert env["PATH"].split(start.os.pathsep) == ["/usr/bin", str(tmp_path)]
 
 
-def test_it_leaves_the_root_folder_and_no_other(start, tmp_path, monkeypatch):
-    monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.chdir(Path(tmp_path.anchor))
-    start.leave_system_folder()
-    assert Path.cwd() == tmp_path.resolve()
-    (tmp_path / "project").mkdir()
-    monkeypatch.chdir(tmp_path / "project")
-    start.leave_system_folder()
-    assert Path.cwd() == (tmp_path / "project").resolve()
+def test_it_leaves_its_own_folder_and_the_root_but_not_a_project(start, tmp_path, monkeypatch):
+    home, own, project = tmp_path / "home", tmp_path / "extension", tmp_path / "project"
+    for folder in (home, own / "src", project):
+        folder.mkdir(parents=True)
+    monkeypatch.setattr(Path, "home", lambda: home)
+    for begin, end in ((own, home), (own / "src", home), (Path(tmp_path.anchor), home),
+                       (project, project)):
+        monkeypatch.chdir(begin)
+        start.leave_own_folder(own.resolve())
+        assert Path.cwd() == end.resolve(), begin
+
+
+def test_its_own_folder_is_the_one_uv_starts_it_in(start):
+    """``uv run --directory ${__dirname}``: the folder with ``pyproject.toml``."""
+    args = MANIFEST["server"]["mcp_config"]["args"]
+    assert args[args.index("--directory") + 1] == "${__dirname}"
+    assert start.leave_own_folder.__defaults__ == ((REPO / "mcpb").resolve(),)
 
 
 # --- the profiles without a checkout --------------------------------------------

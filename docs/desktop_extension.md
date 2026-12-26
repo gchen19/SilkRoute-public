@@ -28,7 +28,8 @@ then there is no **Extensions** page.
 ## Working with it
 
 - **Files are on your computer.** Give Claude the full path of a folder, and in Cowork connect
-  that folder too, so that Claude can open the pictures and reports the tools write.
+  that folder too, so that Claude can open the pictures and reports the tools write. A path
+  without a folder counts from your home folder.
 - **Keep the desktop app open.** The tools run on your computer, also when the Cowork task
   itself runs in the cloud.
 - **Long builds.** The app stops waiting for a tool after a few minutes. Drawing a larger
