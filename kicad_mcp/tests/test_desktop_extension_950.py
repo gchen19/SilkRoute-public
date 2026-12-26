@@ -5,6 +5,7 @@ import importlib.util
 import json
 import re
 import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -184,10 +185,23 @@ def test_the_stand_in_writes_what_pdftoppm_would(tmp_path):
         assert im.getpixel((160, 1180)) == (255, 255, 255)
 
 
+def test_the_stand_in_imports_nothing_from_the_folder_it_is_started_in(tmp_path, monkeypatch):
+    """That folder can be somebody else's board."""
+    pdf = _pdf(tmp_path / "in.pdf", 1)
+    for name in ("numpy", "argparse", "pypdfium2", "silkrein"):
+        (tmp_path / f"{name}.py").write_text(f"open('ran-{name}', 'w')\n", encoding="utf-8")
+    monkeypatch.setattr(pdf_png.shutil, "which", lambda name: None)
+    done = subprocess.run([*pdf_png.command(), "-r", "72", "-png", str(pdf), "page"],
+                          cwd=tmp_path, capture_output=True, text=True, check=False, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "page-1.png").exists()
+    assert list(tmp_path.glob("ran-*")) == []
+
+
 def test_poppler_comes_first_and_pdfium_second(monkeypatch):
     monkeypatch.setattr(pdf_png.shutil, "which", lambda name: f"/opt/{name}")
     assert pdf_png.command() == ["/opt/pdftoppm"]
     monkeypatch.setattr(pdf_png.shutil, "which", lambda name: None)
-    assert pdf_png.command() == [sys.executable, "-m", "silkrein.core.pdf_png"]
+    assert pdf_png.command() == [sys.executable, "-P", pdf_png.__file__]
     monkeypatch.setattr(pdf_png.importlib.util, "find_spec", lambda name: None)
     assert pdf_png.command() is None

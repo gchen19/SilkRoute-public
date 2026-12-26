@@ -6,7 +6,7 @@ engine of Chrome, comes as a plain wheel for macOS, Windows and Linux. This modu
 the ``pdftoppm`` arguments ``rendering`` uses and writes files with the same names, so
 the caller keeps one code path, its time limit included::
 
-    python -m silkrein.core.pdf_png -r DPI -png FILE.pdf PREFIX     # PREFIX-1.png, ...
+    python -P pdf_png.py -r DPI -png FILE.pdf PREFIX     # PREFIX-1.png, ...
 
 ``pdftoppm`` stays the first choice: every recorded picture was made with it, and the two
 draw edges a little differently.
@@ -30,7 +30,9 @@ def command() -> list[str] | None:
     if poppler:
         return [poppler]
     if importlib.util.find_spec("pypdfium2"):
-        return [sys.executable, "-m", __name__]
+        # -P and the file, not -m: the working folder may be somebody else's board, and a
+        # numpy.py in it would be imported in place of the real one.
+        return [sys.executable, "-P", __file__]
     return None
 
 
