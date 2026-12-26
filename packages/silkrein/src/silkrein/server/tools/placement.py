@@ -756,10 +756,10 @@ def route_feedback(
     2026-09-06 on bq25622: the loop without the gate closed SDA by moving L1 8 mm
     and the datasheet grade fell 1.000 → 0.968; the gate is what refuses that
     trade. ``max_rounds`` bounds it; the result carries ``rounds_run``,
-    ``stopped_because``, per-round ``verdicts`` (floor, mean, why; ``kept`` is
-    whether the round was kept — the gate's ``accept`` also passes round 0,
-    the input, and rounds reverted for not beating the best, SR-2162), ``moved``
-    (ref → from/to) and ``baseline`` / ``final`` (floor + grade).
+    ``stopped_because``, per-round ``verdicts`` (floor, mean, why; ``kept``:
+    the round stayed — ``accept`` also passes the input and rounds that did
+    not beat the best, SR-2162), ``moved`` (ref → from/to) and ``baseline`` /
+    ``final`` (floor + grade; ``zones_to_refill``: zones a move left unfilled).
     ``grade_tolerance`` is how much ``placement_mean`` a round may cost
     (default 0.005): on bq25622 every SDA-closing round cost 0.03–0.05, so at
     the default the loop returns the input unchanged; raise it to take the
