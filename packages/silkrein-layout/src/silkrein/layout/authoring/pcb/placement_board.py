@@ -90,6 +90,10 @@ class BoardPad:
     # #908: a slot is a hole of width ``2 * hole_radius`` whose centre line runs
     # this far to both sides of ``local_at`` (footprint frame); (0, 0) for a round one.
     slot_local: tuple[float, float] = (0.0, 0.0)
+    # #908: the ``(clearance …)`` of the pad, else of its footprint; None or 0 for none.
+    own_clearance_mm: float | None = None
+    # The pad as the file has it, for a reader that needs its shape and not a box.
+    node: list | None = field(default=None, repr=False, compare=False)
 
     @property
     def copper_local_at(self) -> tuple[float, float]:
@@ -433,7 +437,13 @@ def _read_pad(pad, part: BoardPart, net_names, name_to_id) -> BoardPad | None:
         local_at=(px, py), local_size=(lw, lh), layers=layers, drill_mm=drill_mm,
         kind=str(sexpr._sym(pad[2]) or pad[2]),
         pintype=str(sexpr.value_of(pad, "pintype", "") or ""),
-        pinfunction=str(sexpr.value_of(pad, "pinfunction", "") or ""))
+        pinfunction=str(sexpr.value_of(pad, "pinfunction", "") or ""),
+        own_clearance_mm=_own_clearance(pad), node=pad)
+
+
+def _own_clearance(node) -> float | None:
+    own = sexpr.first(node, "clearance")
+    return _num(own[1]) if own is not None and len(own) > 1 else None
 
 
 def _read_part(fp, net_names, name_to_id, ref: str | None = None) -> BoardPart | None:
@@ -459,6 +469,8 @@ def _read_part(fp, net_names, name_to_id, ref: str | None = None) -> BoardPart |
             pad = _read_pad(node, part, net_names, name_to_id)
             # A paste-only aperture (no copper layer, no hole) is not a pad to place by.
             if pad is not None and (pad.layers or pad.through):
+                if pad.own_clearance_mm is None:
+                    pad.own_clearance_mm = _own_clearance(fp)
                 part.pads.append(pad)
         elif tag.startswith("fp_") and any(ly.endswith(".CrtYd") for ly in _layer_names(node)):
             crt.extend(_graphic_points(node))

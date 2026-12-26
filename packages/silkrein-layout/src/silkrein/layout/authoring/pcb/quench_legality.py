@@ -6,10 +6,13 @@ once:
 * the courtyard stays inside the board outline and off its cutouts, and the pads and the
   courtyard keep the board's copper-to-edge distance;
 * courtyards on one side do not overlap (touching is legal: the clearance is inside the
-  box), and a through-hole part's pads do not land in a courtyard on the other side;
+  box), and a through-hole part's pads do not land in a courtyard on the other side, nor in
+  one on its own side where they stick out of the part's own;
 * no footprint or pad in a rule area that bars it, and no wired pad in one that bars
   tracks: the router could not join it without breaking the rule;
-* pads keep the net classes' clearance to other parts' pads;
+* pads keep the net classes' clearance to other parts' pads. A ``(clearance x)`` of a pad's
+  own, or else of its footprint, goes in place of the classes', also where it is the
+  smaller; of two the larger counts, and never less than the board's minimum;
 * pads keep that clearance to the tracks, vias and drawings already on the board. Moving a
   part does not move copper, so a pad set down on another net's track is a short the router
   cannot remove;
@@ -20,7 +23,18 @@ What KiCad counts between a hole and copper or another hole, measured with kicad
 10.0.9: copper beside a plated hole of its own net is no error, beside an unplated hole it
 always is; two round holes are too close whatever their nets, and a slot is not held to
 that distance. An unplated hole without a copper ring is held to the hole rule alone by
-KiCad; here pads keep their copper clearance to it as well, where that is more.
+KiCad; here pads keep their copper clearance to it as well, where that is more. An unplated
+slot is milled, so copper keeps the board edge's distance from it.
+
+All of it is asked of the real outlines, at the start as well as of each candidate: a pad's
+copper at its angle (:mod:`quench_shapes`), the courtyard as drawn, the outline's slanted
+sides. Boxes only say which pairs are worth that. So a board that is clean at the start gets
+no pose that breaks a rule above; where an outline can only be known to hold the copper, it
+is held against a candidate but excuses none.
+
+Not looked at: zones, dimensions, tables and pictures on copper, a via's other shape on an
+inner layer, and the rules of a ``.kicad_dru`` file beyond its hole rules. Rule areas are
+still asked of boxes.
 
 A board may start with a violation. A move may then leave a pair of parts, or a part and a
 track, as bad as it is or better, never worse: no two pieces of copper that were apart may
@@ -41,13 +55,15 @@ import numpy as np
 from .footprint_geom import _rotate2
 from .placement_board import BoardPart
 from .quench_board import Pose, RepairBoard
-from .quench_clearance import Clearance, pad_box
+from .quench_clearance import Clearance
 from .quench_kernels import Box, _hull, _shift, box_gap, box_line_distance, inside
+from .quench_shapes import Outlines, gaps, turn
 
 _TOL_MM = 1e-3                 # placement_check's
 # A courtyard this much of the board is a frame round the design (a module's outline),
 # not a body other parts must keep out of.
 _FRAME_SHARE = 0.5
+_STEP_SHARE = 0.004            # of its radius a circle strays from a 36-sided polygon
 _OFF_THE_BOARD = 1000.0        # mm; outweighs any overhang
 
 
@@ -72,6 +88,9 @@ class Legality:
         # drilled pads (nan for a part without)
         self._yards, self._drilled = (np.full((len(placed.parts), 4), np.nan) for _ in "ab")
         self._put: dict[str, Pose] = {}
+        # the drawn courtyards, for the pairs whose boxes overlap
+        self._drawn, self._drawn_over = _courtyards(list(placed.parts.values()))
+        self._drawn_now = self._drawn.corners.copy()
         self._follow()
         area = max(1e-9, _area(self.outline))
         self.frames = {r for r in placed.parts if _area(self.courtyard(r)) >= _FRAME_SHARE * area}
@@ -102,6 +121,8 @@ class Legality:
             self._yards[i] = at + yard
             self._drilled[i] = np.nan if drilled is None else at + drilled
             self.clearance.put(ref, pose)
+            own = self._drawn.part(slice(i, i + 1))
+            self._drawn_now[own] = turn(self._drawn.corners[own], pose[2]) + np.array(pose[:2])
             self._put[ref] = pose
 
     def yards(self) -> np.ndarray:
@@ -116,12 +137,16 @@ class Legality:
             part = self.part(ref)
             x0, y0, x1, y1 = part.courtyard_local
             pts = [_rotate2(x, y, rot) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
-            pads = [pad_box(p, rot) for p in part.pads]
-            drilled = [b for p, b in zip(part.pads, pads, strict=True) if p.through]
+            pads = self._pad_boxes(ref, rot)
+            drilled = [b for p, b in zip(part.pads, pads, strict=True)
+                       if p.through and p.hole_radius > 0]
             self._boxes[ref, rot] = (_hull([(*p, *p) for p in pts]),
                                      _hull(pads) if pads else None,
                                      _hull(drilled) if drilled else None)
         return self._boxes[ref, rot]
+
+    def _pad_boxes(self, ref: str, rot: float) -> list[Box]:
+        return [tuple(b) for b in self.clearance.pads.turned(ref, rot).boxes.tolist()]
 
     def local_courtyard(self, ref: str, rot: float) -> Box:
         return self._shape(ref, rot)[0]
@@ -171,30 +196,54 @@ class Legality:
             off |= inside(mid, cutout)
         return out + np.where(off, _OFF_THE_BOARD, 0.0)
 
-    def _overhang(self, ref: str, xs, ys, rot: float) -> tuple[np.ndarray, np.ndarray]:
-        """``(broken, tight)``: how far each pose is off the board or has a pad too near its
-        edge, and how much its courtyard lacks of the same distance."""
+    def _overhang(self, ref: str, xs, ys, rot: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """``(off, near, tight)``: how far each pose is off the board, how much its pads lack
+        of the distance to the board's edge, and how much its courtyard lacks of it."""
         yard = _shift(self.local_courtyard(ref, rot), xs, ys)
-        broken = self._outside(yard, 0.0)
-        if (hull := self._shape(ref, rot)[1]) is not None:
-            broken = broken + self._outside(_shift(hull, xs, ys), self.edge_mm)
-        return broken, self._outside(yard, self.edge_mm)
+        hull = self._shape(ref, rot)[1]
+        near = np.zeros(len(xs)) if hull is None else self._outside(
+            _shift(hull, xs, ys), self.edge_mm)
+        return self._outside(yard, 0.0), near, self._outside(yard, self.edge_mm)
+
+    def _pads_near_edge(self, ref: str, pose: Pose) -> bool:
+        """Is the copper itself too near a slanted or inner edge, or off the board? The box
+        of the pads says so too early."""
+        lines = np.concatenate(self.walls).reshape(-1, 2, 2)
+        edge = Outlines([[([tuple(p) for p in ends], 0.0)] for ends in lines.tolist()])
+        copper, rows = self.clearance.pads.copper, self.clearance.pads.rows[ref]
+        turned, corners = self.clearance.pads.turned(ref, pose[2]), copper.corners.copy()
+        middle = (turned.boxes[:, :2] + turned.boxes[:, 2:]) / 2 + np.array(pose[:2])
+        if self._outside(np.tile(middle, 2), 0.0).any():
+            return True
+        corners[copper.part(rows)] = turned.corners
+        pads, walls = np.meshgrid(np.arange(rows.start, rows.stop), np.arange(len(lines)))
+        which = np.arange(pads.size)
+        gap = gaps(copper, corners, edge, edge.corners, (pads.ravel(), walls.ravel()), which,
+                   np.tile(np.array(pose[:2]), (pads.size, 1)))
+        return bool(gap.min() < self.edge_mm - _TOL_MM)
 
     def _on_board(self, ref, xs, ys, rot, _exclude) -> np.ndarray:
         """A pad at the edge distance is legal, but leaves the track and the via that join
         it no way out along the edge. So a courtyard keeps that distance too, unless the part
         began nearer the edge (a connector does): it then gets no nearer."""
-        broken, tight = self._overhang(ref, xs, ys, rot)
-        if not (broken.any() or tight.any()):
+        off, near, tight = self._overhang(ref, xs, ys, rot)
+        if not (off.any() or near.any() or tight.any()):
             return np.ones(len(xs), bool)
-        x, y, r = self.poses[ref]
-        now_broken, now_tight = (float(v[0]) for v in self._overhang(
+        x, y, r = pose = self.poses[ref]
+        now_off, now_near, now_tight = (float(v[0]) for v in self._overhang(
             ref, np.array([x]), np.array([y]), r))
-        return (((broken == 0) | (broken < now_broken - _TOL_MM))
-                & (tight <= now_tight + _TOL_MM))
+        broken = off + near
+        ok = (((broken == 0) | (broken < now_off + now_near - _TOL_MM))
+              & (tight <= now_tight + _TOL_MM))
+        if self.walls and now_near > 0 and not self._pads_near_edge(ref, pose):
+            ok &= near == 0
+        return ok
 
-    def _overlaps(self, ref: str, xs, ys, rot: float, exclude: Collection[str]) -> np.ndarray:
-        """How deep each candidate is in each courtyard it must stay out of: ``(n, pairs)``."""
+    def _overlaps(self, ref: str, xs, ys, rot: float,
+                  exclude: Collection[str]) -> tuple[np.ndarray, list[tuple[int, int]]]:
+        """How deep each candidate is in each courtyard it must stay out of, ``(n, pairs)``. A
+        pair is the numbers of two parts: for two courtyards minus one and the other part, and
+        else the part with the holes and the one with the courtyard."""
         me = self._number[ref]
         yard, _pads, through = self._shape(ref, rot)
         own = _shift(yard, xs, ys)
@@ -202,22 +251,73 @@ class Legality:
         rest[[me, *(self._number[r] for r in exclude)]] = False
         same = rest & (self._front == self._front[me])
         far = rest & ~same
-        checks = [(own, self._yards[same]),
-                  (own, self._drilled[far & ~np.isnan(self._drilled[:, 0])])]
+        out = _sticks_out(self._drilled, self._yards)
+        # drilled pads keep out of the courtyards of the other side, and of their own side
+        # where they are outside the courtyard that would keep them out there
+        drilled = (far & ~np.isnan(self._drilled[:, 0])) | (same & out)
+        checks = [(own, self._yards[same]), (own, self._drilled[drilled])]
+        pairs = [(-1, int(i)) for i in np.nonzero(same)[0]]
+        pairs += [(int(i), me) for i in np.nonzero(drilled)[0]]
         if through:
-            checks.append((_shift(through, xs, ys), self._yards[far]))
-        return np.concatenate([np.maximum(-box_gap(mine, theirs), 0.0)
-                               for mine, theirs in checks], axis=1)
+            under = rest if _sticks_out(np.array([through]), np.array([yard]))[0] else far
+            checks.append((_shift(through, xs, ys), self._yards[under]))
+            pairs += [(me, int(i)) for i in np.nonzero(under)[0]]
+        deep = [np.maximum(-box_gap(mine, theirs), 0.0) for mine, theirs in checks]
+        deep = np.concatenate(deep, axis=1)
+        mine, here = self._drawn_now.copy(), self._drawn.part(slice(me, me + 1))
+        mine[here] = turn(self._drawn.corners[here], rot)
+        for col in np.nonzero((deep >= _TOL_MM).any(axis=0))[0]:       # so do the boxes
+            n = np.nonzero(deep[:, col] >= _TOL_MM)[0]
+            at, (holed, yard) = np.stack([xs[n], ys[n]], axis=1), pairs[col]
+            if holed < 0:
+                gap = gaps(self._drawn, mine, self._drawn, self._drawn_now,
+                           (np.array([me]), np.array([yard])), np.zeros(len(n), int), at)
+            else:
+                gap = self._drilled_gap(ref, rot, at, holed, mine if yard == me else self._drawn_now,
+                                        yard)
+            deep[n, col] = np.maximum(0.0, -gap)
+        return deep, pairs
+
+    def _drilled_gap(self, ref: str, rot: float, at: np.ndarray, holed: int, yards: np.ndarray,
+                     yard: int) -> np.ndarray:
+        """From the drilled pads of the part ``holed`` to the courtyard of the part ``yard``, one of
+        which is ``ref`` at each of ``at``: the least distance at each place."""
+        pads, now = self.clearance.pads, self.clearance.now
+        rows, corners = np.nonzero((pads.owner == holed) & (pads.radius > 0))[0], now.corners
+        if yard == self._number[ref]:
+            apart = now.at[rows][None] - at[:, None]
+        else:
+            corners = corners.copy()
+            corners[pads.copper.part(pads.rows[ref])] = pads.turned(ref, rot).corners
+            apart = np.repeat(at[:, None], len(rows), axis=1)
+        gap = gaps(pads.copper, corners, self._drawn, yards, (rows, np.full(len(rows), yard)),
+                   np.tile(np.arange(len(rows)), len(at)), apart.reshape(-1, 2))
+        return gap.reshape(len(at), -1).min(axis=1)
+
+    def _surely(self, me: int, deep: float, pair: tuple[int, int]) -> bool:
+        """Is the overlap ``deep`` of a :meth:`_overlaps` pair real where the parts are now? For a
+        drilled pad that is its hole in the courtyard, which is what KiCad reports."""
+        holed, yard = pair
+        if holed < 0:
+            return deep - self._drawn_over[me] - self._drawn_over[yard] >= _TOL_MM
+        pads, now = self.clearance.pads, self.clearance.now
+        rows = np.nonzero((pads.owner == holed) & (pads.radius > 0))[0]
+        gap = gaps(pads.hole, now.hole_corners, self._drawn, self._drawn_now,
+                   (rows, np.full(len(rows), yard)), np.arange(len(rows)), now.at[rows])
+        return bool((gap - pads.radius[rows] <= -self._drawn_over[yard]).any())
 
     def _courtyards_clear(self, ref, xs, ys, rot, exclude) -> np.ndarray:
         if ref in self.frames:
             return np.ones(len(xs), bool)
-        deep = self._overlaps(ref, xs, ys, rot, exclude)
+        deep, _pairs = self._overlaps(ref, xs, ys, rot, exclude)
         if (deep < _TOL_MM).all():
             return np.ones(len(xs), bool)
         x, y, r = self.poses[ref]
-        now = self._overlaps(ref, np.array([x]), np.array([y]), r, exclude)[0]
-        return ((deep < _TOL_MM) | (deep <= now)).all(axis=1)
+        now, pairs = self._overlaps(ref, np.array([x]), np.array([y]), r, exclude)
+        excused = now[0] >= _TOL_MM
+        for i in np.nonzero(excused & (deep >= _TOL_MM).any(axis=0))[0]:
+            excused[i] = self._surely(self._number[ref], now[0, i], pairs[i])
+        return ((deep < _TOL_MM) | ((deep <= now[0]) & excused)).all(axis=1)
 
     def _outside_rule_areas(self, ref, xs, ys, rot, _exclude) -> np.ndarray:
         """Boxes against the area's box: stricter than KiCad on a slanted area, never
@@ -225,19 +325,19 @@ class Legality:
         ok = np.ones(len(xs), bool)
         part = self.part(ref)
         layers = [self._mask(("*.Cu",) if p.through else p.layers) for p in part.pads]
-        yard = self.local_courtyard(ref, rot)
+        yard, boxes = self.local_courtyard(ref, rot), self._pad_boxes(ref, rot)
         for area in self.board.placed.keepouts:
             bars_body = area.bars_footprints_on(part.side)
-            pad_boxes = [pad_box(p, rot) for p, on in zip(part.pads, layers, strict=True)
-                         if on & self._mask(area.layers)
-                         and ("pads" in area.bars or ("tracks" in area.bars and p.net))]
-            if area.owner == ref or not (bars_body or pad_boxes):
+            barred = [box for p, box, on in zip(part.pads, boxes, layers, strict=True)
+                      if on & self._mask(area.layers)
+                      and ("pads" in area.bars or ("tracks" in area.bars and p.net))]
+            if area.owner == ref or not (bars_body or barred):
                 continue
             pts = area.outline
             box = np.array([[min(p[0] for p in pts), min(p[1] for p in pts),
                              max(p[0] for p in pts), max(p[1] for p in pts)]])
             start = self._at_start(ref, box)
-            for mine in ([yard] if bars_body else []) + pad_boxes:
+            for mine in ([yard] if bars_body else []) + barred:
                 if not start:
                     ok &= (box_gap(_shift(mine, xs, ys), box) > -_TOL_MM)[:, 0]
         return ok
@@ -276,6 +376,27 @@ class Legality:
                     and self._tracks_clear(ref, *at, ())[0]):
                 return False
         return self.clearance.pair_clear(a, self.poses[b], b, self.poses[a])
+
+
+def _courtyards(parts: list[BoardPart]) -> tuple[Outlines, np.ndarray]:
+    """Each part's courtyard as it is drawn, about its place, and how much larger it may be
+    here. One of four corners is exact. Any other may be a curve that was cut in steps of
+    10 degrees, and is grown by what a step can leave out."""
+    rows, over = [], []
+    for part in parts:
+        x0, y0, x1, y1 = part.courtyard_local
+        pieces = part.courtyard_pieces_local or [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]]
+        grow = 0.0 if len(pieces) == 1 and len(pieces[0]) <= 4 else (
+            _STEP_SHARE * max(x1 - x0, y1 - y0) / 2)
+        rows.append([(piece, grow) for piece in pieces])
+        over.append(grow)
+    return Outlines(rows), np.array(over)
+
+
+def _sticks_out(inner: np.ndarray, outer: np.ndarray) -> np.ndarray:
+    """Per row, is the first box partly outside the second? No for a row of nan."""
+    return ((inner[:, :2] < outer[:, :2] - _TOL_MM) | (inner[:, 2:] > outer[:, 2:] + _TOL_MM)
+            ).any(axis=1)
 
 
 def _area(b: Box) -> float:

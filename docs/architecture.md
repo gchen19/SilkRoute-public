@@ -1545,7 +1545,8 @@ authoring and the server.
   - `place_by_rules` → authoring's `place_best`
   - `route_feedback` → `pcb/route_feedback` and `route_feedback_quench` (the loop; its parts are
     `quench_board` and `quench_copper`, which read the board, `quench_moves`, the search, and
-    `quench_legality` with `quench_clearance` and `quench_kernels`, the rules)
+    `quench_legality` with `quench_clearance`, `quench_shapes` (the real outlines) and
+    `quench_kernels`, the rules)
   - `describe_placement_context`, `check_placement`, `report_placement_channels`,
     `report_board_craft` and `report_bga_escape`
 - `fab.py` defines these tools:

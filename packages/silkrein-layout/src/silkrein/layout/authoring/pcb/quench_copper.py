@@ -8,11 +8,14 @@ tracks, vias, and copper drawn as graphics. :mod:`quench_legality` keeps a moved
   copper, so :mod:`quench_board` keeps such a footprint in place.
 * The outline of a text's letters is not worked out. A text is a box that is larger than
   the text in any of KiCad's own letters; a text variable is measured as it is written.
+* :attr:`Track.over` says how much of a piece may be no copper, so that a part near a text
+  is not taken to touch it already.
 
 Zones are not read: KiCad fills them again round the part's new place.
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import pairwise
@@ -29,6 +32,7 @@ Point = tuple[float, float]
 Item = tuple[int, ...]           # where in the file: (n,), or (n, m) inside a footprint
 
 CURVE_ERR_MM = 0.005
+_CURVED = 2 * CURVE_ERR_MM       # a run inside its curve, drawn wider by as much again
 _TEXT_TAGS = ("gr_text", "fp_text", "property")
 # Of a text's size: a letter with the space after it (KiCad's widest is 1.3), and a line.
 _LETTER, _LINE = 1.4, 1.7
@@ -45,6 +49,7 @@ class Track:
     layers: tuple[str, ...]              # ("*.Cu",) for a via through the board
     item: Item = ()
     drill: float = 0.0                   # of a via
+    over: float = 0.0                    # how much wider it may be than the copper
 
 
 @dataclass(frozen=True)
@@ -78,12 +83,12 @@ def read_tracks(root: list, net_names: dict, name_to_id: dict) -> list[Track]:
             if (at := _xy(node, "at")) is not None:
                 out.append(_via(node, net, at, (i,)))
             continue
-        half = _num(sexpr.value_of(node, "width", 0.0)) / 2
+        half, over = _num(sexpr.value_of(node, "width", 0.0)) / 2, 0.0
         pts = [p for k in ("start", "mid", "end") if (p := _xy(node, k))]
         if tag == "arc" and len(pts) == 3:
-            pts, half = arc_points(*pts, CURVE_ERR_MM), half + CURVE_ERR_MM
+            pts, half, over = arc_points(*pts, CURVE_ERR_MM), half + CURVE_ERR_MM, _CURVED
         layers = tuple(_layer_names(node))
-        out.extend(Track(net, a, b, half, layers, (i,)) for a, b in pairwise(pts))
+        out.extend(Track(net, a, b, half, layers, (i,), over=over) for a, b in pairwise(pts))
     return out
 
 
@@ -129,8 +134,9 @@ def read_drawings(root: list, net_names: dict,
         if not layers:
             return
         net = net_of(node, net_names, name_to_id)
-        for run, half, filled in _runs(node, tf, reader, layers[0]):
-            tracks.extend(Track(net, a, b, half, layers, item) for a, b in pairwise(run))
+        for run, half, filled, over in _runs(node, tf, reader, layers[0]):
+            tracks.extend(Track(net, a, b, half, layers, item, over=over)
+                          for a, b in pairwise(run))
             if filled:
                 areas.append(Area(tuple(run[:-1]), item))
 
@@ -153,19 +159,24 @@ def _board_frame(footprint: list) -> Callable[[float, float], Point]:
     return tf
 
 
-def _runs(node: list, tf, reader: _Reader, layer: str) -> list[tuple[list[Point], float, bool]]:
+_Run = tuple[list[Point], float, bool, float]
+
+
+def _runs(node: list, tf, reader: _Reader, layer: str) -> list[_Run]:
     """The pen strokes of a drawing in board coordinates, each ``(points, half width,
-    closed and filled)``. Never empty for a drawing with a place."""
+    closed and filled, over)``. Never empty for a drawing with a place."""
     tag = sexpr.tag_of(node) or ""
     if tag in _TEXT_TAGS:
-        return [(_closed(_text_box(node, tf)), 0.0, True)]
+        return [(_closed(_text_box(node, tf)), 0.0, True, math.inf)]
     reader.graphic(node, tf)
     shapes = reader.shapes[layer]["graphics"]
     for kinds in reader.shapes.values():
         kinds["graphics"] = []
-    grow = CURVE_ERR_MM if tag.endswith(("arc", "circle", "curve")) or _arc_edges(node) else 0.0
-    out = [(list(s.args[:2]), s.args[2] / 2 + grow, False) for s in shapes if s.op == "capsule"]
-    out += [(_closed(list(s.args[0])), grow, True) for s in shapes if s.op == "poly"]
+    grow, over = (CURVE_ERR_MM, _CURVED) if tag.endswith(("arc", "circle", "curve")) \
+        or _arc_edges(node) else (0.0, 0.0)
+    out = [(list(s.args[:2]), s.args[2] / 2 + grow, False, over)
+           for s in shapes if s.op == "capsule"]
+    out += [(_closed(list(s.args[0])), grow, True, over) for s in shapes if s.op == "poly"]
     return out or _boxed(node, tf)
 
 
@@ -178,7 +189,7 @@ def _arc_edges(node: list) -> bool:
                for c in sexpr.first(node, "pts") or [])
 
 
-def _boxed(node: list, tf) -> list[tuple[list[Point], float, bool]]:
+def _boxed(node: list, tf) -> list[_Run]:
     """A drawing of a kind the reader does not know (a text box): the box of its points."""
     pts = _graphic_points(node)
     if not pts:
@@ -186,7 +197,7 @@ def _boxed(node: list, tf) -> list[tuple[list[Point], float, bool]]:
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     box = [tf(x, y) for x, y in ((min(xs), min(ys)), (max(xs), min(ys)),
                                  (max(xs), max(ys)), (min(xs), max(ys)))]
-    return [(_closed(box), _stroke_width(node) / 2, not _open_line(node))]
+    return [(_closed(box), _stroke_width(node) / 2, not _open_line(node), math.inf)]
 
 
 def _open_line(node: list) -> bool:
