@@ -763,15 +763,14 @@ def captions_apart(d, done):
                                          for by, bs in ((NEAR, names), (0.1, nets)) for b in bs):
             continue
         d.text[r] = ((-1e4, -1e4, ""), (-1e4, -1e4, ""))
-        names += nets
         rest = Scene(d)
         x0, y0, x1, y1 = d.body(r)
-        tries = [tuple((x, round(y + k * NEAR, 4), j) for x, y, j in was) for k in (1, 2, -1, -2, 3, -3)]
+        tries = [tuple((x, round(y + k * NEAR, 4), j) for x, y, j in was) for k in (0.5, 1, 2, -0.5, -1, -2, 3, -3)]
         if all(not q.out[1] for q in d.pins(r)):            # a part that lies: its words on the other side
             tries += [(((x0 + x1) / 2, y1 + 1.5, ""), ((x0 + x1) / 2, y1 + 3.4, "")), (((x0 + x1) / 2, y0 - 3.4, ""), ((x0 + x1) / 2, y0 - 1.5, ""))]
         for to in tries:
             boxes = [d.text_box(s, *c) for s, c in zip(words, to, strict=True)]
-            if all(rest.clear(b) and not any(_over(b, n, -NEAR) for n in names) for b in boxes):
+            if all(rest.clear(b) and not any(_over(b, n, -by) for by, ns in ((NEAR, names), (0.1, nets)) for n in ns) for b in boxes):
                 d.text[r] = to
                 done["words moved off a name"] += 1
                 break
