@@ -762,10 +762,10 @@ def route_feedback(
     (ref → from/to) and ``baseline`` / ``final`` (floor + grade).
     ``grade_tolerance`` is how much ``placement_mean`` a round may cost
     (default 0.005): on bq25622 every SDA-closing round cost 0.03–0.05, so at
-    the default the loop returns the input unchanged with six rejected rounds
-    in ``verdicts`` — the trade is the caller's to take, by raising it. The loop
-    is SilkRein's own (#908): it needs KRT only to route;
+    the default the loop returns the input unchanged; raise it to take the
+    trade. The loop is SilkRein's own (#908): it needs KRT only to route;
     ``available: False`` without one. Out of time, it returns the best so far.
+    ``no_movable_target``: no part on the open nets may move.
 
     ``diagnose_routability`` tells you a net is *placement-bound* — boxed in by
     static obstacles, so no router can ever close it and the **placer** must

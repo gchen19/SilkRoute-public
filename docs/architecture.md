@@ -1544,7 +1544,13 @@ authoring and the server.
   - `grade_layout_considerations` → `recipes/considerations_report.grade_considerations`
   - `place_by_rules` → authoring's `place_best`
   - `route_feedback` → `pcb/route_feedback` and `route_feedback_quench` (the loop; its parts are
-    `quench_board`, `quench_moves` and `quench_legality`)
+    `quench_board` and `quench_copper`, which read the board, `quench_moves`, the search, and
+    `quench_legality` with `quench_clearance`, `quench_shapes` (the real outlines) and
+    `quench_kernels`, the rules, which are SilkRein's reading of KiCad's. KiCad has the last
+    word: `route_feedback_quench` has DRC grade each new placement before it is routed, puts
+    back the parts a new error names, and `route_feedback_accept` refuses a routed round
+    whose placement makes an error, of any kind and between any parts, that the best board so
+    far does not have)
   - `describe_placement_context`, `check_placement`, `report_placement_channels`,
     `report_board_craft` and `report_bga_escape`
 - `fab.py` defines these tools:
@@ -1800,10 +1806,10 @@ Separate placement-adjacent pieces:
     - zone fills not rewritten
     - `.kicad_pro`/`.kicad_dru` not edited after a net rename
     - DNP and exclude-from-BOM attributes not synced (4 `footprint_symbol_mismatch` on solar_charger)
-11. **Parsing is duplicated.** Board files are read three ways: `core.analysis.pdn_parse`
-    (14 modules), per-module regexes over `(footprint` (6 modules: `footprint_attrs`,
+11. **Parsing is duplicated.** Board files are read four ways: `core.analysis.pdn_parse`
+    (14 modules), per-module regexes over `(footprint` (5 modules: `footprint_attrs`,
     `board_schematic_sync`, `schematic_parity_sync`, `placement_portfolio`,
-    `route_feedback_quench`, `recipes/hot_loop_stubs`), and `grader._parse_footprint_placements`.
+    `recipes/hot_loop_stubs`), by its brackets (`quench_board`, which writes poses back), and `grader._parse_footprint_placements`.
     There is no shared typed board reader in layout.
 12. **Stale README** *(fixed alongside this review)*. `packages/silkrein-layout/README.md` "Status" said `place_best`,
     `place_nuisance`, `recipe_extractor` and `toys` "stay in `kicad_mcp` until step 8". They are

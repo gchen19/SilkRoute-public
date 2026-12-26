@@ -302,3 +302,15 @@ def test_a_turned_part_takes_its_pads_and_texts_with_it(tmp_path):
     assert sexpr.loads(back) == sexpr.loads(text)
     with pytest.raises(KeyError):
         qb.write_poses(text, {"R9": (0.0, 0.0, 0.0)})
+
+
+def test_a_turn_changes_the_propertys_own_angle_and_no_text(tmp_path):
+    note = '\t\t(property "Note" "see (at 1 2) there"\n\t\t\t(at 0 1)\n\t\t\t(layer "F.Fab"))\n'
+    name = '\t\t(fp_text user "(at 3 4 90)" (at 0 2 90) (layer "F.Fab"))\n'
+    pcb = _board(tmp_path, _part("R1", 5, 5, ("A", "B"), extra=note + name))
+    text = qb.write_poses(pcb.read_text(), {"R1": (5.0, 5.0, 90.0)})
+    assert '"see (at 1 2) there"\n\t\t\t(at 0 1 90)' in text
+    assert '"(at 3 4 90)" (at 0 2 180)' in text
+    turned = sexpr.first(sexpr.loads(text), "footprint")
+    assert [list(map(float, sexpr.first(p, "at")[1:])) for p in turned
+            if isinstance(p, list) and sexpr.tag_of(p) == "pad"] == [[-0.8, 0, 90], [0.8, 0, 90]]
