@@ -51,13 +51,11 @@ def _kind(gap: np.ndarray, need: np.ndarray, over: np.ndarray | float) -> _Kind:
     return _Kind(need[None] - gap, gap, over)
 
 
-def _tally(kinds: Collection[_Kind], bad: list[np.ndarray],
-           first: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def _tally(kind: _Kind, bad: np.ndarray, first: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """``(count, sum)`` of the violations ``bad`` with each group of others, ``(poses,
     groups)``; ``first``: the column each group begins at."""
-    count = sum(b.sum(axis=1) for b in bad)
-    total = sum(np.where(b, k.short, 0.0).sum(axis=1) for k, b in zip(kinds, bad, strict=True))
-    return np.add.reduceat(count, first, axis=1), np.add.reduceat(total, first, axis=1)
+    total = np.where(bad, kind.short, 0.0).sum(axis=1)
+    return np.add.reduceat(bad.sum(axis=1), first, axis=1), np.add.reduceat(total, first, axis=1)
 
 
 def _no_worse(new: dict[str, _Kind], owner: np.ndarray, start: Callable[[], dict[str, _Kind]],
@@ -67,8 +65,9 @@ def _no_worse(new: dict[str, _Kind], owner: np.ndarray, start: Callable[[], dict
     rules at the start, by the same names, for the columns ``start_owner``; ``seen`` are
     those ``new`` has. A rule that ``new`` lacks is broken nowhere there.
 
-    As good: no two pieces touch that were apart, and with each other thing there are no
-    more violations and they do not sum to more. What was clear at the start stays clear."""
+    As good: no two pieces touch that were apart, and of each rule and with each other thing
+    there are no more violations and they do not sum to more. What was clear at the start
+    stays clear, and less of one rule's violations does not pay for one of another's."""
     ok = np.ones(len(new["copper"].gap), bool)
     at_fault = np.logical_or.reduce([k.bad().any(axis=(1, 2)) for k in new.values()])
     if not at_fault.any():
@@ -78,10 +77,11 @@ def _no_worse(new: dict[str, _Kind], owner: np.ndarray, start: Callable[[], dict
     names, first = np.unique(owner, return_index=True)
     start_names, start_first = np.unique(start_owner, return_index=True)
     column = np.searchsorted(start_names, names)
-    count, total = _tally(new.values(), [k.bad() for k in new.values()], first)
-    count0, total0 = _tally(old.values(), [k.surely_bad() for k in old.values()], start_first)
-    good = ((count <= count0[:, column]) & (total <= total0[:, column] + _TOL_MM)).all(axis=1)
+    good = np.ones(len(idx), bool)
     for rule, k in new.items():
+        count, total = _tally(k, k.bad(), first)
+        count0, total0 = _tally(old[rule], old[rule].surely_bad(), start_first)
+        good &= ((count <= count0[:, column]) & (total <= total0[:, column] + _TOL_MM)).all(axis=1)
         apart = (old[rule].gap + old[rule].over)[:, :, seen] > _TOL_MM
         good &= ~(k.bad() & (k.gap <= _TOUCH_MM) & apart).any(axis=(1, 2))
     ok[idx] = good
@@ -153,6 +153,17 @@ class _Pads:
         self.clear = np.array([max(self.floor, placed.net_class(p.net)["clearance"])
                                for _i, p in pads])
         self.own = np.array([p.own_clearance_mm or 0.0 for _i, p in pads])
+        # how far its opening in the solder mask reaches past its copper, and on which sides
+        # it has one (1 front, 2 back); a bare hole's is not held to the web between two
+        self.margin = np.array([board.mask_margin_mm if p.mask_margin_mm is None
+                                else p.mask_margin_mm for _i, p in pads])
+        self.open = np.array([sum(1 << "FB".index(s) for s in p.mask_sides) for _i, p in pads], int)
+        self.web = np.array([0.0 if _bare(p) else board.mask_web_mm for _i, p in pads])
+        # nothing to look at where every clearance is more than any two openings need
+        least = min([*self.clear, *self.own[self.own > 0], np.inf])
+        self.mask_need = board.mask_web_mm + 2 * max(
+            [0.0, board.mask_margin_mm, *self.margin[self.open > 0]])
+        self.masked = self.mask_need > least - _SHORT_TOL_MM
         self.radius = np.array([p.hole_radius if p.through else 0.0 for _i, p in pads])
         self.round = np.array([p.through and p.slot_local == (0.0, 0.0) for _i, p in pads], bool)
         # what the hole must keep to a track or a via, and a via's hole to this pad's copper
@@ -192,6 +203,16 @@ class _Pads:
         own = np.where(np.isinf(self.over), 0.0, self.own)
         return _clearance(own[a], own[b], self.clear[a], self.clear[b], self.floor)
 
+    def mask(self, a: slice, b: np.ndarray) -> np.ndarray:
+        """How far apart the copper of the pads ``a`` and ``b`` must be for the solder mask,
+        minus infinity where neither lies open beside the other: the margins of both, and
+        the mask's least web between two openings. Measured with kicad-cli 10.0.9, which
+        adds both margins also where only one of them is open."""
+        mine, theirs = self.open[a][:, None], self.open[b][None]
+        one = ((mine & self.layers[b]) | (self.layers[a][:, None] & theirs)) & 3
+        web = np.where((mine & theirs) != 0, np.minimum(self.web[a][:, None], self.web[b]), 0.0)
+        return np.where(one != 0, self.margin[a][:, None] + self.margin[b] + web, -np.inf)
+
 
 def _clearance(own_a, own_b, clear_a, clear_b, floor: float) -> np.ndarray:
     own = np.maximum(own_a[:, None], own_b[None])
@@ -214,6 +235,9 @@ class _Lines:
         self.net = np.array([pads.nets.setdefault(t.net, len(pads.nets)) for t in tracks], int)
         self.clear = np.array([board.placed.net_class(t.net)["clearance"] for t in tracks])
         self.drill = np.array([t.drill / 2 for t in tracks])
+        # to the solder mask a drawing is as large as an opening over it would be; a track
+        # and a via are their copper (measured with kicad-cli 10.0.9)
+        self.margin = np.array([board.mask_margin_mm if t.drawn else 0.0 for t in tracks])
         self.areas: dict[int, list[np.ndarray]] = {}
         for a in board.areas:
             if a.item in number:
@@ -223,8 +247,11 @@ class _Lines:
         self.reach = np.stack([x[:, 0] - self.half, y[:, 0] - self.half,
                                x[:, 1] + self.half, y[:, 1] + self.half], axis=1)
         for i, polygons in self.areas.items():
-            pts = np.concatenate(polygons)
-            self.reach[self.item == i] = (*pts.min(axis=0), *pts.max(axis=0))
+            # the border is drawn with a pen, so its strokes reach further than the corners
+            pts, rows = np.concatenate(polygons), self.item == i
+            low = np.minimum(pts.min(axis=0), self.reach[rows, :2].min(axis=0))
+            high = np.maximum(pts.max(axis=0), self.reach[rows, 2:].max(axis=0))
+            self.reach[rows] = (*low, *high)
 
 
 class Clearance:
@@ -247,7 +274,7 @@ class Clearance:
                  self.pads.milled)
         # nothing further off than this matters to any rule
         self._far = max(self.floors["pad_hole_to_hole"], self.floors["via_hole_to_hole"],
-                        *(float(v.max()) for v in needs if len(v)))
+                        self.pads.mask_need, *(float(v.max()) for v in needs if len(v)))
 
     def put(self, ref: str, pose: Pose) -> None:
         at, p, rows = np.array(pose[:2]), self.pads, self.pads.rows[ref]
@@ -306,16 +333,20 @@ class Clearance:
         boxes, holes = board.boxes[b], board.holes[b]
 
         def kind(my_hole: bool, theirs: tuple, their_boxes: np.ndarray, less,
-                 where: np.ndarray, need, over) -> _Kind:
-            """``less``: the radii of the holes, which the distance is to be less by."""
+                 where: np.ndarray, need, over, more=-np.inf) -> _Kind:
+            """``less``: the radii of the holes, which the distance is to be less by.
+            ``more``: what another rule needs of the same distance."""
             need = np.where(where, need, -np.inf)
             gap = _gaps(mine.holes if my_hole else mine.boxes, their_boxes)
-            gap = self._measure(gap, need + less, ref, mine, my_hole, theirs, b)
+            gap = self._measure(gap, np.maximum(need, more) + less, ref, mine, my_hole, theirs, b)
             return _kind(gap - less, need, over)
 
         over_a, over_b, none = p.over[a][:, None], p.over[b][None], np.zeros((len(ra), len(b)))
+        mask = np.where(foreign, p.mask(a, b), -np.inf) if p.masked else -np.inf
         out = {"copper": kind(False, copper, boxes, none, foreign & meet, p.need(a, b),
-                              over_a + over_b)}
+                              over_a + over_b, mask)}
+        if p.masked:
+            out["mask"] = _kind(out["copper"].gap, mask, over_a + over_b)
         rule = np.maximum(self.floors["min_hole_clearance"],
                           np.maximum(np.where(np.isinf(p.over), p.own, 0.0), p.milled))
         if rb.any():
@@ -413,9 +444,14 @@ class Clearance:
         copper = np.where(meet, _clearance(own, np.zeros(len(use)), p.clear[a], t.clear[use],
                                            p.floor), none)
         to_hole = np.where(meet & (rv > 0), p.via[a][:, None], none)
-        gap = self._line_gaps(ref, mine, use, np.maximum(copper + half, to_hole + rv), False)
+        mask = np.where(foreign & ((p.open[a][:, None] & t.layers[use]) != 0),
+                        p.margin[a][:, None] + t.margin[use], none) if p.masked else none
+        gap = self._line_gaps(ref, mine, use, np.maximum(
+            np.maximum(copper, mask) + half, to_hole + rv), False)
         over_a = p.over[a][:, None]
         rules = {"copper": (gap - half, copper, over_a + over)}
+        if p.masked:
+            rules["mask"] = (gap - half, mask, over_a + over)
         if rv.any():
             rules["copper to hole"] = (gap - rv, to_hole, over_a)
         if ra.any():

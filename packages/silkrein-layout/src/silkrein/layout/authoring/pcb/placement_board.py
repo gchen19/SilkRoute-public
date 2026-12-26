@@ -92,6 +92,10 @@ class BoardPad:
     slot_local: tuple[float, float] = (0.0, 0.0)
     # #908: the ``(clearance …)`` of the pad, else of its footprint; None or 0 for none.
     own_clearance_mm: float | None = None
+    # #908: how far its opening in the solder mask reaches past the copper: the pad's own
+    # ``(solder_mask_margin …)``, else its footprint's, else None; and the sides it is open on.
+    mask_margin_mm: float | None = None
+    mask_sides: tuple[str, ...] = ()
     # The pad as the file has it, for a reader that needs its shape and not a box.
     node: list | None = field(default=None, repr=False, compare=False)
 
@@ -146,6 +150,9 @@ class BoardPart:
     # or None when the CrtYd graphics close no outline (or there are none) —
     # then the overlap tests fall back to ``courtyard_local``, the box.
     courtyard_pieces_local: list | None = None
+    # #908: the same of each side the courtyard is drawn on, "F" | "B": KiCad holds a
+    # footprint's F.CrtYd against front courtyards and its B.CrtYd against back ones.
+    courtyard_by_side: dict[str, list] = field(default_factory=dict)
 
     @property
     def courtyard_method(self) -> str:
@@ -204,6 +211,7 @@ class BoardKeepout:
     layers: tuple[str, ...]       # as the file lists them (``*.Cu`` not expanded)
     outline: list[tuple[float, float]]    # board mm, arcs flattened
     bars: frozenset[str]          # of tracks | vias | pads | copperpour | footprints
+    curved: bool = False          # the outline has arcs, so ``outline`` strays from it
 
     def bars_footprints_on(self, side: str) -> bool:
         """Does it bar a footprint on ``side`` ("F" | "B")? KiCad 10.0.4's DRC
@@ -438,12 +446,24 @@ def _read_pad(pad, part: BoardPart, net_names, name_to_id) -> BoardPad | None:
         kind=str(sexpr._sym(pad[2]) or pad[2]),
         pintype=str(sexpr.value_of(pad, "pintype", "") or ""),
         pinfunction=str(sexpr.value_of(pad, "pinfunction", "") or ""),
-        own_clearance_mm=_own_clearance(pad), node=pad)
+        own_clearance_mm=_number(pad, "clearance"),
+        mask_margin_mm=_number(pad, "solder_mask_margin"),
+        mask_sides=tuple(s for s in "FB" if {f"{s}.Mask", "*.Mask", "F&B.Mask"}
+                         & set(_layer_names(pad))), node=pad)
 
 
-def _own_clearance(node) -> float | None:
-    own = sexpr.first(node, "clearance")
+def _number(node, tag: str) -> float | None:
+    own = sexpr.first(node, tag)
     return _num(own[1]) if own is not None and len(own) > 1 else None
+
+
+def _courtyard_by_side(nodes: list, whole: list | None) -> dict[str, list]:
+    """:attr:`BoardPart.courtyard_by_side`; the box of a side's graphics that close no
+    outline. ``whole``: the pieces of all of them together."""
+    sides = {s: [n for n in nodes if f"{s}.CrtYd" in _layer_names(n)] for s in "FB"}
+    return {s: (whole if len(of) == len(nodes) else courtyard_pieces(of))
+            or [list(_corners(_bbox([p for n in of for p in _graphic_points(n)])))]
+            for s, of in sides.items() if of}
 
 
 def _read_part(fp, net_names, name_to_id, ref: str | None = None) -> BoardPart | None:
@@ -470,7 +490,9 @@ def _read_part(fp, net_names, name_to_id, ref: str | None = None) -> BoardPart |
             # A paste-only aperture (no copper layer, no hole) is not a pad to place by.
             if pad is not None and (pad.layers or pad.through):
                 if pad.own_clearance_mm is None:
-                    pad.own_clearance_mm = _own_clearance(fp)
+                    pad.own_clearance_mm = _number(fp, "clearance")
+                if pad.mask_margin_mm is None:
+                    pad.mask_margin_mm = _number(fp, "solder_mask_margin")
                 part.pads.append(pad)
         elif tag.startswith("fp_") and any(ly.endswith(".CrtYd") for ly in _layer_names(node)):
             crt.extend(_graphic_points(node))
@@ -479,6 +501,7 @@ def _read_part(fp, net_names, name_to_id, ref: str | None = None) -> BoardPart |
     if crt:
         part.courtyard_local = _bbox(crt)
         part.courtyard_pieces_local = courtyard_pieces(crt_nodes)
+        part.courtyard_by_side = _courtyard_by_side(crt_nodes, part.courtyard_pieces_local)
         if _is_emitted_envelope(ref, crt_uuids):
             part.courtyard_source = "envelope"
     elif part.pads:
@@ -585,7 +608,8 @@ def _keepout_of(zone, owner: str) -> BoardKeepout | None:
         if (node := sexpr.first(ko, flag)) is not None and len(node) > 1
         and str(sexpr._sym(node[1]) or node[1]) == "not_allowed")
     return BoardKeepout(name=str(sexpr.value_of(zone, "name", "") or ""), owner=owner,
-                        layers=tuple(_layer_names(zone)), outline=outline, bars=bars)
+                        layers=tuple(_layer_names(zone)), outline=outline, bars=bars,
+                        curved=bool(_poly_arc_points(poly)))
 
 
 def _read_keepouts(root) -> list[BoardKeepout]:

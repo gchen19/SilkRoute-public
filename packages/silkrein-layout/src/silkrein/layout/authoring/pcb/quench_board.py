@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from silkrein.core import sexpr
-from silkrein.core.analysis.pdn_parse import _footprint_ref, _net_tables
+from silkrein.core.analysis.pdn_parse import _footprint_ref, _net_tables, _num
 from silkrein.core.authoring.hole_room import dru_minima, largest_minima
 
 from .bga_escape import _board_floors
@@ -52,6 +52,10 @@ class RepairBoard:
     # here. They stay, and everything else keeps off them.
     obstacles: dict[str, str] = field(default_factory=dict)
     floors: dict[str, float] = field(default_factory=lambda: dict(_FLOORS))
+    # the solder mask's: how far an opening reaches past a pad that does not say so itself,
+    # and the least web between two openings
+    mask_margin_mm: float = 0.0
+    mask_web_mm: float = 0.0
 
     @property
     def poses(self) -> dict[str, Pose]:
@@ -65,8 +69,11 @@ def read_repair_board(pcb: Path | str) -> RepairBoard:
     root = doc[0] if nested else doc
     nets = _net_tables(doc)
     drawn, areas = read_drawings(root, *nets)
+    setup = sexpr.first(root, "setup") or []
+    margin, web = (_num(sexpr.value_of(setup, k, 0.0) or 0.0)
+                   for k in ("pad_to_mask_clearance", "solder_mask_min_width"))
     return RepairBoard(placed, [*_tracks(root, *nets), *drawn], areas, _pinned(root),
-                       _obstacles(placed, root, nets), _hole_floors(placed.path))
+                       _obstacles(placed, root, nets), _hole_floors(placed.path), margin, web)
 
 
 def _hole_floors(pcb: Path) -> dict[str, float]:

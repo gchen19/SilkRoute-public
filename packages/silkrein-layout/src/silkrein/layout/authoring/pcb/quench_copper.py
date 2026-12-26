@@ -50,6 +50,7 @@ class Track:
     item: Item = ()
     drill: float = 0.0                   # of a via
     over: float = 0.0                    # how much wider it may be than the copper
+    drawn: bool = False                  # a graphic, and no track or via
 
 
 @dataclass(frozen=True)
@@ -135,7 +136,7 @@ def read_drawings(root: list, net_names: dict,
             return
         net = net_of(node, net_names, name_to_id)
         for run, half, filled, over in _runs(node, tf, reader, layers[0]):
-            tracks.extend(Track(net, a, b, half, layers, item, over=over)
+            tracks.extend(Track(net, a, b, half, layers, item, over=over, drawn=True)
                           for a, b in pairwise(run))
             if filled:
                 areas.append(Area(tuple(run[:-1]), item))
