@@ -50,7 +50,7 @@ import numpy as np
 from silkrein.analysis.analysis.antenna_rules import antenna_keepout_report
 from silkrein.core.authoring.mask_default import board_bare_warnings
 
-from . import gate_bands, gate_corners, gate_stackup
+from . import gate_bands, gate_corners, gate_stackup, gate_vias
 from .farfield import (
     REAL_DIP_DB,
     _im_z_crossings,
@@ -1036,7 +1036,7 @@ def _corners_and_record(report: dict, rig: GateRun, corners: dict | None, zf: di
         so_far()
     gate_corners.solve(corners, rig.corner, done=so_far,
                        skip="the nominal laminate did not pass" if reasons else None)
-    report["warnings"] += gate_corners.notes(report)
+    report["warnings"] += [*gate_corners.notes(report), *gate_vias.notes(report, rig.pcb_path)]
     record()
 
 
@@ -1362,7 +1362,7 @@ def _recorded_notes(v: dict, pcb_path: Path) -> list[str]:
     easy = v.get("passed") and bar is not None and bar > DEFAULT_S11_MAX_DB + 1e-9
     match = (v["match_warnings"] if "match_warnings" in v
              else _board_match(pcb_path, v.get("antenna_ref"), None)["warnings"])
-    return [*gate_corners.notes(v),
+    return [*gate_corners.notes(v), *gate_vias.notes(v, pcb_path),
             *([(f"passed at a bar of {bar:g} dB, easier than the gate's default "
                 f"{DEFAULT_S11_MAX_DB:g} dB")] if easy else []),
             *gate_bands.easy_bars(v, DEFAULT_S11_MAX_DB), *gate_bands.loss_notes(v),
@@ -1383,8 +1383,9 @@ def check_antenna_verdicts(pcb_path: Path | str, antennas: list) -> dict:
     the spec declares (or that is no band), when its sweep did not span its band, or
     when the match it graded, or none, is not what the board carries. A current
     record's ``warnings`` (an easy bar, copper the solve left out, the match's own,
-    a tolerance corner that failed) do not change ``ok``. A record that such a corner
-    refused, as the gate did for a day, stays ``refused`` until the gate is run again.
+    a tolerance corner that failed, vias solved as thin wires) do not change ``ok``. A
+    record that such a corner refused, as the gate did for a day, stays ``refused`` until
+    the gate is run again.
 
     #924: an entry may carry ``also_bands``, as the gate takes it; a PASS that did not
     grade one, or at an easier bar, is ``stale``. An antenna listed once for each of its

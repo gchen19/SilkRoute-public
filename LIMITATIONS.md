@@ -924,7 +924,8 @@ is brittle, and what to revisit.
   as thick, and a grounded 5 GHz strip read 4 to 8 % low (a single-band inverted-F moved
   0.13 %: `design/dual_band_antenna_924.md`). ⚠ A via whose pad is under 1.25 x
   its barrel, and any through-hole pad's barrel, keeps the single line at this cell; such a
-  via is named in `warnings`. Verdicts recorded before are not marked stale.
+  via is named in the gate's `warnings` and at the fab check (a pad's barrel is not).
+  A verdict recorded before stays current there, with a warning that says so.
   The match a board carries is read from each part's Value and its DNP
   attribute, not from the emitter's hidden properties; a part number falls back to them
   with a warning. A Value that cannot be read, or a part whose pads' nets do not put it

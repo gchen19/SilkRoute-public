@@ -17,6 +17,7 @@ from .bodies import add_bodies, bodies_digest
 from .conductor_model import effective_loss_model, fallback_warnings, sheet_census
 from .debye import tan_delta_profile
 from .export import export_to_csxcad
+from .gate_vias import thin_warning
 from .mesh import (
     MeshBudgetError,
     build_general_mesh,
@@ -437,15 +438,12 @@ def _finish_mesh(mesh, model, resolved: list, res: float, boundary: str,
     if sheets:                     # SR-1613: a 2-D sheet off its line is DROPPED (SR-583)
         mesh_summary["sheet_z_snap"] = snap_lines_to(mesh, "z", sorted(set(sheets.values())))
     vias = pin_vias(mesh, model.via_barrels_mm, pin=pin_via_lines)
-    vias["one_line_wide"] = (widen_vias(model.csx, mesh, model.vias_mm)
-                             if pin_via_lines else 0)
-    if any(vias.values()):
+    if pin_via_lines:
+        vias["one_line_wide"] = widen_vias(model.csx, mesh, model.vias_mm)
+        if vias["one_line_wide"]:
+            model.warnings.append(thin_warning(vias["one_line_wide"]))
+    if pin_via_lines or vias["off_mesh"]:       # with it always: a record without is older
         mesh_summary["vias"] = vias
-    if vias["one_line_wide"]:
-        model.warnings.append(
-            f"{vias['one_line_wide']} of {len(model.vias_mm)} vias are one mesh "
-            "line wide and read as a thin wire: copper grounded through them alone resonates "
-            "low; a smaller cell resolves them")
     if vias["off_mesh"]:
         model.warnings.append(
             f"{vias['off_mesh']} of {len(model.via_barrels_mm)} via barrels are crossed by "

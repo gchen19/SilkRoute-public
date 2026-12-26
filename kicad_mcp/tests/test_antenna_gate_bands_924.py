@@ -57,6 +57,7 @@ def solve(monkeypatch):
         out["z_in_freq_ohm"] = {"freq_hz": f.tolist(), "re": z.real.tolist(),
                                 "im": z.imag.tolist()}
         out["loss_model"] = {**LOSS, "dielectric_model": kw["dielectric_model"]}
+        out["mesh"]["vias"]["one_line_wide"] = state.get("thin", [])
         return out
 
     rebind_everywhere(monkeypatch, run_mod, "simulate_ports", simulate)
@@ -433,6 +434,15 @@ def test_a_listing_reads_its_own_bands_bare_port(tmp_path, solve):
     for entries, bare in (([MAIN, OTHER], [False, True]), ([OTHER, MAIN], [True, False])):
         out, _status = _fab(pcb, *entries)
         assert [r["bare_passed"] for r in out["antennas"]] == bare
+
+
+def test_the_gate_and_the_fab_check_both_name_a_thin_via(board, solve):  # noqa: F811
+    solve["thin"] = [[1.0, 19.5]]
+    r = _gate(board)
+    out, _status = _fab(board, {"f0_hz": F_LOW})
+    assert r["passed"] is True
+    for warnings in (r["warnings"], out["warnings"]):
+        assert sum("thin wire, at (1, 19.5)" in w for w in warnings) == 1
 
 
 # The substrate's loss is exact at one frequency between the bands. At 1.5x the declared tan δ

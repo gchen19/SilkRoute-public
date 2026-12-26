@@ -291,9 +291,9 @@ BARREL_GROWTH = 1.1
 _PAD_OVER_BARREL = 1.25
 
 
-def widen_vias(csx, mesh, vias: list) -> int:
+def widen_vias(csx, mesh, vias: list) -> list:
     """Draw each board via that is one mesh line wide so that the lines on its faces count
-    too, and return how many are one line wide all the same. A row is ``(x, y, barrel
+    too, and return ``[x, y]`` of those one line wide all the same. A row is ``(x, y, barrel
     radius, pad radius)``.
 
     The mesher puts lines on a barrel's faces, and the engine keeps the z-edges INSIDE the
@@ -313,8 +313,9 @@ def widen_vias(csx, mesh, vias: list) -> int:
         if type(p).__name__ == "CSPrimCylinder" and tuple(
                 round(float(c), 6) for c in (*p.GetStart()[:2], p.GetRadius())) in grow:
             p.SetRadius(p.GetRadius() * BARREL_GROWTH)
-    return sum(tuple(round(c, 6) for c in v[:3]) not in grow
-               or thin(*v[:2], v[2] * BARREL_GROWTH) for v in narrow)
+    return [[round(float(c), 4) for c in v[:2]] for v in narrow
+            if tuple(round(c, 6) for c in v[:3]) not in grow
+            or thin(*v[:2], v[2] * BARREL_GROWTH)]
 
 
 def _reland_drawn_edges(mesh, model, extra_lines: dict, keep_lines: dict) -> dict:

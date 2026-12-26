@@ -59,7 +59,7 @@ inside the round barrel: the one on its axis. That is a wire about 0.04 mm in ra
 the board has 0.175 mm, and the side-arm's whole current returns through two of them. The
 gate now draws such a via 10 % larger, which puts its face lines inside (#945). It leaves
 alone a barrel that several lines already cross, and one whose pad is under 1.25 x its
-radius; a via still one line wide is named in `warnings`.
+radius; a via still one line wide is named in the gate's `warnings` and at the fab check.
 
 **The same boards, before and after** (worst |S11| in dB, dip in GHz, the gate at its
 0.3 mm cell):
