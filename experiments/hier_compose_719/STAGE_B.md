@@ -57,6 +57,8 @@ unlike its neighbours (1), and a divider that does not say who reads it (1). The
 sheets and top pages. That closes the repairs on these circuits. Nothing here says how the rules do on circuits they were not written for.
 
 **Twenty projects not used before (2026-12-26).** Six of them, the next in the order above, were divided by an agent. 16 of 20 were drawn whole and right at the first try,
-all 20 after a repair: see the README. The owner has not looked at them yet.
+all 20 after a repair: see the README. The owner looked at 20 of their sheets
+(2026-12-26): four good or acceptable as they were, notes on the others. The rules made from the notes are in the README; the redrawn
+sheets have not been judged yet.
 
 **What it cannot show.** One answer for each project, one judge, and circuits that are public.

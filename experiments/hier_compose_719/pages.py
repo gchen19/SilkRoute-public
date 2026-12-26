@@ -88,7 +88,7 @@ def _natural(name: str) -> list:
     return [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.split(r"(\d+)", name) if t]
 
 
-def named_root(path: Path, infos: list, *, root_uuid: str, project: str, pack) -> str:
+def named_root(path: Path, infos: list, *, root_uuid: str, project: str, pack, power=()) -> str:
     """Write the root: a box for each sheet with the titles of its blocks below, inputs left and the rest
     right, and at every pin the name of its net as a global label, which is also what gives the net its
     plain name. Returns the paper."""
@@ -111,8 +111,9 @@ def named_root(path: Path, infos: list, *, root_uuid: str, project: str, pack) -
         said = [f"- {b}" for b in sub["blocks"] if b] or [f"{sub['part_count']} parts"]
         out[1] = max(out[1], grid(max(map(len, said)) * LETTER) - w)
         boxes.append((sub, sides, out, w, max(high, 15.24), said))
-    paper, spots = pack([(out[0] + w + out[1], high + 12.7 + 2.54 * len(said)) for _s, _p, out, w, high, said in boxes])
-    lines = []
+    paper, spots = pack([(out[0] + w + out[1], high + 12.7 + 2.54 * len(said)) for _s, _p, out, w, high, said in boxes]
+                        + ([(max(map(len, power)) * LETTER, 2.54 * len(power) + 5.08)] if power else []))
+    lines = _map_lines(power, [grid(v) for v in spots[-1]], project)
     for page, ((sub, sides, out, w, high, said), spot) in enumerate(zip(boxes, spots), 2):
         x, y = grid(spot[0]) + out[0], grid(spot[1]) + 5.08
         placed = []
@@ -140,24 +141,38 @@ def named_root(path: Path, infos: list, *, root_uuid: str, project: str, pack) -
 
 
 
+def _map_lines(power, at, project) -> list:
+    """The power map as comments of the top page."""
+    from silkrein.schematic.authoring.sch import hierarchy as h
+    return [h._emit_root_caption(t.replace("   ", " \u00a0 "), (at[0], at[1] + 2.54 * (k + 1 + (k > 0) * 0.5)), project_name=project,
+                                 sheet_name="power map", line=k) for k, t in enumerate(power)]
+
+
 def _said(sub: dict, width: float) -> list:
     """What stands below the box of a sheet: the titles of its blocks, broken to the width of the box."""
     said = [f"- {b}" for b in sub["blocks"] if b] or [f"{sub['part_count']} parts"]
     return [line for t in said for line in textwrap.wrap(t, max(12, int(width / LETTER)), subsequent_indent="   ")]
 
 
-def _paper(boxes: list, rl) -> str:
+def _paper(boxes: list, rl, power=()) -> str:
     """The smallest paper that holds the boxes and what stands below them. Only the title block in the
     corner is kept free, not the whole strip beside it: a long list on the left may stand there."""
     ends = [(b["at"][0] + max(b["box_w"], *(LETTER * len(t) for t in b["caption"])), b["caption_at"][-1][1] + 2.54)
             for b in boxes]
+    if power:
+        x, y = _map_at(boxes)
+        ends.append((x + LETTER * max(map(len, power)), y + 2.54 * (len(power) + 1.5)))
     for name, w, h in rl.PAPER_SIZES_MM:
         if all(x <= w - rl.ROOT_MARGIN and y <= h - 15 and (x < w - 125 or y < h - 48) for x, y in ends):
             return name
     return rl.PAPER_SIZES_MM[-1][0]
 
 
-def wired_root(path: Path, infos: list, *, root_uuid: str, project: str) -> dict:
+def _map_at(boxes: list) -> tuple:
+    return min(b["at"][0] for b in boxes), max(b["caption_at"][-1][1] for b in boxes) + 7.62
+
+
+def wired_root(path: Path, infos: list, *, root_uuid: str, project: str, power=()) -> dict:
     """The engine's wired root, with the titles of the blocks below each box in place of its list of parts
     and nets (the owner, 2026-12-26: the drawing says the nets already)."""
     from silkrein.schematic.authoring.sch import hierarchy as h
@@ -173,7 +188,7 @@ def wired_root(path: Path, infos: list, *, root_uuid: str, project: str) -> dict
                 (x, y), high = b["at"], b["box_h"]
                 b["caption"] = _said(b, b["box_w"])
                 b["caption_at"] = [(x, round(y + high + 5.08 + 2.54 * k, 4)) for k in range(len(b["caption"]))]
-            layout["paper"] = _paper(boxes, rl)
+            layout["paper"] = _paper(boxes, rl, power)
             return got
         return with_titles
     before = h.plan_root_wires, h.plan_root_layout, rl.ROW_GAP
@@ -188,5 +203,8 @@ def wired_root(path: Path, infos: list, *, root_uuid: str, project: str) -> dict
     for b in boxes:                                     # the engine writes the file name on the edge of the box
         text = re.sub(rf'("Sheetfile" "{re.escape(b["filename"])}"\s*\(at \S+) \S+',
                       rf"\1 {b['at'][1] + b['box_h'] + 1.27:.4f}", text)
+    if power and boxes:
+        said = "\n".join(_map_lines(power, _map_at(boxes), project))
+        text = text.replace("\t(sheet_instances", said + "\n\t(sheet_instances", 1)
     path.write_text(text)
     return got

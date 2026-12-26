@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import collections
 import copy
+import dataclasses
 import json
 import math
 import re
@@ -28,6 +29,8 @@ from pathlib import Path
 
 import kicad_mcp  # noqa: F401  (sets the import path up)
 import pages as sheets_of
+from says import feeds, power_map, supply_pins
+from together import Circuit, pin_types_of
 
 
 def _mend_engine() -> None:
@@ -54,6 +57,21 @@ def _mend_engine() -> None:
         across = (b.at[0] - a.at[0]) * a.out[1] - (b.at[1] - a.at[1]) * a.out[0]
         return abs(across) < 0.01
     likeness._grown, Model._is_two = safe, in_line
+
+    from silkrein.schematic.authoring.rule_layout.sheet import Drawing
+    pins = Drawing.pins
+
+    def kept(self, ref):
+        """The pins of a part, read once for each place it takes while the drawing is tidied: a part that
+        moves is a new object, so the object says whether the answer still holds."""
+        known = self.__dict__.get("pins_kept")
+        if known is None:
+            return pins(self, ref)
+        part = self.parts[ref]
+        if ref not in known or known[ref][0] is not part:
+            known[ref] = part, pins(self, ref)
+        return list(known[ref][1])
+    Drawing.pins = kept
 
 
 _mend_engine()
@@ -201,6 +219,7 @@ def _to_labels(d, ports, variant):
 def _teach(ports: dict, variant: str = "A", away=(), rails=(), twins=()) -> None:
     """What the engine has to know of ports: they carry their name, nobody hangs a source on
     them, and the first name of each is a hierarchical label."""
+    import shapes
     import tidy
     from silkrein.schematic.authoring.rule_layout import board_names, emission, reading, sources
     from silkrein.schematic.authoring.sch import emit
@@ -209,7 +228,11 @@ def _teach(ports: dict, variant: str = "A", away=(), rails=(), twins=()) -> None
 
     def tidied(d, flags=None, doc=None):
         d, left = tidy.tidy(_to_labels(d, ports, variant), rails, ports)
-        return whole(_named_rails(d, left), flags, doc)
+        d = _named_rails(d, left)
+        if doc and (got := shapes.on_its_paper(d, PAPERS)):
+            d, paper = got
+            tidy.LAST[-1], doc = d, dataclasses.replace(doc, paper=paper)
+        return whole(d, flags, doc)
     rule_layout.sheet_text = tidied
     flow = reading.against_the_flow     # one chip used twice looks the same twice
     reading.against_the_flow = lambda d, ref, rd, block: \
@@ -281,12 +304,15 @@ def _moved(item: str, dx: float, dy: float) -> str:
 
 def draw_one(job: dict) -> dict:
     """Draw one block (a whole sheet when the sheet has no blocks); the text comes back."""
+    import motifs
+    import shapes
     import tidy
     from silkrein.schematic.authoring.rule_layout.document import _ink
     from silkrein.schematic.authoring.sch.rule_bridge import draw_sheet, layout_spec
     ports, out = job["ports"], Path(job["out"])
     _teach(ports, job["variant"], job["away"], job["rails"], job["twins"])
     tidy.READERS = job["readers"]
+    motifs.TITLES, motifs.FEEDS, motifs.DECOUPLES = job["titles"], job["feeds"], job["decouples"]
     if job["evals"]:
         from functools import partial
         from silkrein.schematic.authoring import rule_layout
@@ -308,7 +334,8 @@ def draw_one(job: dict) -> dict:
     d, r = tidy.LAST[-1], got.report        # as it was written
     text = out.read_text()
     out.unlink()
-    ink = _ink(d)
+    ink = [*_ink(d), *((x - 3, y - 6, x + 3, y + 4) for x, y in (      # the writer adds a flag of its own at times
+        map(float, at) for at in re.findall(r'\(lib_id "power:[^"]*"\)\s*\(at (\S+) (\S+)', text)))]
     shown = set(re.findall(r'\(hierarchical_label "([^"]+)"', text))
     return {**said, "result": "drawn", "faults": {k: v for k, v in r.faults.items() if v},
             "missed": [m.id for m in r.missed], "cut_short": r.cut_short, "text": text,
@@ -316,7 +343,7 @@ def draw_one(job: dict) -> dict:
                     max(b[2] for b in ink), max(b[3] for b in ink)],
             "ports_without_label": sorted({n for n, v in ports.items() if v} - shown),
             "renamed": dict(r.renamed), "tidied": dict(tidy.DONE),
-            "texts": tidy.text_faults(d, ports)}
+            "texts": tidy.text_faults(d, ports), "sections_without_title": sorted(set(shapes.UNTITLED))}
 
 
 def readers(spec: dict) -> dict:
@@ -495,7 +522,7 @@ def page_text(job: dict, rows: list, title: str) -> tuple[str, str]:
 
 
 def compose(spec: dict, out: Path, *, max_parts=None, seconds=60.0, jobs=4, variant="B",
-            blocks=True, reuse=True, evals=None, page="A3", wired=3, _again=None) -> dict:
+            blocks=True, reuse=True, evals=None, page="A3", wired=3, titles=None, _again=None) -> dict:
     """``page``: the largest paper of a function; what does not fit goes on further sheets.
     ``wired``: the root is wired up to this many crossings, above it the pins are joined by name.
     ``_again``: for the call to itself after a function got further sheets."""
@@ -515,6 +542,8 @@ def compose(spec: dict, out: Path, *, max_parts=None, seconds=60.0, jobs=4, vari
     spec = without_paths({**spec, "parts": [{**p, "sheet": p.get("sheet") or "main"} for p in spec["parts"]]})
     where, ports, _flags = ports_of(spec)
     cls = classes_of(spec)
+    who = Circuit(spec)
+    types = supply_pins(spec, who, pin_types_of(spec))
     ports = {s: {n: x for n, x in ps.items() if cls[n][0] == "S"} for s, ps in ports.items()}
     # a block of a sheet is asked for with ``subsystem``; without blocks the sheet is one
     split = {p["ref"]: (p["sheet"], (p.get("subsystem") or "other") if blocks else "")
@@ -570,7 +599,8 @@ def compose(spec: dict, out: Path, *, max_parts=None, seconds=60.0, jobs=4, vari
                                 for p in spec["parts"] if p["sheet"] == s],
                       "global_nets": [], "cross_sheet_nets": sorted(ports.get(s, {})),
                       "power_nets": sorted(n for n in nets if power_symbol_for(n))})
-    read = readers(spec)
+    read, whom = readers(spec), feeds(who, types, {n: m for n, (_c, m) in cls.items()})
+    meant = {p["ref"]: str(p["decouples"]) for p in spec["parts"] if p.get("decouples")}
     chips = collections.Counter(p.get("symbol") for p in {q["ref"]: q for q in spec["parts"]}.values())
     for job in work:
         job["twins"] = sorted(k for k, n in chips.items() if k and n > 1)
@@ -578,6 +608,10 @@ def compose(spec: dict, out: Path, *, max_parts=None, seconds=60.0, jobs=4, vari
         far = {n["name"]: sorted(text for r, text in read.get(tuple(map(str, n["nodes"][0])), ()) if r not in own)
                for n in job["spec"]["nets"] if n["nodes"]}
         job["readers"] = {n: "\nand ".join(v) for n, v in far.items() if v}    # an empty one would part twins
+        near = {n["name"] for n in job["spec"]["nets"]}
+        job["feeds"] = {n: t for n, t in whom.items() if n in near}
+        job["decouples"] = {r: t for r, t in meant.items() if r in own}
+        job["titles"] = {u: t for u, t in (titles or {}).items() if u.rstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ") in own}
     said = {"variant": variant, "parts": len(where), "jobs": len(work),
             "ports": len({n for p in ports.values() for n in p})}
     first_of, todo = {}, []
@@ -589,6 +623,7 @@ def compose(spec: dict, out: Path, *, max_parts=None, seconds=60.0, jobs=4, vari
         sig, job["_refs"], job["_nets"] = signs[k]
         own = flags_b.get(job["_key"], {})
         sig += repr(sorted((n, v) for n, v in own.items() if v)) + repr(sorted(job["readers"].items()))
+        sig += "".join(repr(sorted(job[k].items())) for k in ("feeds", "decouples", "titles") if job[k])
         for n in job["spec"]["nets"]:
             if (was := n.pop("_was")) in own:
                 n["pwr_flag"] = own[was]
@@ -623,7 +658,7 @@ def compose(spec: dict, out: Path, *, max_parts=None, seconds=60.0, jobs=4, vari
             (p["sheet"], p.get("subsystem") or "other"), p["sheet"])} for p in spec["parts"]]}
         kept = {p["sheet"]: function.get(p["sheet"], p["sheet"]) for p in moved["parts"]}
         return compose(moved, out, max_parts=max_parts, seconds=seconds, jobs=jobs, variant=variant,
-                       reuse=reuse, evals=evals, page=page, wired=wired,
+                       reuse=reuse, evals=evals, page=page, wired=wired, titles=titles,
                        _again={**again, "function": kept | more["function"], "round": again["round"] + 1})
     said["further_sheets"] = {s: f for s, f in function.items() if s != f}
     drawn, papers = set(), {}
@@ -639,14 +674,15 @@ def compose(spec: dict, out: Path, *, max_parts=None, seconds=60.0, jobs=4, vari
     said["not_drawn"] = [s for s in sheets if s not in drawn]
     root = out / f"{name}.kicad_sch"
     said["parts_not_drawn"] = sum(p["sheet"] not in drawn for p in {q["ref"]: q for q in spec["parts"]}.values())
-    got = sheets_of.wired_root(root, [i for i in infos if i["name"] in drawn], root_uuid=root_uuid, project=name)
+    power = power_map(who, types, where, {n: m for n, (_c, m) in cls.items()})
+    got = sheets_of.wired_root(root, [i for i in infos if i["name"] in drawn], root_uuid=root_uuid, project=name, power=power)
     build_pro(out / f"{name}.kicad_pro", sheet_uuid=root_uuid, project_name=name,
               sub_sheets=[(i["instance_uuid"], i["name"]) for i in infos if i["name"] in drawn])
     said["root"] = {"paper": got.get("paper"), "joined_by": "wires", "wire_crossings": got.get("wire_crossings") or []}
     if (tangle := len(said["root"]["wire_crossings"])) > wired:
         said["root"] = {"joined_by": "names", "wire_crossings": [], "crossings_if_wired": tangle,
                         "paper": sheets_of.named_root(root, [i for i in infos if i["name"] in drawn],
-                                                      root_uuid=root_uuid, project=name, pack=pack)}
+                                                      root_uuid=root_uuid, project=name, pack=pack, power=power)}
     nets = [(n["name"], [tuple(x) for x in n["nodes"]]) for n in spec["nets"]]
     same = check_netlist_partition(root, nets)
     said["netlist"] = {k: same.get(k) for k in ("checked", "ok", "merged", "split",
@@ -681,14 +717,14 @@ if __name__ == "__main__":
     a.add_argument("--no-blocks", action="store_true")
     a.add_argument("--no-reuse", action="store_true")
     o = a.parse_args()
-    the_spec = json.loads(o.spec.read_text())
+    the_spec, titles = json.loads(o.spec.read_text()), {}
     if o.plan:
         plan = json.loads(o.plan.read_text())
         at = {r: (s["name"], b["name"]) for s in plan["sheets"] for b in s["blocks"]
               for r in b["parts"]}
         if lost := {p["ref"] for p in the_spec["parts"]} ^ set(at):
             raise SystemExit(f"the plan and the circuit differ in the parts {sorted(lost)}")
-        new = plan.get("net_names") or {}
+        new, titles = plan.get("net_names") or {}, plan.get("titles") or {}
         taken = {n["name"] for n in the_spec["nets"]}
         the_spec["nets"] = [{**n, "name": new[n["name"]] if new.get(n["name"]) not in (None, *taken)
                              else n["name"]} for n in the_spec["nets"]]
@@ -696,4 +732,4 @@ if __name__ == "__main__":
                              for p in the_spec["parts"]]
     print(json.dumps(compose(the_spec, o.out, max_parts=o.max_parts, seconds=o.seconds,
                              jobs=o.jobs, variant=o.variant, blocks=not o.no_blocks,
-                             reuse=not o.no_reuse, evals=o.evals, page=o.page, wired=o.wired), indent=1))
+                             reuse=not o.no_reuse, evals=o.evals, page=o.page, wired=o.wired, titles=titles), indent=1))

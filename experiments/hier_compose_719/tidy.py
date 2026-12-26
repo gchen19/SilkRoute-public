@@ -112,6 +112,9 @@ def _spots(d, net, points):
         for side in ((way[0],) if way and way[0] else (-1, 1)):
             turn = (90 if side > 0 else 270) if ground else (270 if side > 0 else 90)
             out.append((4, None, (net, p, turn)))
+            if way and way[0]:                      # past the names of the rows beside it
+                out += [(12 + k, (p, q), (net, q, turn)) for k in (4, 7, 10, 14, 18)
+                        for q in [point((p[0] + side * k * G, p[1]))]]
         out[first:] = [(c + (inside if g[2] == 0 else 0), w, g) for c, w, g in out[first:]]
     return sorted(out, key=lambda t: (t[0], t[2][1]))
 
@@ -243,7 +246,7 @@ def _cut(d, net, run, ports):
         return False                    # a ring: the rest still joins both ends
     pins = {q.at for q in _pins(d) if q.net == net}
     own = {at for n, at, *_ in d.powers if n == net}
-    if not all(s & pins for s in sides) or _parts_a_row(d, net, *sides):
+    if not all(s & pins for s in sides) or _parts_a_row(d, net, *sides) or _bank(d, net, run):
         return False
     before = list(d.wires), list(d.powers)
     d.powers = [g for g in d.powers if g[0] != net or g[1] not in run[1:-1]]
@@ -253,6 +256,16 @@ def _cut(d, net, run, ports):
         return True
     d.wires, d.powers = before
     return False
+
+
+def _bank(d, net, run) -> bool:
+    """Is this the wire between two capacitors that stand side by side in one bank? One of them with a symbol
+    of its own looks as if it were for something else (the owner, 2026-12-26)."""
+    if len({p[1] for p in run}) > 1:
+        return False
+    ends = [{r for r in d.parts if "capacitor" in str(d.kinds.get(r)) and any(q.net == net and q.at == at for q in d.pins(r))}
+            for at in (run[0], run[-1])]
+    return all(ends)
 
 
 def _parts_a_row(d, net, *sides) -> bool:
@@ -442,7 +455,40 @@ def short_stubs(d, ports):
 
 
 def names_clear_of_ports(d, ports):
-    """A plain name whose text runs into the port in the row above stands further out."""
+    """A plain name whose text runs into the port in the row above stands further out; where something stands
+    in its way there, the parts beside the chip make room."""
+    from motifs import _copy, _faults, _take, _worse, stretched
+    from silkrein.schematic.authoring.rule_layout.grid import G
+    _clear_names(d, ports)
+    d.port_names = ports
+    for net in [n for n, _hit, _pin in _on_a_port(d, ports)]:
+        now = {n: pin for n, _hit, pin in _on_a_port(d, ports)}
+        if net not in now:
+            continue
+        out = now[net].out[0]
+        new = stretched(_copy(d), now[net].at[0] + out * 0.5 * G, 10 * G)
+        if new is None:
+            continue
+        for step in (short_stubs, _clear_names):
+            step(new, ports)
+        if len(_on_a_port(new, ports)) < len(now) and not _worse(_faults(d), _faults(new)):
+            _take(d, new)
+            DONE["room made for a name"] += 1
+
+
+def _on_a_port(d, ports) -> list:
+    boxes, out = _name_boxes(d, ports), []
+    for i, (net, at, side, flag, box) in enumerate(boxes):
+        if flag or side not in ("left", "right"):
+            continue
+        hit = [b for k, (*_x, f, b) in enumerate(boxes) if k != i and f and _over(box, b)]
+        pin = next((q for q in _pins(d) if q.net == net and q.at[1] == at[1] and q.out[0]), None)
+        if hit and pin is not None:
+            out.append((net, hit, pin))
+    return out
+
+
+def _clear_names(d, ports):
     from silkrein.schematic.authoring.rule_layout.grid import G, point
     from silkrein.schematic.authoring.rule_layout.scene import Scene
     for i, (net, at, side, flag, box) in enumerate(_name_boxes(d, ports)):
@@ -514,6 +560,7 @@ def tidy(d, rails=(), ports=()):
     d = copy.copy(d)
     d.wires, d.labels, d.powers, d.notes = list(d.wires), list(d.labels), list(d.powers), list(d.notes)
     d.parts, d.text = dict(d.parts), dict(d.text)
+    d.pins_kept = {}
     ports = dict(ports)
     _sound(names_not_buses, d)
     _sound(no_loose_names, d)

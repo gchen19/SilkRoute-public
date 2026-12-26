@@ -256,11 +256,37 @@ circuits is 16 of 20. The 20 divisions the owner had accepted were drawn again a
 
 - 6 ERC errors on four projects, all `pin_to_pin`. Five are a supply flag on a net that an ordinary output pin feeds. The sixth joins two power outputs of one chip, as the circuit does.
 - 8 pairs of texts that lie on each other, in five of the 14 projects divided by the rule.
-- A processor of five units is drawn in one row, which takes an A1 page (`hdev006`).
+- A processor of five units was drawn in one row, which took an A1 page (`hdev006`). It is A3 since the rules below.
 - Taking a block apart lost the title the agent gave it: "Clock select jumper" became `J2 Conn_02x05_Odd_Even`. A plan can now give `titles` for the new blocks,
   and `together.py` lists the ones that are missing. For `hdev003` and `hdev007` the author wrote them after the first drawing.
 
-Numbers: `unseen_results.json`. How the pages read is for the owner to say; that look is open.
+Numbers: `unseen_results.json`.
+
+### The owner's look at them, and the rules that came of it (2026-12-26)
+
+Twenty sheets of the six projects at full effort. Four were called good or acceptable as they were; the notes on the others:
+
+| The owner's note | The rule now | Where |
+|---|---|---|
+| a cascade of LED wires is hard to follow; "maintain the same rail motif" | four or more parts of one kind that share two or more signals stand in one column, with an upright wire for each signal | `shapes.arrays` |
+| the pi filter should read from left to right; a resistor with a "strange wire loop" around it | a group between two names is turned over when its wires get shorter, and a part at the end of a detour goes onto the straight wire | `mirrored_groups`, `off_detours` |
+| connect the two parts of the shield to pin S1 | parts that a name alone joins to a pin nearby are wired to it | `brought_near` |
+| a lengthy wire to a name | the name comes back to the pin | `short_tails` |
+| supply and ground symbols lie on wires | they move off, or their wire gets a bend | `symbols_off_wires` |
+| which capacitor is for what, and which is closest to the pin | capacitors side by side on one supply share its wire, the smallest stands next to the pin and a comment says so; a bank away from its chip says where its supply comes from and which pins it feeds; `decouples` in the circuit is written out when it is there | `banked`, `small_first`, `told`, `says.feeds` |
+| optional resistors in a series belong at the chip when nothing else is on their net | a block holds up to 24 parts when the repair adds small parts to a chip, so they fit | `together.MOST` |
+| two rows and a title for each section of a large processor; the smallest paper that is enough | the units of a chip are folded into rows on the smallest paper, each with the title the plan gives it (`"titles": {"U1E": "..."}`); one without a title is reported | `folded` |
+| a power map on the first page | a text on the top page: each supply, its source, the sheets that use it, set in under the supply it is made from | `says.power_map` |
+
+- The page of the S3 processor went from A1 to A3. The paper is now chosen after the last rule, not before the first.
+- A capacitor whose chip has no room below its supply pin hangs on a wire above that row, so it is still wired to its chip (`motifs._over_the_row`).
+- A wire that ran on past its name is cut back to it, which KiCad warned of twice on `hdev006`.
+- The map and the comments are read off the circuit: pin types, then the pin names `IN` and `OUT`, then the plug a supply comes in on. A supply whose
+  source the circuit does not show is listed without one. They are only as good as the symbols.
+- Found on the way: the repair of a division broke a tie by the order of a set, so three of the rule's divisions came out differently from run to run. It no
+  longer does; two hash seeds give the same answer on all 73 stored divisions.
+- Also mended: a port's name with its own wire running through it, a net's name written twice side by side, and a name that ran into the port above it.
+- **These rules were written on the very sheets they are shown on.** How often they help or harm on other circuits is not measured.
 
 ## The outside baseline: `schematizer` 0.3.0
 

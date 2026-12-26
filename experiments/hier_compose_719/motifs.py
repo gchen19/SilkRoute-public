@@ -24,6 +24,10 @@ from dataclasses import replace
 
 BEND, CROSS = 5, 9      # what a bend and a crossing cost the router, in grid steps
 STEPS = 60000           # and how far it looks
+PAPERS = (("A4", 297, 210), ("A3", 420, 297), ("A2", 594, 420), ("A1", 841, 594))
+TITLES: dict = {}       # {unit of a chip: what its section is}; these three are set for each block
+FEEDS: dict = {}        # {supply: whom it feeds, in words}
+DECOUPLES: dict = {}    # {capacitor: the part it is for}
 
 
 def _copy(d):
@@ -43,6 +47,7 @@ def _faults(d) -> collections.Counter:
     from silkrein.schematic.authoring.rule_layout.counts import metrics
     from silkrein.schematic.authoring.rule_layout.grid import segment_in_box
     from tidy import _name_boxes, _over, text_faults, wrong_nets
+    import shapes
     ports = getattr(d, "port_names", {})
     out = collections.Counter(metrics(d)["counts"])
     out["texts"] = len(text_faults(d, ports))
@@ -52,6 +57,7 @@ def _faults(d) -> collections.Counter:
     solid = [b for g in d.powers for b in d.glyph_boxes(*g)] + [b for x in d.parts for b in d.bodies(x).values()]
     out["on_port"] = sum(_over(f, b, 0.1) for _n, f in flags for b in solid) + sum(
         n != net and segment_in_box(a, b, f) for n, f in flags for net, a, b in d.wires)
+    out["struck"] = len(shapes.struck(d, ports))
     return out
 
 
@@ -298,7 +304,8 @@ def at_their_pin(d, done):
                 and served[q.at] < 2]
         old = _faults(d)
         for q in sorted(want, key=lambda q: (served[q.at], abs(q.at[0] - rail[0].at[0]) + abs(q.at[1] - rail[0].at[1]))):
-            if best := _best_place(d, old, ref, q, rail[0].num) or _best_place(d, old, ref, q, rail[0].num, wider=True):
+            if best := _best_place(d, old, ref, q, rail[0].num) or _best_place(
+                    d, old, ref, q, rail[0].num, wider=True) or _over_the_row(d, old, ref, q, rail[0].num):
                 _take(d, best[1])
                 served[next(o.at for o in d.pins(q.ref) if o.num == q.num)] += 1
                 done["parts hung at their pin"] += 1
@@ -326,9 +333,8 @@ def _best_place(d, old, ref, pin, top, wider=False):
     return best
 
 
-def _hung(d, ref, rail, ground, pin, k, turn):
-    """The drawing with ``ref`` hanging ``k`` steps out on the row of ``pin``, or nothing."""
-    from silkrein.schematic.authoring.rule_layout.grid import G, point
+def _taken_down(d, ref, rail, ground, pin):
+    """The drawing with ``ref`` free of its wires, or nothing when the row of the pin serves another chip."""
     reach, on = _piece(d, pin.net, pin.at)
     if _named_in(d, pin.net, reach) or len({q.ref for q in on}) > 1 and any(
             len(d.pins(q.ref)) > 2 and q.ref != pin.ref for q in on):
@@ -345,11 +351,50 @@ def _hung(d, ref, rail, ground, pin, k, turn):
             new.parts[ref] = mine
             if not left:
                 return None
+    return new
+
+
+def _bare_row(new, pin) -> set:
+    """Take the symbols off the piece of the pin, and the wires that led to them alone; the points left."""
+    from shapes import _trim
     row = _on_wires(new, pin.net, _piece(new, pin.net, pin.at)[0]) | {pin.at}
-    level = [p for p in row if p[1] == pin.at[1]]
-    tip = (max if pin.out[0] > 0 else min)(level)
-    symbols = [g for g in new.powers if g[0] == pin.net and g[1] in row]
-    new.powers = [g for g in new.powers if g not in symbols]
+    new.powers = [g for g in new.powers if g[0] != pin.net or g[1] not in row]
+    _trim(new, pin.net)
+    return _on_wires(new, pin.net, _piece(new, pin.net, pin.at)[0]) | {pin.at}
+
+
+def _over_the_row(d, old, ref, pin, top):
+    """``(price, drawing)`` with ``ref`` on a wire above the row of a pin that stands alone, for a chip whose
+    next row leaves no room below."""
+    from silkrein.schematic.authoring.rule_layout.grid import G, point
+    rail = next(o for o in d.pins(ref) if o.num == top)
+    ground = next(o for o in d.pins(ref) if o.num != top)
+    bare = _taken_down(d, ref, rail, ground, pin)
+    if bare is None or len(_bare_row(bare, pin)) > 1:
+        return None
+    for up, s, k in sorted(itertools.product((8, 9, 10, 12), (1, 2, 3), (4, 6, 8, 12, 16, 20, 24, 28)), key=sum):
+        x, y = pin.at[0] + pin.out[0] * s * G, pin.at[1]
+        foot, corner, at = (x, y), (x, y - up * G), (x + pin.out[0] * k * G, y - up * G)
+        foot, corner, at = point(foot), point(corner), point(at)
+        new = _copy(bare)
+        if not _stand(new, ref, top, at) or not _roomy(new, ref, 0.2) or not all(
+                _clear_row(new, pin.net, a, b, ref) for a, b in ((pin.at, foot), (foot, corner), (corner, at))):
+            continue
+        new.wires += [(pin.net, pin.at, foot), (pin.net, foot, corner), (pin.net, corner, at)]
+        new.powers += [(ground.net, next(q for q in new.pins(ref) if q.num == ground.num).at, 0), (pin.net, corner, 0)]
+        if not _worse(old, _faults(new)):
+            return up + s + k, new
+    return None
+
+
+def _hung(d, ref, rail, ground, pin, k, turn):
+    """The drawing with ``ref`` hanging ``k`` steps out on the row of ``pin``, or nothing."""
+    from silkrein.schematic.authoring.rule_layout.grid import G, point
+    new = _taken_down(d, ref, rail, ground, pin)
+    if new is None:
+        return None
+    row = _bare_row(new, pin)
+    tip = (max if pin.out[0] > 0 else min)([p for p in row if p[1] == pin.at[1]])
     if not any(len(new.pins(o.ref)) == 2 for o in _piece(new, pin.net, pin.at)[1]):
         new.wires = [w for w in new.wires if w[0] != pin.net or w[1] not in row]    # only its own lead
         tip = pin.at
@@ -362,14 +407,27 @@ def _hung(d, ref, rail, ground, pin, k, turn):
     foot = next(q for q in new.pins(ref) if q.num == ground.num)
     new.powers.append((ground.net, foot.at, 0))
     if turn:                                    # the symbol lies at the open end of the row
-        end = point((at[0] + pin.out[0] * 2 * G, at[1]))
+        end, glyph = _past_texts(new, ref, pin, at)
         if not _clear_row(new, pin.net, at, end, ref):
             return None
         new.wires.append((pin.net, at, end))
-        new.powers.append((pin.net, end, 90 if pin.out[0] < 0 else 270))
+        new.powers.append(glyph)
     else:
         new.powers.append((pin.net, at, 0))
     return new
+
+
+def _past_texts(d, ref, pin, at):
+    """The end of the row and the symbol there, far enough out for its name not to touch those of the part."""
+    from silkrein.schematic.authoring.rule_layout.grid import G, point
+    from tidy import _over
+    own = [d.text_box(t, x, y, j) for t, (x, y, j) in zip((ref, d.parts[ref].value), d.captions(ref), strict=False)]
+    for k in (2, 4, 6, 8):
+        end = point((at[0] + pin.out[0] * k * G, at[1]))
+        glyph = (pin.net, end, 90 if pin.out[0] < 0 else 270)
+        if not any(_over(a, b, -0.3) for a in d.glyph_boxes(*glyph)[1:] for b in own):
+            break
+    return end, glyph
 
 
 def _leave(d, q) -> bool:
@@ -828,14 +886,26 @@ def _staggered(d, lab, most=40):
 
 def motifs(d, guards, ports, done):
     """All of them, in order. One that fails leaves the drawing as it was, and is counted."""
+    import shapes
+    plain = shapes.symbols_off_wires, shapes.small_first, shapes.said_once, shapes.ends_off, shapes.captions_apart, shapes.notes_apart
+    # these do not look at the counts themselves
     d.port_names = dict(ports)
     for step in (at_their_pin, mirrored, lambda d, done: guards_wired(d, guards, done),
-                 lambda d, done: one_pattern(d, ports, done), bars_shown):
+                 lambda d, done: one_pattern(d, ports, done), shapes.arrays, shapes.mirrored_groups,
+                 shapes.brought_near, shapes.said_once, shapes.short_tails, shapes.off_detours, at_their_pin, shapes.symbols_off_wires, shapes.banked,
+                 shapes.small_first, bars_shown, shapes.ports_off_wires, shapes.ends_off, shapes.captions_apart, shapes.notes_apart,
+                 lambda d, done: shapes.told(d, done, FEEDS, DECOUPLES),
+                 lambda d, done: shapes.folded(d, done, PAPERS, TITLES)):
         new, did = _copy(d), collections.Counter()
         try:
             step(new, did)
         except Exception as e:  # noqa: BLE001 - a sheet is worth more than a nicer place for one part
             done[f"given up: {type(e).__name__}"] += 1
+            continue
+        if not did:
+            continue
+        if step in plain and _worse(_faults(d), _faults(new)):
+            done[f"given up: {step.__name__}"] += 1
             continue
         _take(d, new)
         done.update(did)

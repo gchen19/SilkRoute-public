@@ -34,7 +34,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-MOST = 18               # parts in a block; the engine's own limit is for a whole sheet
+MOST = 24               # parts in a block; the engine's own limit is for a whole sheet
 SMALL = 6               # pins of a connector that is no big one
 MANY = 4                # so many named signals between two chips are a bundle
 LITTLE = ("resistor", "capacitor", "polarized_capacitor", "inductor", "ferrite", "fuse", "led", "diode",
@@ -54,7 +54,7 @@ class Circuit:
         from silkrein.schematic.authoring.sch.rule_bridge import layout_spec
         reading = Reading(layout_spec(spec))
         model = Model(reading.source, reading)
-        package = {str(p["ref"]): str(p.get("package") or p["ref"]) for p in reading.source["parts"]}
+        package = self.package = {str(p["ref"]): str(p.get("package") or p["ref"]) for p in reading.source["parts"]}
         cls = classes_of(spec)
         self.kind = {package.get(r, r): p.kind for r, p in reading.parts.items()}
         self.symbol = {p["ref"]: p.get("symbol") or "" for p in spec["parts"]}
@@ -146,6 +146,19 @@ class Plan:
             n not in self.c.signal and "GND" not in n.upper() for n in self.c.nets[ref])
 
     # --- the rules
+    def left_behind(self):
+        """Capacitors follow the transistors or chips of their block when all of those went to one other
+        block: they are the decoupling of the supply those switch, and are too few for a bank of their own."""
+        for b in self.blocks:
+            here = f'{b["sheet"]}/{b["name"]}'
+            gone = {m["part"]: m["to"] for m in self.moves if m.get("from") == here}
+            supplies = set().union(*(self.c.nets[r] - self.c.signal for r in gone))
+            if gone and b["parts"] and len(set(gone.values())) == 1 and len(b["parts"]) <= len(gone) \
+                    and all(self.c.pins[r] > 2 for r in gone) \
+                    and all("capacitor" in str(self.c.kind.get(r)) and self.c.nets[r] & supplies for r in b["parts"]):
+                to = next(iter(gone.values()))
+                self.move(list(b["parts"]), next(o for o in self.blocks if f'{o["sheet"]}/{o["name"]}' == to), "with its part")
+
     def crystals(self):
         for refs, chip in self.c.crystals:
             self.move(sorted(refs), self.of(chip), "crystal")
@@ -207,15 +220,15 @@ class Plan:
                     continue
                 here = self.of(r)
                 score = collections.Counter()
-                for n in self.c.signals(r):
+                for n in sorted(self.c.signals(r)):         # in order: a tie must not hang on the order of a set
                     near = {q for q, _p in self.c.on[n]} - {r}
-                    for q in near:
+                    for q in sorted(near):
                         b = self.of(q)
                         if b["sheet"] == here["sheet"]:       # a connector before a chip, a private net first
                             score[id(b)] += (2 if self.c.is_plug(q) else 1) / len(near)
                 best = [b for b in self.blocks if score[id(b)]]
                 if best:
-                    moved |= self.move([r], max(best, key=lambda b: score[id(b)]), "stranded")
+                    moved |= self.move([r], max(best, key=lambda b: round(score[id(b)], 6)), "stranded")
             if not moved:
                 return
 
@@ -224,7 +237,7 @@ class Plan:
             own = self.c.signals(r)
             if not self.c.is_guard(r) or not own:
                 continue
-            score = collections.Counter(q for n in own for q in {q for q, _p in self.c.on[n]}
+            score = collections.Counter(q for n in sorted(own) for q in sorted({q for q, _p in self.c.on[n]})
                                         if self.c.is_plug(q))
             if score and (top := score.most_common(1)[0])[1] >= min(2, len(own)):
                 self.move([r], self.of(top[0]), "guard")
@@ -296,7 +309,7 @@ class Plan:
 def repair(spec: dict, plan: dict) -> dict:
     p = Plan(copy.deepcopy(plan), Circuit(spec))
     before = sorted(r for b in p.blocks for r in b["parts"])
-    for rule in (p.crystals, p.pull_ups, p.gates, p.supplies, p.buttons, p.guards, p.strays, p.chips, p.strays):
+    for rule in (p.crystals, p.pull_ups, p.gates, p.supplies, p.buttons, p.guards, p.strays, p.chips, p.strays, p.left_behind):
         rule()
     out = p.result()
     if before != sorted(r for s in out["sheets"] for b in s["blocks"] for r in b["parts"]):
