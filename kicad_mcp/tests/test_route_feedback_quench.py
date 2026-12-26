@@ -484,8 +484,9 @@ def test_a_short_may_become_a_clearance_error_and_not_the_other_way_round():
 
 # KiCad's words for what belongs to a part called REF
 _WORDS = ["Footprint REF", "Pad 1 [A] of REF on F.Cu", "PTH pad 2 [GND] of REF", "NPTH pad of REF",
-          "Reference field of REF", "Segment of REF on F.Silkscreen", "Pad 1 [N of X] of REF on B.Cu",
-          "Pad 1 [D[0]] of REF on F.Cu", "Pad 5' [A'] of REF on In1.Cu"]
+          "Reference field of REF", "Segment of REF on F.Silkscreen",
+          "Pad 1 [N of X] of REF on B.Cu", "Pad 1 [D[0]] of REF on F.Cu",
+          "Pad 5' [A'] of REF on In1.Cu"]
 
 
 def test_a_part_is_known_by_its_reference_whatever_that_holds():
@@ -578,7 +579,8 @@ def test_the_part_at_fault_is_the_one_that_moved():
     assert acc.at_fault(new, best, ["R1", "R2"])[0] == {"R1"}
     assert acc.at_fault(new, best, ["R10", "R2"])[0] == {"R10"}
     assert acc.at_fault(best, new, ["R1"]) == (set(), "") == acc.at_fault(new, new, ["R1"])
-    pad = _violation("clearance", ("Pad 1 [N of R3] of R4 on B.Cu", "p"), ("PTH pad 2 of J1", "q"))
+    pad = _violation("clearance", ("Pad 1 [N of R3] of R4 on B.Cu", "p"),
+                     ("PTH pad 2 of J1", "q"))
     got = acc.at_fault(count(pad), {}, ["R3", "R4", "J1"])
     assert got[0] == {"R4", "J1"} and "clearance 0 -> 1" in got[1]
 
@@ -604,8 +606,9 @@ def test_a_net_that_drc_spells_otherwise_still_finds_its_parts(tmp_path):
 
 
 def test_a_moved_part_leaves_no_old_fill_behind(tmp_path, monkeypatch):
-    zone = ('\t(zone (net "A") (layer "F.Cu") (uuid "z")\n\t\t(polygon (pts (xy 1 1) (xy 9 1) (xy 9 9)))'
-            '\n\t\t(filled_polygon (layer "F.Cu") (pts (xy 1 1) (xy 9 1) (xy 9 9)))\n\t)\n')
+    zone = ('\t(zone (net "A") (layer "F.Cu") (uuid "z")\n\t\t(polygon (pts %s))\n'
+            '\t\t(filled_polygon (layer "F.Cu") (pts %s))\n\t)\n')
+    zone %= ("(xy 1 1) (xy 9 1) (xy 9 9)",) * 2
     after = {}
     for name, floors in {"moved": [1, 0], "kept": [1, 1]}.items():
         (tmp_path / name).mkdir()

@@ -49,7 +49,9 @@ stamped) because that is the board the router sees (SR-1044's finding). Placemen
 moves footprints and not copper; the stamped escapes it detaches are re-stamped by
 the caller's normal route flow. When a part moved, zones that came filled go out unfilled
 (``final["zones_to_refill"]`` counts them): the old fill runs through the parts' new places,
-and KiCad reads the net of a via off a fill that it finds there. A part is never set down on another net's copper
+and KiCad reads the net of a via off a fill that it finds there.
+
+A part is never set down on another net's copper
 or too near to a hole (:mod:`quench_legality`), which the script did not check. The board
 may be laid out by another program than KiCad: it is read by its brackets.
 """
